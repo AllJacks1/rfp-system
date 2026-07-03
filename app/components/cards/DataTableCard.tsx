@@ -31,9 +31,12 @@ import {
   ChevronLeft,
   ChevronRight,
   FileText,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react";
 
-// Types
+// Types (unchanged)
 export interface Column<T> {
   key: keyof T | string;
   header: string;
@@ -128,11 +131,15 @@ export function DataTableCard<T>({
     ? [...filteredData].sort((a, b) => {
         const aValue = a[sortConfig.key as keyof T];
         const bValue = b[sortConfig.key as keyof T];
+
+        if (aValue == null) return 1;
+        if (bValue == null) return -1;
+
         if (aValue < bValue) return sortConfig.direction === "asc" ? -1 : 1;
         if (aValue > bValue) return sortConfig.direction === "asc" ? 1 : -1;
         return 0;
       })
-    : filteredData.reverse();
+    : filteredData;
 
   // Pagination
   const totalPages = Math.ceil(sortedData.length / pageSize);
@@ -144,7 +151,7 @@ export function DataTableCard<T>({
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery, filterValue, pageSize]);
+  }, [searchQuery, filterValue, pageSize, sortConfig]);
 
   const getPageNumbers = () => {
     const pages: (number | string)[] = [];
@@ -172,6 +179,7 @@ export function DataTableCard<T>({
 
   const handleSort = (key: keyof T | string) => {
     if (!columns.find((c) => c.key === key)?.sortable) return;
+
     setSortConfig((current) => ({
       key,
       direction:
@@ -256,15 +264,29 @@ export function DataTableCard<T>({
                     key={String(column.key)}
                     className={`text-slate-500 font-medium ${column.width || ""} ${
                       column.align === "center" ? "text-center" : ""
-                    } ${column.align === "right" ? "text-right" : ""} ${column.sortable ? "cursor-pointer" : ""}`}
-                    onClick={() => handleSort(column.key)}
+                    } ${column.align === "right" ? "text-right" : ""}`}
                   >
-                    <div className="flex items-center gap-1">
-                      {column.header}
-                      {column.sortable && sortConfig?.key === column.key && (
-                        <span className="text-xs">
-                          {sortConfig.direction === "asc" ? "↑" : "↓"}
-                        </span>
+                    <div className="flex items-center gap-2">
+                      <span>{column.header}</span>
+
+                      {column.sortable && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 w-7 p-0 text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+                          onClick={() => handleSort(column.key)}
+                          aria-label={`Sort by ${column.header}`}
+                        >
+                          {sortConfig?.key === column.key ? (
+                            sortConfig.direction === "asc" ? (
+                              <ArrowUp className="h-4 w-4" />
+                            ) : (
+                              <ArrowDown className="h-4 w-4" />
+                            )
+                          ) : (
+                            <ArrowUpDown className="h-4 w-4" />
+                          )}
+                        </Button>
                       )}
                     </div>
                   </TableHead>
