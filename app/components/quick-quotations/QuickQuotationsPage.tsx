@@ -750,11 +750,24 @@ async function saveQuotation(
 
   const isWithDriver = mode === "with-driver";
 
+  const findValue = (label: string): number => {
+    const item = quotationResult.lineItems.find((li) =>
+      li.label.toLowerCase().includes(label.toLowerCase()),
+    );
+    return item?.value ?? 0;
+  };
+
   // Extract excess mileage from result (if available)
   const excessMileageItem = quotationResult.lineItems.find((item) =>
     item.label.toLowerCase().includes("excess"),
   );
   const excessMileage = excessMileageItem?.value?.toString() || "0";
+
+  const rentalRate = findValue("Rental Rate");
+  const carwashFee = findValue("Carwash");
+  const deliveryFee = findValue("Delivery Fee");
+  const pickupFee = findValue("Pick-up Fee");
+  const nightDifferential = findValue("Night Differential");
 
   const payload: QuotationInsert = {
     quotation_type: mode,
@@ -802,6 +815,11 @@ async function saveQuotation(
       : undefined,
 
     quoted_by: quotedBy,
+    rental_rate: rentalRate.toString(),
+    carwash_fee: carwashFee.toString(),
+    delivery_fee: deliveryFee.toString(),
+    pickup_fee: pickupFee.toString(),
+    night_differential: nightDifferential.toString(),
   };
 
   const { data, error } = await supabase
