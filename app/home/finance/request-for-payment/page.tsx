@@ -388,7 +388,8 @@ export async function getRFPsWithOrderDetails(supabase: any) {
           car_type,
           owners_first_name,
           owners_last_name
-        )
+        ),
+        company:companies(name)
       ),
       journal_entries
     `,
@@ -411,7 +412,8 @@ export async function getRFPsWithOrderDetails(supabase: any) {
           car_type,
           owners_first_name,
           owners_last_name
-        )
+        ),
+        company:companies(name)
       ),
       journal_entries
     `,
@@ -449,6 +451,7 @@ export async function getRFPsWithOrderDetails(supabase: any) {
         description: serviceOrder.service_request?.description ?? null,
         vehicle: serviceOrder.service_request?.vehicle ?? null,
         journal_entries: serviceOrder.journal_entries ?? [],
+        company: serviceOrder.service_request?.company?.name ?? null,
       };
     }
 
@@ -459,6 +462,7 @@ export async function getRFPsWithOrderDetails(supabase: any) {
         description: purchaseOrder.purchase_request?.description ?? null,
         vehicle: purchaseOrder.purchase_request?.vehicle ?? null,
         journal_entries: purchaseOrder.journal_entries ?? [],
+        company: purchaseOrder.purchase_request?.company?.name ?? null, 
       };
     }
 
@@ -488,6 +492,8 @@ export default async function RequestForPaymentPage() {
   //const rfps = await getRPFs(supabase);
 
   const rfpExportData = await getRFPsWithOrderDetails(supabase);
+
+  //console.log("RFP Export Data:", rfpExportData);
 
   return (
     <div>
