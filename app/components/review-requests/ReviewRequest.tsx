@@ -333,6 +333,7 @@ export default function ReviewRequest({ requests }: ReviewRequestProps) {
     {
       key: "preferred_date",
       header: "Preferred Date",
+      sortable: true,
       width: "w-[140px]",
       render: (row) => (
         <div className="flex items-center gap-1.5 text-sm text-slate-600">

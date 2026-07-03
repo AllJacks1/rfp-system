@@ -345,6 +345,7 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
     {
       key: "preferred_date",
       header: "Preferred Date",
+      sortable: true,
       width: "w-[140px]",
       render: (row) => (
         <div className="flex items-center gap-1.5 text-sm text-slate-600">
