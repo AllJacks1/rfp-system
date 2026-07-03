@@ -449,6 +449,7 @@ export default function RequestForPayment({
     {
       key: "created_at",
       header: "Date Created",
+      sortable: true,
       width: "w-[120px]",
       render: (row) => (
         <div className="flex items-center gap-1.5 text-sm text-slate-600">
