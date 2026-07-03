@@ -40,6 +40,7 @@ import {
   FileText,
   ImageIcon,
   Landmark,
+  Loader2,
   Package,
   Phone,
   Plus,
@@ -151,6 +152,8 @@ export default function CreateRequestForPayment({
   const [vendorContact, setVendorContact] = useState("");
 
   const [selectedDocument, setSelectedDocument] = useState<string | null>(null);
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const getFileName = (url: string) => {
     try {
@@ -310,6 +313,8 @@ export default function CreateRequestForPayment({
       description: "Please wait while we save your request.",
     });
 
+    setIsSubmitting(true);
+
     try {
       // Convert line items to JSON structure
       const itemsPayload = lineItems.map((item) => ({
@@ -349,11 +354,13 @@ export default function CreateRequestForPayment({
       setLineItems([]);
       setVendorContact("");
       setDueDate("");
+      setIsSubmitting(false);
 
       // Redirect
       router.push(`/home/${module}/request-for-payment`);
     } catch (err) {
       // Dismiss loading and show error
+      setIsSubmitting(false);
       toast.dismiss(loadingToast);
       toast.error("Failed to create request for payment", {
         description:
@@ -1015,12 +1022,21 @@ export default function CreateRequestForPayment({
                   Clear All Items
                 </Button>
                 <Button
-                  disabled={lineItems.length === 0}
+                  disabled={lineItems.length === 0 || isSubmitting}
                   className="w-full bg-[#2B3A9F] hover:bg-[#1E2A7A] text-white h-11 shadow-lg shadow-[#2B3A9F]/25 transition-all hover:shadow-xl hover:shadow-[#2B3A9F]/30 disabled:shadow-none disabled:bg-[#CBD5E1] disabled:text-[#64748B]"
                   onClick={handleCreateRFP}
                 >
-                  <Save className="h-4 w-4 mr-2" />
-                  Save & Submit
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Submitting...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="h-4 w-4 mr-2" />
+                      Save & Submit
+                    </>
+                  )}
                 </Button>
               </CardContent>
             </Card>
