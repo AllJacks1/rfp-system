@@ -57,6 +57,7 @@ import {
   ExternalLink,
   Check,
   ChevronsUpDown,
+  Loader2,
 } from "lucide-react";
 import Link from "next/link";
 import { Label } from "@/components/ui/label";
@@ -175,6 +176,8 @@ export default function RequestDetailsPage({
   const [entryType, setEntryType] = useState<"debit" | "credit">("debit");
   const [open, setOpen] = useState(false);
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const handleAddRow = () => {
     if (!accountTitle || !amount) return;
     const parsedAmount = parseFloat(amount);
@@ -217,6 +220,8 @@ export default function RequestDetailsPage({
 
   async function handleCreateServiceOrder() {
     if (!request?.id) return;
+
+    setIsSubmitting(true);
 
     if (entries.length === 0 || totalDebits !== totalCredits) {
       toast.warning(
@@ -266,6 +271,7 @@ export default function RequestDetailsPage({
 
       // optional UI reset
       setEntries([]);
+      setIsSubmitting(false);
     } catch (err: unknown) {
       console.error("Service Order Creation failed:", err);
 
@@ -1088,7 +1094,7 @@ export default function RequestDetailsPage({
           <div className="flex justify-end gap-3 pt-4">
             <Button
               onClick={handleCreateServiceOrder}
-              disabled={!isBalanced || entries.length === 0}
+              disabled={!isBalanced || entries.length === 0 || isSubmitting}
               className={cn(
                 "px-8 h-12 text-base font-semibold shadow-lg transition-all",
                 isBalanced && entries.length > 0
@@ -1096,8 +1102,17 @@ export default function RequestDetailsPage({
                   : "bg-[#CBD5E1] text-[#64748B] cursor-not-allowed",
               )}
             >
-              <Save className="h-5 w-5 mr-2" />
-              Submit as Service Order
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Submitting...
+                </>
+              ) : (
+                <>
+                  <Save className="h-5 w-5 mr-2" />
+                  Submit as Service Order
+                </>
+              )}
             </Button>
           </div>
         </div>

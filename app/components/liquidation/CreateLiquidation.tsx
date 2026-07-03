@@ -35,6 +35,7 @@ import {
   ImageIcon,
   Upload,
   X,
+  Loader2,
 } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -106,7 +107,7 @@ export default function CreateLiquidation({
   const [amount, setAmount] = useState("");
   const [selectedDocument, setSelectedDocument] = useState<string | null>(null);
   const [supportingDocs, setSupportingDocs] = useState<string[]>(
-    rfp?.supporting_documents || []
+    rfp?.supporting_documents || [],
   );
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -114,11 +115,15 @@ export default function CreateLiquidation({
   const router = useRouter();
   const [entries, setEntries] = useState<LiquidationEntry[]>([]);
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const isImage = (url: string): boolean => {
     if (!url) return false;
     const cleanUrl = url.split("?")[0];
     const ext = cleanUrl.split(".").pop()?.toLowerCase();
-    return ["jpg", "jpeg", "png", "gif", "webp", "avif", "svg"].includes(ext || "");
+    return ["jpg", "jpeg", "png", "gif", "webp", "avif", "svg"].includes(
+      ext || "",
+    );
   };
 
   const getFileName = (url: string): string => {
@@ -177,7 +182,8 @@ export default function CreateLiquidation({
       toast.success(`${newUrls.length} file(s) uploaded successfully`);
     } catch (error) {
       toast.error("Upload failed", {
-        description: error instanceof Error ? error.message : "Please try again",
+        description:
+          error instanceof Error ? error.message : "Please try again",
       });
       console.error(error);
     } finally {
@@ -310,6 +316,8 @@ export default function CreateLiquidation({
       description: "Please wait while we process your request.",
     });
 
+    setIsSubmitting(true);
+
     try {
       const liquidationEntries = entries.map((entry) => {
         const vehicle = vehicles?.find(
@@ -372,9 +380,11 @@ export default function CreateLiquidation({
       }
 
       setEntries([]);
+      setIsSubmitting(false);
       router.push(`/home/${module}/liquidation`);
     } catch (error) {
       toast.dismiss(loadingToast);
+      setIsSubmitting(false);
       toast.error("Failed to submit liquidation", {
         description:
           error instanceof Error
@@ -670,7 +680,9 @@ export default function CreateLiquidation({
             ) : (
               <div className="flex flex-col items-center justify-center py-12 gap-3">
                 <FileText className="h-10 w-10 text-slate-300" />
-                <p className="text-sm text-slate-500">No supporting documents attached.</p>
+                <p className="text-sm text-slate-500">
+                  No supporting documents attached.
+                </p>
               </div>
             )}
           </CardContent>
@@ -1040,11 +1052,20 @@ export default function CreateLiquidation({
               </Button>
               <Button
                 onClick={handleLiquidate}
-                disabled={entries.length === 0}
+                disabled={entries.length === 0 || isSubmitting}
                 className="bg-[#2B3A9F] hover:bg-[#1e2a7a] text-white shadow-md shadow-[#2B3A9F]/20 transition-all disabled:opacity-50"
               >
-                <Save className="h-4 w-4 mr-2" />
-                Submit Liquidation
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Submitting...
+                  </>
+                ) : (
+                  <>
+                    <Save className="h-4 w-4 mr-2" />
+                    Submit Liquidation
+                  </>
+                )}
               </Button>
             </div>
           </CardContent>
