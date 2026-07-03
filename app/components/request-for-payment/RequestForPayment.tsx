@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -80,6 +80,9 @@ export default function RequestForPayment({
   const [isCancelling, setIsCancelling] = useState(false);
   const router = useRouter();
 
+  const [showCompanyModal, setShowCompanyModal] = useState(false);
+  const [selectedCompany, setSelectedCompany] = useState<string | null>(null);
+
   const { hasAction } = usePermissions();
   const pathname = usePathname();
 
@@ -116,17 +119,57 @@ export default function RequestForPayment({
     `,
   });
 
+  const availableCompanies = useMemo(() => {
+    if (!rfpExportData || rfpExportData.length === 0) return [];
+
+    const companies = rfpExportData
+      .map((item) => item?.company?.name || item?.company || "Unknown")
+      .filter((company): company is string => Boolean(company));
+
+    return [...new Set(companies)].sort();
+  }, [rfpExportData]);
+
   const exportToExcel = async () => {
-    if (!rfpExportData || rfpExportData.length === 0) {
-      console.warn("No RFP data available to export");
-      if (!rfpExportData?.length) {
-        toast.error("No RFP data available to export");
-        return;
-      }
+    // Early return with proper check
+    if (!rfpExportData?.length) {
+      toast.error("No RFP data available to export");
       return;
     }
 
-    await exportRFPExcel(rfpExportData);
+    if (availableCompanies.length === 0) {
+      toast.error("No companies found in the data");
+      return;
+    }
+
+    // Single company → export directly (no modal)
+    if (availableCompanies.length === 1) {
+      const company = availableCompanies[0];
+      const filteredData = rfpExportData.filter(
+        (item) => (item?.company?.name || item?.company) === company,
+      );
+
+      await exportRFPExcel(filteredData);
+      return;
+    }
+
+    // Multiple companies → show modal
+    setShowCompanyModal(true);
+  };
+
+  const handleCompanyExport = async (company: string) => {
+    if (!rfpExportData) return;
+
+    const filteredData = rfpExportData.filter(
+      (item) => (item?.company?.name || item?.company) === company,
+    );
+
+    if (filteredData.length === 0) {
+      toast.error(`No RFP data found for ${company}`);
+      return;
+    }
+
+    await exportRFPExcel(filteredData);
+    setShowCompanyModal(false);
   };
 
   // ✅ Updated status config to handle "liquidated" status
@@ -1216,6 +1259,49 @@ export default function RequestForPayment({
           }
         }
       `}</style>
+
+      {showCompanyModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white dark:bg-gray-900 rounded-lg p-6 w-full max-w-md">
+            <h2 className="text-xl font-semibold mb-4">
+              Export RFPs by Company
+            </h2>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+              Select a company to export:
+            </p>
+
+            <div className="max-h-80 overflow-y-auto space-y-1 mb-6">
+              {availableCompanies.map((company) => {
+                const count =
+                  rfpExportData?.filter(
+                    (item) =>
+                      (item?.company?.name || item?.company) === company,
+                  ).length || 0;
+
+                return (
+                  <button
+                    key={company}
+                    onClick={() => handleCompanyExport(company)}
+                    className="w-full text-left px-4 py-3 rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors flex items-center justify-between"
+                  >
+                    <span>{company}</span>
+                    <span className="text-xs text-gray-500">{count} RFPs</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex justify-end">
+              <button
+                onClick={() => setShowCompanyModal(false)}
+                className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-md"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
