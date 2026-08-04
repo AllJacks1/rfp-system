@@ -130,7 +130,12 @@ export default function QuotationModal({
                     <table className="w-full">
                       <tbody className="divide-y divide-slate-100">
                         {regularItems
-                          .filter((item) => !item.isDeduction)
+                          .filter(
+                            (item) =>
+                              !item.isDeduction &&
+                              item.label.trim().toLowerCase() !== "deposit" &&
+                              item.label.trim().toLowerCase() !== "reservation fee",
+                          )
                           .map((item, idx) => (
                             <tr
                               key={idx}
@@ -184,8 +189,7 @@ export default function QuotationModal({
                         <tbody className="divide-y divide-slate-100">
                           {regularItems
                             .filter(
-                              (item) =>
-                                item.label.toLowerCase() === "deposit (20%)",
+                              (item) => item.label.toLowerCase() === "deposit",
                             )
                             .map((item, idx) => (
                               <tr

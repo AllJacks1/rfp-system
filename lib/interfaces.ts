@@ -879,9 +879,12 @@ export interface BaseFormState {
 
   beyondOperatingHours: boolean;
   includeDepositInTerminalFee: boolean;
+  reservationFee: string;
   cdw: boolean;
   deliveryFee?: string | null;
   pickupFee?: string | null;
+  subtotal: string;
+  overallTotal: string;
 }
 
 export interface WithDriverForm extends BaseFormState {
@@ -944,4 +947,7 @@ export type QuotationInsert = {
   delivery_fee: string;
   pickup_fee: string;
   night_differential: string;
+  reservation_fee: string;
+  subtotal: string;
+  overall_total: string;
 };
