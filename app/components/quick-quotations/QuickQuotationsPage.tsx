@@ -278,12 +278,14 @@ function computeWithoutDriverQuotation(form: BaseFormState): QuotationResult {
 
   const terminalFee = method === "card" ? Math.round(terminalBase * 0.035) : 0;
 
-  const overallTotal = discountedSubtotal + terminalFee + depositAmount;
+  const reservationFee = Math.round(Number(form.reservationFee || 0) || 0);
+
+  const overallTotal =
+    discountedSubtotal + terminalFee + depositAmount + reservationFee;
 
   return {
     mode: "without-driver",
     lineItems: [
-      // ... (your lineItems stay exactly the same)
       {
         label: "Rental Rate",
         value: rentalRate,
@@ -354,6 +356,16 @@ function computeWithoutDriverQuotation(form: BaseFormState): QuotationResult {
             {
               label: "Deposit",
               value: depositAmount,
+              icon: <Wallet className="h-4 w-4" />,
+            },
+          ]
+        : []),
+
+      ...(reservationFee > 0
+        ? [
+            {
+              label: "Reservation Fee",
+              value: reservationFee,
               icon: <Wallet className="h-4 w-4" />,
             },
           ]
@@ -768,6 +780,8 @@ async function saveQuotation(
   const deliveryFee = findValue("Delivery Fee");
   const pickupFee = findValue("Pick-up Fee");
   const nightDifferential = findValue("Night Differential");
+  const subtotal = findValue("Subtotal");
+  const overallTotal = findValue("Overall Total");
 
   const payload: QuotationInsert = {
     quotation_type: mode,
@@ -820,6 +834,9 @@ async function saveQuotation(
     delivery_fee: deliveryFee.toString(),
     pickup_fee: pickupFee.toString(),
     night_differential: nightDifferential.toString(),
+    subtotal: subtotal.toString(),
+    overall_total: overallTotal.toString(),
+    reservation_fee: (formData.reservationFee || "0").toString(),
   };
 
   const { data, error } = await supabase
@@ -866,8 +883,12 @@ export default function QuickQuotationPage() {
     beyondOperatingHours: false,
     cdw: false,
 
+    reservationFee: "0",
+
     pickupFee: "0",
     deliveryFee: "0",
+    subtotal: "0",
+    overallTotal: "0",
   });
 
   // With Driver Form State
@@ -899,6 +920,11 @@ export default function QuickQuotationPage() {
 
     beyondOperatingHours: false,
     cdw: false,
+
+    reservationFee: "0",
+
+    subtotal: "0",
+    overallTotal: "0",
   });
 
   const showDateRange = useMemo(() => {
@@ -1369,6 +1395,35 @@ export default function QuickQuotationPage() {
                       Added to the quotation total and shown as a separate line
                       item.
                     </p>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="reservationFee"
+                      className="text-sm text-slate-700"
+                    >
+                      Reservation Fee (₱)
+                    </Label>
+                    <div className="relative">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">
+                        ₱
+                      </span>
+                      <Input
+                        id="reservationFee"
+                        type="number"
+                        min={0}
+                        step={0.01}
+                        placeholder="0.00"
+                        value={wdForm.reservationFee}
+                        onChange={(e) =>
+                          setWdForm((prev) => ({
+                            ...prev,
+                            reservationFee: e.target.value,
+                          }))
+                        }
+                        className="pl-7"
+                      />
+                    </div>
                   </div>
 
                   {/* Discount (%) */}

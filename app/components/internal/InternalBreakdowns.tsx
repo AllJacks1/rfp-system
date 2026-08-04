@@ -10,7 +10,6 @@ import {
   Calendar,
   Clock,
   DollarSign,
-  CreditCard,
   Percent,
   Wallet,
   Receipt,
@@ -24,13 +23,7 @@ import {
   UtensilsCrossed,
   Fuel,
   Moon,
-  Sun,
   Building2,
-  ArrowLeftRight,
-  RotateCcw,
-  Plane,
-  AlertCircle,
-  BadgeDollarSign,
   FileText,
   Users,
   Navigation,
@@ -49,10 +42,7 @@ import {
 } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
-import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
-
-const primaryColor = "#2B3A9F";
 
 // ─── Sub-Components (Matching Quick Quotation Style) ───────────────────────
 
@@ -73,7 +63,9 @@ function SectionHeader({
           {title}
         </h3>
       </div>
-      {subtitle && <p className="mt-0.5 text-xs text-slate-500 ml-6">{subtitle}</p>}
+      {subtitle && (
+        <p className="mt-0.5 text-xs text-slate-500 ml-6">{subtitle}</p>
+      )}
     </div>
   );
 }
@@ -150,9 +142,7 @@ function CostLineItem({
         >
           {label}
         </span>
-        {note && (
-          <span className="text-xs text-slate-400">{note}</span>
-        )}
+        {note && <span className="text-xs text-slate-400">{note}</span>}
       </div>
       <div className="flex items-center gap-2">
         {readOnly ? (
@@ -394,7 +384,13 @@ export default function InternalBreakdownPage() {
     const overall = grandTotal + withoutData.deposit + withoutData.terminalFees;
     const terminalPercent = Math.round(overall * 0.035);
 
-    return { subtotal, totalBeforePrepaid, grandTotal, overall, terminalPercent };
+    return {
+      subtotal,
+      totalBeforePrepaid,
+      grandTotal,
+      overall,
+      terminalPercent,
+    };
   }, [withoutData]);
 
   const withCalculations = useMemo(() => {
@@ -544,9 +540,7 @@ export default function InternalBreakdownPage() {
                   <InputWithIcon
                     icon={MapPin}
                     value={withoutData.address}
-                    onChange={(e) =>
-                      updateWithout("address", e.target.value)
-                    }
+                    onChange={(e) => updateWithout("address", e.target.value)}
                   />
                 </div>
                 <div className="space-y-2">
@@ -556,9 +550,7 @@ export default function InternalBreakdownPage() {
                   <InputWithIcon
                     icon={Users}
                     value={withoutData.social}
-                    onChange={(e) =>
-                      updateWithout("social", e.target.value)
-                    }
+                    onChange={(e) => updateWithout("social", e.target.value)}
                   />
                 </div>
                 <div className="space-y-2">
@@ -569,9 +561,7 @@ export default function InternalBreakdownPage() {
                     icon={User}
                     placeholder="Name"
                     value={withoutData.altPerson}
-                    onChange={(e) =>
-                      updateWithout("altPerson", e.target.value)
-                    }
+                    onChange={(e) => updateWithout("altPerson", e.target.value)}
                   />
                 </div>
                 <div className="space-y-2">
@@ -634,9 +624,7 @@ export default function InternalBreakdownPage() {
                   <InputWithIcon
                     icon={Tag}
                     value={withoutData.category}
-                    onChange={(e) =>
-                      updateWithout("category", e.target.value)
-                    }
+                    onChange={(e) => updateWithout("category", e.target.value)}
                   />
                 </div>
                 <div className="space-y-2">
@@ -660,9 +648,7 @@ export default function InternalBreakdownPage() {
                     icon={Calendar}
                     type="date"
                     value={withoutData.endDate}
-                    onChange={(e) =>
-                      updateWithout("endDate", e.target.value)
-                    }
+                    onChange={(e) => updateWithout("endDate", e.target.value)}
                   />
                 </div>
                 <div className="space-y-2">
@@ -674,10 +660,7 @@ export default function InternalBreakdownPage() {
                     type="number"
                     value={withoutData.days}
                     onChange={(e) =>
-                      updateWithout(
-                        "days",
-                        parseInt(e.target.value) || 1
-                      )
+                      updateWithout("days", parseInt(e.target.value) || 1)
                     }
                   />
                 </div>
@@ -822,7 +805,7 @@ export default function InternalBreakdownPage() {
                           onChange={(e) =>
                             updateWithout(
                               "deposit",
-                              parseFloat(e.target.value) || 0
+                              parseFloat(e.target.value) || 0,
                             )
                           }
                           className="pl-7 border-[#E2E8F0]"
@@ -843,7 +826,7 @@ export default function InternalBreakdownPage() {
                           onChange={(e) =>
                             updateWithout(
                               "terminalFees",
-                              parseFloat(e.target.value) || 0
+                              parseFloat(e.target.value) || 0,
                             )
                           }
                           className="pl-7 border-[#E2E8F0]"
@@ -922,9 +905,7 @@ export default function InternalBreakdownPage() {
                     icon={Calendar}
                     type="date"
                     value={withData.bookingDate}
-                    onChange={(e) =>
-                      updateWith("bookingDate", e.target.value)
-                    }
+                    onChange={(e) => updateWith("bookingDate", e.target.value)}
                   />
                 </div>
                 <div className="space-y-2">
@@ -961,9 +942,7 @@ export default function InternalBreakdownPage() {
                   <InputWithIcon
                     icon={User}
                     value={withData.clientName}
-                    onChange={(e) =>
-                      updateWith("clientName", e.target.value)
-                    }
+                    onChange={(e) => updateWith("clientName", e.target.value)}
                   />
                 </div>
                 <div className="space-y-2">
@@ -1007,9 +986,7 @@ export default function InternalBreakdownPage() {
                   <InputWithIcon
                     icon={User}
                     value={withData.driverName}
-                    onChange={(e) =>
-                      updateWith("driverName", e.target.value)
-                    }
+                    onChange={(e) => updateWith("driverName", e.target.value)}
                   />
                 </div>
                 <div className="space-y-2">
@@ -1062,9 +1039,7 @@ export default function InternalBreakdownPage() {
                   <InputWithIcon
                     icon={Car}
                     value={withData.assignedCar}
-                    onChange={(e) =>
-                      updateWith("assignedCar", e.target.value)
-                    }
+                    onChange={(e) => updateWith("assignedCar", e.target.value)}
                   />
                 </div>
                 <div className="space-y-2">
@@ -1085,9 +1060,7 @@ export default function InternalBreakdownPage() {
                     icon={Calendar}
                     type="date"
                     value={withData.startDate}
-                    onChange={(e) =>
-                      updateWith("startDate", e.target.value)
-                    }
+                    onChange={(e) => updateWith("startDate", e.target.value)}
                   />
                 </div>
                 <div className="space-y-2">
@@ -1098,9 +1071,7 @@ export default function InternalBreakdownPage() {
                     icon={Calendar}
                     type="date"
                     value={withData.endDate}
-                    onChange={(e) =>
-                      updateWith("endDate", e.target.value)
-                    }
+                    onChange={(e) => updateWith("endDate", e.target.value)}
                   />
                 </div>
                 <div className="space-y-2">
@@ -1124,9 +1095,7 @@ export default function InternalBreakdownPage() {
                     icon={Clock}
                     type="time"
                     value={withData.pickupTime}
-                    onChange={(e) =>
-                      updateWith("pickupTime", e.target.value)
-                    }
+                    onChange={(e) => updateWith("pickupTime", e.target.value)}
                   />
                 </div>
               </div>
@@ -1260,7 +1229,7 @@ export default function InternalBreakdownPage() {
                         onChange={(e) =>
                           updateWith(
                             "terminalFees",
-                            parseFloat(e.target.value) || 0
+                            parseFloat(e.target.value) || 0,
                           )
                         }
                         className="pl-7 border-[#E2E8F0]"

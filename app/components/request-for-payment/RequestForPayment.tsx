@@ -564,6 +564,7 @@ export default function RequestForPayment({
           "requested_by",
           "department",
           "payment_method",
+          "description",
         ]}
         filterable
         filterKey="status"
