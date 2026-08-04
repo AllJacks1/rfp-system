@@ -66,7 +66,7 @@ async function getRecentActivities(supabase: any): Promise<RecentActivity[]> {
       `,
       )
       .order("created_at", { ascending: false })
-      .limit(3),
+      .limit(2),
 
     supabase
       .from("purchase_requests")
@@ -79,7 +79,7 @@ async function getRecentActivities(supabase: any): Promise<RecentActivity[]> {
       `,
       )
       .order("created_at", { ascending: false })
-      .limit(3),
+      .limit(2),
 
     supabase
       .from("service_orders")
@@ -92,7 +92,7 @@ async function getRecentActivities(supabase: any): Promise<RecentActivity[]> {
       `,
       )
       .order("created_at", { ascending: false })
-      .limit(3),
+      .limit(2),
 
     supabase
       .from("purchase_orders")
@@ -105,7 +105,7 @@ async function getRecentActivities(supabase: any): Promise<RecentActivity[]> {
       `,
       )
       .order("created_at", { ascending: false })
-      .limit(3),
+      .limit(2),
 
     supabase
       .from("requests_for_payment")
@@ -117,7 +117,7 @@ async function getRecentActivities(supabase: any): Promise<RecentActivity[]> {
       `,
       )
       .order("created_at", { ascending: false })
-      .limit(3),
+      .limit(2),
 
     supabase
       .from("liquidations")
@@ -129,7 +129,7 @@ async function getRecentActivities(supabase: any): Promise<RecentActivity[]> {
       `,
       )
       .order("created_at", { ascending: false })
-      .limit(3),
+      .limit(2),
   ]);
 
   if (srError || prError || soError || poError || rfpError || liqError) {
