@@ -164,35 +164,35 @@ export default function ServiceRequest({
   return (
     <div className="min-h-screen bg-slate-50 p-6 md:p-8">
       {/* Page Header — design-system pattern */}
-      <div className="mb-8 flex items-center gap-3 border-b border-slate-200 pb-6">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white shadow-sm">
+      <div className="flex items-center gap-3 mb-8 pb-6 border-b border-slate-200">
+        <div className="p-2.5 bg-white border border-slate-200 rounded-md shadow-sm">
           <ClipboardList className="h-5 w-5 text-slate-700" />
         </div>
         <div>
           <h1 className="text-2xl font-semibold text-slate-900">
             Service Requests
           </h1>
-          <p className="mt-0.5 text-sm text-slate-500">
+          <p className="text-sm text-slate-500 mt-0.5">
             Manage and track all your service requests in one place
           </p>
         </div>
       </div>
 
       {/* Stats Row */}
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {/* Primary KPI — dark */}
-        <Card className="border border-slate-200 bg-slate-900 text-white shadow-sm rounded-md">
+        <Card className="border border-slate-200 shadow-sm bg-slate-900 text-white rounded-md">
           <CardContent className="p-5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+                <p className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-1">
                   Total Requests
                 </p>
-                <p className="mt-1 text-3xl font-semibold tabular-nums text-white">
+                <p className="text-3xl font-semibold text-white tabular-nums leading-tight">
                   {totalCount}
                 </p>
               </div>
-              <div className="rounded-md border border-slate-700 bg-slate-800 p-2.5">
+              <div className="p-2.5 bg-slate-800 border border-slate-700 rounded-md">
                 <FileText className="h-5 w-5 text-slate-300" />
               </div>
             </div>
@@ -200,14 +200,14 @@ export default function ServiceRequest({
         </Card>
 
         {/* Submitted */}
-        <Card className="border border-slate-200 bg-white shadow-sm rounded-md transition-all duration-200 hover:border-slate-300 hover:shadow-md hover:translate-y-[-1px]">
+        <Card className="border border-slate-200 shadow-sm bg-white rounded-md hover:shadow-md hover:border-slate-300 hover:translate-y-[-1px] transition-all duration-200">
           <CardContent className="p-5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
+                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1">
                   Submitted
                 </p>
-                <p className="mt-1 text-3xl font-semibold tabular-nums text-amber-700">
+                <p className="text-3xl font-semibold tabular-nums leading-tight text-amber-700">
                   {submittedCount}
                 </p>
               </div>
@@ -219,14 +219,14 @@ export default function ServiceRequest({
         </Card>
 
         {/* Approved */}
-        <Card className="border border-slate-200 bg-white shadow-sm rounded-md transition-all duration-200 hover:border-slate-300 hover:shadow-md hover:translate-y-[-1px]">
+        <Card className="border border-slate-200 shadow-sm bg-white rounded-md hover:shadow-md hover:border-slate-300 hover:translate-y-[-1px] transition-all duration-200">
           <CardContent className="p-5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
+                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1">
                   Approved
                 </p>
-                <p className="mt-1 text-3xl font-semibold tabular-nums text-emerald-700">
+                <p className="text-3xl font-semibold tabular-nums leading-tight text-emerald-700">
                   {approvedCount}
                 </p>
               </div>
@@ -238,14 +238,14 @@ export default function ServiceRequest({
         </Card>
 
         {/* Rejected */}
-        <Card className="border border-slate-200 bg-white shadow-sm rounded-md transition-all duration-200 hover:border-slate-300 hover:shadow-md hover:translate-y-[-1px]">
+        <Card className="border border-slate-200 shadow-sm bg-white rounded-md hover:shadow-md hover:border-slate-300 hover:translate-y-[-1px] transition-all duration-200">
           <CardContent className="p-5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
+                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1">
                   Rejected
                 </p>
-                <p className="mt-1 text-3xl font-semibold tabular-nums text-rose-700">
+                <p className="text-3xl font-semibold tabular-nums leading-tight text-rose-700">
                   {rejectedCount}
                 </p>
               </div>
@@ -277,7 +277,7 @@ export default function ServiceRequest({
         filterKey="status"
         filterOptions={filterOptions}
         pagination
-        defaultPageSize={5}
+        defaultPageSize={10}
         headerActions={
           <Button
             className="bg-slate-900 text-white hover:bg-slate-800"
