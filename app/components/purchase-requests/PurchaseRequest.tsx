@@ -155,11 +155,21 @@ export default function PurchaseRequest({
       key: "request_number",
       header: "Request ID",
       width: "w-[140px]",
+      render: (row) => (
+        <span className="font-mono text-xs font-medium text-slate-900 tabular-nums">
+          {row.request_number}
+        </span>
+      ),
     },
     {
       key: "title",
       header: "Request Title",
       width: "min-w-[200px]",
+      render: (row) => (
+        <span className="text-xs font-medium text-slate-900 line-clamp-1">
+          {row.title}
+        </span>
+      ),
     },
     {
       key: "service_category",
@@ -171,9 +181,13 @@ export default function PurchaseRequest({
       header: "Requestor",
       width: "w-[160px]",
       render: (row) => (
-        <div className="flex flex-col">
-          <span className="text-sm text-slate-900">{row.requested_by}</span>
-          <span className="text-xs text-slate-400">{row.department}</span>
+        <div className="flex flex-col gap-0.5">
+          <span className="text-xs font-medium text-slate-900 line-clamp-1">
+            {row.requested_by}
+          </span>
+          <span className="text-[10px] text-slate-400">
+            {row.department}
+          </span>
         </div>
       ),
     },
@@ -331,9 +345,9 @@ export default function PurchaseRequest({
             variant="outline"
             size="sm"
             onClick={() => handleView(row)}
-            className="h-8 px-3 text-xs font-medium border-slate-200 text-slate-700 hover:text-slate-900 hover:border-slate-300 hover:bg-slate-50 transition-all duration-200"
+            className="h-7 px-2.5 text-[11px] font-medium border-slate-200 text-slate-700 hover:text-slate-900 hover:border-slate-300 hover:bg-slate-50 transition-all duration-200"
           >
-            <Eye className="h-3.5 w-3.5 mr-1.5" />
+            <Eye className="h-3.5 w-3.5 mr-1" />
             View
           </Button>
         )}

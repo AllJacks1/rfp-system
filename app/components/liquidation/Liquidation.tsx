@@ -391,7 +391,7 @@ export default function Liquidation({
 
   const parseJournalEntries = (data: any) => {
     if (!data) return [];
-    if (Array.isArray(data)) return data; 
+    if (Array.isArray(data)) return data;
     if (typeof data === "string") {
       try {
         return JSON.parse(data);
@@ -418,25 +418,25 @@ export default function Liquidation({
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
         {stats.map((stat) =>
           stat.primary ? (
             <Card
               key={stat.title}
               className="border border-slate-200 shadow-sm bg-slate-900 text-white rounded-md"
             >
-              <CardContent className="p-5">
+              <CardContent className="px-4 py-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-1">
+                    <p className="text-[11px] font-medium uppercase tracking-wide mb-0.5">
                       {stat.title}
                     </p>
-                    <p className="text-3xl font-semibold text-white tabular-nums leading-tight">
+                    <p className="text-xl font-semibold text-white tabular-nums leading-tight">
                       {stat.value}
                     </p>
                   </div>
-                  <div className="p-2.5 bg-slate-800 border border-slate-700 rounded-md">
-                    <stat.icon className="h-5 w-5 text-slate-300" />
+                  <div className="p-1.5 bg-slate-800 border border-slate-700 rounded-md">
+                    <stat.icon className="h-4 w-4 text-slate-300" />
                   </div>
                 </div>
               </CardContent>
@@ -446,20 +446,20 @@ export default function Liquidation({
               key={stat.title}
               className="border border-slate-200 shadow-sm bg-white rounded-md hover:shadow-md hover:border-slate-300 hover:translate-y-[-1px] transition-all duration-200"
             >
-              <CardContent className="p-5">
+              <CardContent className="px-4 py-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1">
+                    <p className="text-[11px] font-medium uppercase tracking-wide mb-0.5">
                       {stat.title}
                     </p>
                     <p
-                      className={`text-3xl font-semibold tabular-nums leading-tight ${stat.color}`}
+                      className={`text-xl font-semibold tabular-nums leading-tight ${stat.color}`}
                     >
                       {stat.value}
                     </p>
                   </div>
-                  <div className={`p-2.5 rounded-md border ${stat.bgColor}`}>
-                    <stat.icon className={`h-5 w-5 ${stat.color}`} />
+                  <div className={`p-1.5 rounded-md border ${stat.bgColor}`}>
+                    <stat.icon className={`h-4 w-4 ${stat.color}`} />
                   </div>
                 </div>
               </CardContent>
