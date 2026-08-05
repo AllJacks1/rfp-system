@@ -179,21 +179,21 @@ export default function ServiceRequest({
       </div>
 
       {/* Stats Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
         {/* Primary KPI — dark */}
         <Card className="border border-slate-200 shadow-sm bg-slate-900 text-white rounded-md">
-          <CardContent className="p-5">
+          <CardContent className="px-4 py-3">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-1">
+                <p className="text-[11px] font-medium uppercase tracking-wide mb-0.5">
                   Total Requests
                 </p>
-                <p className="text-3xl font-semibold text-white tabular-nums leading-tight">
+                <p className="text-xl font-semibold text-white tabular-nums leading-tight">
                   {totalCount}
                 </p>
               </div>
-              <div className="p-2.5 bg-slate-800 border border-slate-700 rounded-md">
-                <FileText className="h-5 w-5 text-slate-300" />
+              <div className="p-1.5 bg-slate-800 border border-slate-700 rounded-md">
+                <FileText className="h-4 w-4 text-slate-300" />
               </div>
             </div>
           </CardContent>
@@ -201,18 +201,18 @@ export default function ServiceRequest({
 
         {/* Submitted */}
         <Card className="border border-slate-200 shadow-sm bg-white rounded-md hover:shadow-md hover:border-slate-300 hover:translate-y-[-1px] transition-all duration-200">
-          <CardContent className="p-5">
+          <CardContent className="px-4 py-3">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1">
+                <p className="text-[11px] font-medium uppercase tracking-wide mb-0.5">
                   Submitted
                 </p>
-                <p className="text-3xl font-semibold tabular-nums leading-tight text-amber-700">
+                <p className="text-xl font-semibold tabular-nums leading-tight text-amber-700">
                   {submittedCount}
                 </p>
               </div>
-              <div className="rounded-md border border-amber-200 bg-amber-50 p-2.5">
-                <Clock className="h-5 w-5 text-amber-700" />
+              <div className="rounded-md border border-amber-200 bg-amber-50 p-1.5">
+                <Clock className="h-4 w-4 text-amber-700" />
               </div>
             </div>
           </CardContent>
@@ -220,18 +220,18 @@ export default function ServiceRequest({
 
         {/* Approved */}
         <Card className="border border-slate-200 shadow-sm bg-white rounded-md hover:shadow-md hover:border-slate-300 hover:translate-y-[-1px] transition-all duration-200">
-          <CardContent className="p-5">
+          <CardContent className="px-4 py-3">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1">
+                <p className="text-[11px] font-medium uppercase tracking-wide mb-0.5">
                   Approved
                 </p>
-                <p className="text-3xl font-semibold tabular-nums leading-tight text-emerald-700">
+                <p className="text-xl font-semibold tabular-nums leading-tight text-emerald-700">
                   {approvedCount}
                 </p>
               </div>
-              <div className="rounded-md border border-emerald-200 bg-emerald-50 p-2.5">
-                <CheckCircle className="h-5 w-5 text-emerald-700" />
+              <div className="rounded-md border border-emerald-200 bg-emerald-50 p-1.5">
+                <CheckCircle className="h-4 w-4 text-emerald-700" />
               </div>
             </div>
           </CardContent>
@@ -239,18 +239,18 @@ export default function ServiceRequest({
 
         {/* Rejected */}
         <Card className="border border-slate-200 shadow-sm bg-white rounded-md hover:shadow-md hover:border-slate-300 hover:translate-y-[-1px] transition-all duration-200">
-          <CardContent className="p-5">
+          <CardContent className="px-4 py-3">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1">
+                <p className="text-[11px] font-medium uppercase tracking-wide mb-0.5">
                   Rejected
                 </p>
-                <p className="text-3xl font-semibold tabular-nums leading-tight text-rose-700">
+                <p className="text-xl font-semibold tabular-nums leading-tight text-rose-700">
                   {rejectedCount}
                 </p>
               </div>
-              <div className="rounded-md border border-rose-200 bg-rose-50 p-2.5">
-                <XCircle className="h-5 w-5 text-rose-700" />
+              <div className="rounded-md border border-rose-200 bg-rose-50 p-1.5">
+                <XCircle className="h-4 w-4 text-rose-700" />
               </div>
             </div>
           </CardContent>

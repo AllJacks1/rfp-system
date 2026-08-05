@@ -206,7 +206,7 @@ export function DataTableCard<T>({
 
           <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
             {searchable && (
-              <div className="relative w-full sm:w-56">
+              <div className="relative w-full md:w-80 lg:w-96">
                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
                 <Input
                   placeholder={searchPlaceholder}
