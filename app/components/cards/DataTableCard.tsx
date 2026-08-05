@@ -24,7 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
   Search,
   Filter,
@@ -188,15 +188,19 @@ export function DataTableCard<T>({
   };
 
   return (
-    <Card className={`border-0 shadow-sm bg-white ${className}`}>
-      <CardHeader className="border-b border-slate-100 pb-4">
+    <Card
+      className={`border border-slate-200 shadow-sm bg-white rounded-md transition-all duration-200 hover:shadow-md hover:border-slate-300 ${className}`}
+    >
+      <CardHeader className="border-b border-slate-200 px-5 py-4">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <CardTitle className="text-xl font-semibold text-slate-900">
+            <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">
               {title}
-            </CardTitle>
+            </h3>
             {subtitle && (
-              <p className="text-sm text-slate-500 mt-1">{subtitle}</p>
+              <p className="text-xs text-slate-400 mt-0.5 font-normal">
+                {subtitle}
+              </p>
             )}
           </div>
 
@@ -208,7 +212,7 @@ export function DataTableCard<T>({
                   placeholder={searchPlaceholder}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 border-slate-200 focus:border-[#2B3A9F] focus:ring-[#2B3A9F]/20"
+                  className="pl-10 h-9 border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-slate-800 focus-visible:border-slate-800"
                 />
               </div>
             )}
@@ -218,18 +222,24 @@ export function DataTableCard<T>({
                 <DropdownMenuTrigger asChild>
                   <Button
                     variant="outline"
-                    className="border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-[#2B3A9F]"
+                    size="sm"
+                    className="h-9 border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 hover:border-slate-300"
                   >
-                    <Filter className="mr-2 h-4 w-4" />
-                    {filterValue === "all"
-                      ? "Filter"
-                      : filterOptions.find((o) => o.value === filterValue)
-                          ?.label || "Filter"}
+                    <Filter className="mr-2 h-3.5 w-3.5" />
+                    <span className="text-xs font-medium uppercase tracking-wider">
+                      {filterValue === "all"
+                        ? "Filter"
+                        : filterOptions.find((o) => o.value === filterValue)
+                            ?.label || "Filter"}
+                    </span>
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-40">
+                <DropdownMenuContent
+                  align="end"
+                  className="w-40 border-slate-200 shadow-sm"
+                >
                   <DropdownMenuItem
-                    className="cursor-pointer"
+                    className="cursor-pointer text-sm text-slate-700 focus:bg-slate-50 focus:text-slate-900"
                     onClick={() => setFilterValue("all")}
                   >
                     All
@@ -237,7 +247,7 @@ export function DataTableCard<T>({
                   {filterOptions.map((option) => (
                     <DropdownMenuItem
                       key={option.value}
-                      className="cursor-pointer"
+                      className="cursor-pointer text-sm text-slate-700 focus:bg-slate-50 focus:text-slate-900"
                       onClick={() => setFilterValue(option.value)}
                     >
                       {option.label}
@@ -257,42 +267,47 @@ export function DataTableCard<T>({
           <Table className={tableClassName}>
             <TableHeader>
               <TableRow
-                className={`border-slate-100 hover:bg-transparent bg-slate-50/50 ${headerClassName}`}
+                className={`border-b border-slate-200 hover:bg-transparent bg-slate-50/80 ${headerClassName}`}
               >
                 {columns.map((column) => (
                   <TableHead
                     key={String(column.key)}
-                    className={`text-slate-500 font-medium ${column.width || ""} ${
-                      column.align === "center" ? "text-center" : ""
-                    } ${column.align === "right" ? "text-right" : ""}`}
+                    className={`h-10 px-5 text-xs font-medium text-slate-500 uppercase tracking-wider ${
+                      column.width || ""
+                    } ${column.align === "center" ? "text-center" : ""} ${
+                      column.align === "right" ? "text-right" : ""
+                    }`}
                   >
-                    <div className="flex items-center gap-2">
+                    <div
+                      className={`flex items-center gap-1.5 ${
+                        column.align === "center" ? "justify-center" : ""
+                      } ${column.align === "right" ? "justify-end" : ""}`}
+                    >
                       <span>{column.header}</span>
 
                       {column.sortable && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 w-7 p-0 text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+                        <button
+                          type="button"
+                          className="inline-flex h-6 w-6 items-center justify-center rounded text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
                           onClick={() => handleSort(column.key)}
                           aria-label={`Sort by ${column.header}`}
                         >
                           {sortConfig?.key === column.key ? (
                             sortConfig.direction === "asc" ? (
-                              <ArrowUp className="h-4 w-4" />
+                              <ArrowUp className="h-3.5 w-3.5" />
                             ) : (
-                              <ArrowDown className="h-4 w-4" />
+                              <ArrowDown className="h-3.5 w-3.5" />
                             )
                           ) : (
-                            <ArrowUpDown className="h-4 w-4" />
+                            <ArrowUpDown className="h-3.5 w-3.5" />
                           )}
-                        </Button>
+                        </button>
                       )}
                     </div>
                   </TableHead>
                 ))}
                 {actions && (
-                  <TableHead className="text-slate-500 font-medium text-center w-60">
+                  <TableHead className="h-10 px-5 text-xs font-medium text-slate-500 uppercase tracking-wider text-center w-48">
                     Actions
                   </TableHead>
                 )}
@@ -303,22 +318,24 @@ export function DataTableCard<T>({
                 paginatedData.map((row) => (
                   <TableRow
                     key={keyExtractor(row)}
-                    className={`border-slate-100 hover:bg-slate-50/50 ${rowClassName?.(row) || ""}`}
+                    className={`border-b border-slate-100 last:border-0 hover:bg-slate-50/50 transition-colors ${
+                      rowClassName?.(row) || ""
+                    }`}
                   >
                     {columns.map((column) => (
                       <TableCell
                         key={`${keyExtractor(row)}-${String(column.key)}`}
-                        className={`align-middle ${column.align === "center" ? "text-center" : ""} ${
-                          column.align === "right" ? "text-right" : ""
-                        }`}
+                        className={`px-5 py-3 align-middle text-sm font-medium text-slate-900 ${
+                          column.align === "center" ? "text-center" : ""
+                        } ${column.align === "right" ? "text-right" : ""}`}
                       >
                         {column.render
                           ? column.render(row)
-                          : String(row[column.key as keyof T] || "-")}
+                          : String(row[column.key as keyof T] ?? "—")}
                       </TableCell>
                     ))}
                     {actions && (
-                      <TableCell className="text-right align-middle">
+                      <TableCell className="px-5 py-3 text-right align-middle">
                         <div className="flex items-center justify-end gap-2">
                           {actions(row)}
                         </div>
@@ -327,18 +344,20 @@ export function DataTableCard<T>({
                   </TableRow>
                 ))
               ) : (
-                <TableRow>
+                <TableRow className="hover:bg-transparent">
                   <TableCell
                     colSpan={columns.length + (actions ? 1 : 0)}
-                    className="h-64 text-center"
+                    className="h-56 text-center"
                   >
                     {emptyState || (
-                      <div className="flex flex-col items-center justify-center text-slate-400">
-                        <FileText className="h-12 w-12 mb-4 opacity-50" />
-                        <p className="text-lg font-medium text-slate-600 mb-1">
+                      <div className="flex flex-col items-center justify-center py-8 text-slate-400">
+                        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-md border border-slate-200 bg-slate-50">
+                          <FileText className="h-5 w-5 text-slate-400" />
+                        </div>
+                        <p className="text-sm font-medium text-slate-600">
                           No data found
                         </p>
-                        <p className="text-sm">
+                        <p className="mt-1 text-xs text-slate-400">
                           Try adjusting your search or filter criteria
                         </p>
                       </div>
@@ -351,31 +370,31 @@ export function DataTableCard<T>({
         </div>
 
         {pagination && sortedData.length > 0 && (
-          <div className="border-t border-slate-100 px-6 py-4">
+          <div className="border-t border-slate-200 px-5 py-3.5">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="text-sm text-slate-500">
+              <div className="text-xs text-slate-500">
                 Showing{" "}
-                <span className="font-medium text-slate-900">
+                <span className="font-medium tabular-nums text-slate-900">
                   {startIndex + 1}
                 </span>{" "}
                 to{" "}
-                <span className="font-medium text-slate-900">
+                <span className="font-medium tabular-nums text-slate-900">
                   {Math.min(endIndex, sortedData.length)}
                 </span>{" "}
                 of{" "}
-                <span className="font-medium text-slate-900">
+                <span className="font-medium tabular-nums text-slate-900">
                   {sortedData.length}
                 </span>{" "}
                 results
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={currentPage === 1}
-                  className="h-8 w-8 p-0"
+                  className="h-8 w-8 p-0 border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300 disabled:opacity-40"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
@@ -383,8 +402,8 @@ export function DataTableCard<T>({
                 <div className="flex items-center gap-1">
                   {getPageNumbers().map((page, idx) =>
                     page === "..." ? (
-                      <span key={idx} className="px-2 text-sm text-slate-400">
-                        ...
+                      <span key={idx} className="px-1.5 text-xs text-slate-400">
+                        …
                       </span>
                     ) : (
                       <Button
@@ -392,8 +411,10 @@ export function DataTableCard<T>({
                         variant={currentPage === page ? "default" : "outline"}
                         size="sm"
                         onClick={() => setCurrentPage(page as number)}
-                        className={`h-8 w-8 p-0 text-sm font-medium ${
-                          currentPage === page ? "bg-[#2B3A9F] text-white" : ""
+                        className={`h-8 w-8 p-0 text-xs font-medium tabular-nums ${
+                          currentPage === page
+                            ? "bg-slate-800 text-white border-slate-800 hover:bg-slate-700"
+                            : "border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300"
                         }`}
                       >
                         {page}
@@ -409,14 +430,14 @@ export function DataTableCard<T>({
                     setCurrentPage((p) => Math.min(totalPages, p + 1))
                   }
                   disabled={currentPage === totalPages}
-                  className="h-8 w-8 p-0"
+                  className="h-8 w-8 p-0 border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300 disabled:opacity-40"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </Button>
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="text-sm text-slate-500">Rows per page</span>
+                <span className="text-xs text-slate-500">Rows per page</span>
                 <Select
                   value={pageSize.toString()}
                   onValueChange={(value) => {
@@ -424,12 +445,16 @@ export function DataTableCard<T>({
                     setCurrentPage(1);
                   }}
                 >
-                  <SelectTrigger className="h-8 w-17.5">
+                  <SelectTrigger className="h-8 w-[70px] border-slate-200 text-xs text-slate-700 focus:ring-1 focus:ring-slate-800">
                     <SelectValue placeholder={pageSize} />
                   </SelectTrigger>
-                  <SelectContent side="top">
+                  <SelectContent side="top" className="border-slate-200">
                     {pageSizeOptions.map((size) => (
-                      <SelectItem key={size} value={`${size}`}>
+                      <SelectItem
+                        key={size}
+                        value={`${size}`}
+                        className="text-xs tabular-nums"
+                      >
                         {size}
                       </SelectItem>
                     ))}
