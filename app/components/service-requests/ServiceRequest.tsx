@@ -127,10 +127,10 @@ export default function ServiceRequest({
       width: "w-[140px]",
       render: (row) => (
         <div className="flex flex-col">
-          <span className="text-sm font-medium text-slate-900">
+          <span className="text-sm text-slate-900">
             {row.requested_by}
           </span>
-          <span className="text-xs text-slate-500">{row.department}</span>
+          <span className="text-xs text-slate-400">{row.department}</span>
         </div>
       ),
     },

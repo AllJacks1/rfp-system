@@ -36,7 +36,12 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { DataTableCard, Column } from "@/app/components/cards/DataTableCard";
-import { Item, PurchaseRequestPageProps, Request } from "@/lib/interfaces";
+import {
+  Item,
+  priorityConfig,
+  PurchaseRequestPageProps,
+  Request,
+} from "@/lib/interfaces";
 import {
   Tooltip,
   TooltipContent,
@@ -96,6 +101,18 @@ export default function PurchaseRequest({
     return badge;
   };
 
+  const getPriorityBadge = (priority: keyof typeof priorityConfig) => {
+    const config = priorityConfig[priority];
+    return (
+      <Badge
+        variant="outline"
+        className={`text-[10px] font-medium uppercase tracking-wider border ${config.borderColor} ${config.color} ${config.bgColor}`}
+      >
+        {priority}
+      </Badge>
+    );
+  };
+
   const handleView = (request: Request) => {
     setSelectedRequest(request);
     setViewDialogOpen(true);
@@ -138,42 +155,34 @@ export default function PurchaseRequest({
       key: "request_number",
       header: "Request ID",
       width: "w-[140px]",
-      render: (row) => (
-        <span className="font-mono text-sm font-medium text-slate-900 tabular-nums">
-          {row.request_number}
-        </span>
-      ),
     },
     {
       key: "title",
       header: "Request Title",
       width: "min-w-[200px]",
-      render: (row) => (
-        <span className="text-sm font-medium text-slate-900 truncate">
-          {row.title}
-        </span>
-      ),
     },
     {
       key: "service_category",
       header: "Purchase Type",
       width: "w-[180px]",
-      render: (row) => (
-        <span className="text-sm text-slate-600">{row.service_category}</span>
-      ),
     },
     {
       key: "requestor",
       header: "Requestor",
       width: "w-[160px]",
       render: (row) => (
-        <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium text-slate-900">
-            {row.requested_by}
-          </span>
+        <div className="flex flex-col">
+          <span className="text-sm text-slate-900">{row.requested_by}</span>
           <span className="text-xs text-slate-400">{row.department}</span>
         </div>
       ),
+    },
+
+    {
+      key: "priority",
+      header: "Priority",
+      width: "w-[100px]",
+      render: (row) => getPriorityBadge(row.priority_level),
     },
     {
       key: "status",
