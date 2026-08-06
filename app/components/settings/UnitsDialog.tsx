@@ -17,7 +17,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -189,7 +188,7 @@ export default function UnitsDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-[700px] lg:max-w-[800px] w-full max-h-[90vh] p-0 gap-0 flex flex-col overflow-hidden border border-slate-200 rounded-md shadow-sm">
+        <DialogContent className="sm:max-w-175 lg:max-w-200 w-full max-h-[90vh] p-0 gap-0 flex flex-col overflow-hidden border border-slate-200 rounded-md shadow-sm">
           <DialogHeader className="px-6 py-5 border-b border-slate-200 bg-white shrink-0">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-md bg-slate-100 border border-slate-200">
@@ -251,9 +250,9 @@ export default function UnitsDialog({
                 <Table className="border-collapse">
                   <TableHeader>
                     <TableRow className="bg-slate-100 border-b border-slate-300 hover:bg-transparent">
-                      <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
+                      {/* <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
                         Unit ID
-                      </TableHead>
+                      </TableHead> */}
                       <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
                         Unit Name
                       </TableHead>
@@ -289,11 +288,11 @@ export default function UnitsDialog({
                             "hover:bg-slate-100/80",
                           )}
                         >
-                          <TableCell className="px-3 py-1.5 border-r border-slate-100">
+                          {/* <TableCell className="px-3 py-1.5 border-r border-slate-100">
                             <span className="font-mono text-xs font-medium text-slate-900 tabular-nums">
                               {unit.unit_id}
                             </span>
-                          </TableCell>
+                          </TableCell> */}
                           <TableCell className="px-3 py-1.5 border-r border-slate-100">
                             <span className="text-xs font-medium text-slate-900">
                               {unit.name}
@@ -349,7 +348,7 @@ export default function UnitsDialog({
 
       {/* Add/Edit Unit Form Dialog */}
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
-        <DialogContent className="sm:max-w-[480px] border border-slate-200 rounded-md shadow-sm p-0 gap-0">
+        <DialogContent className="sm:max-w-120 border border-slate-200 rounded-md shadow-sm p-0 gap-0">
           <DialogHeader className="px-6 py-5 border-b border-slate-200 bg-white rounded-t-sm">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-md bg-slate-100 border border-slate-200">
@@ -372,7 +371,10 @@ export default function UnitsDialog({
             </div>
           </DialogHeader>
 
-          <form onSubmit={handleSubmit} className="p-6 space-y-4 bg-slate-50 rounded-b-sm">
+          <form
+            onSubmit={handleSubmit}
+            className="p-6 space-y-4 bg-slate-50 rounded-b-sm"
+          >
             <div className="space-y-1.5">
               <Label
                 htmlFor="name"

@@ -17,7 +17,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -208,7 +207,7 @@ export default function PaymentMethodsDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-[700px] lg:max-w-[800px] w-full max-h-[90vh] p-0 gap-0 flex flex-col overflow-hidden border border-slate-200 rounded-md shadow-sm">
+        <DialogContent className="sm:max-w-175 lg:max-w-200 w-full max-h-[90vh] p-0 gap-0 flex flex-col overflow-hidden border border-slate-200 rounded-md shadow-sm">
           <DialogHeader className="px-6 py-5 border-b border-slate-200 bg-white shrink-0">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-md bg-slate-100 border border-slate-200">
@@ -369,7 +368,7 @@ export default function PaymentMethodsDialog({
 
       {/* Add/Edit Payment Method Form Dialog */}
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
-        <DialogContent className="sm:max-w-[480px] border border-slate-200 rounded-md shadow-sm p-0 gap-0">
+        <DialogContent className="sm:max-w-120 border border-slate-200 rounded-md shadow-sm p-0 gap-0">
           <DialogHeader className="px-6 py-5 border-b border-slate-200 bg-white rounded-t-sm">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-md bg-slate-100 border border-slate-200">
@@ -392,7 +391,10 @@ export default function PaymentMethodsDialog({
             </div>
           </DialogHeader>
 
-          <form onSubmit={handleSubmit} className="p-6 space-y-4 bg-gray-100 rounded-b-sm">
+          <form
+            onSubmit={handleSubmit}
+            className="p-6 space-y-4 bg-gray-100 rounded-b-sm"
+          >
             <div className="space-y-1.5">
               <Label
                 htmlFor="name"

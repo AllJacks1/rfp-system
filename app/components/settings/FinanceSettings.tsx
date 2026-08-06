@@ -3,7 +3,6 @@
 import {
   Card,
   CardContent,
-  CardHeader,
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
@@ -107,7 +106,7 @@ export default function FinanceSettings({
   const FinanceCard = ({ category }: { category: FinanceCardProps }) => {
     return (
       <button onClick={category.onClick} className="group text-left w-full">
-        <Card className="h-full border border-slate-200 shadow-sm bg-white rounded-md hover:shadow-md hover:border-slate-300 hover:translate-y-[-1px] transition-all duration-200 cursor-pointer">
+        <Card className="h-full border border-slate-200 shadow-sm bg-white rounded-md hover:shadow-md hover:border-slate-300 hover:-translate-y-px transition-all duration-200 cursor-pointer">
           <CardContent className="p-4">
             <div className="flex items-start gap-3">
               <div className="p-2 rounded-md bg-slate-100 border border-slate-200 shrink-0">
