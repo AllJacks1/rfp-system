@@ -246,7 +246,7 @@ export default function ChartOfAccountsDialog({
             </div>
           </DialogHeader>
 
-          <div className="p-6 space-y-4 overflow-y-auto flex-1 bg-slate-50">
+          <div className="p-6 space-y-4 overflow-y-auto flex-1 bg-gray-100">
             {/* Header Actions */}
             <div className="flex items-center justify-between gap-3">
               <div className="relative flex-1 max-w-sm">
@@ -255,7 +255,7 @@ export default function ChartOfAccountsDialog({
                   placeholder="Search accounts..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-8 h-8 text-xs border-slate-200 focus-visible:ring-1 focus-visible:ring-slate-800 focus-visible:border-slate-800"
+                  className="pl-8 h-8 text-xs bg-white border-slate-200 focus-visible:ring-1 focus-visible:ring-slate-800 focus-visible:border-slate-800"
                 />
               </div>
               <Button
