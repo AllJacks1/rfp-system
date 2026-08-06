@@ -32,7 +32,7 @@ import {
   Wallet,
   Ban,
   ImageIcon,
-  Truck, // Added for liquidated status
+  Truck,
 } from "lucide-react";
 import { DataTableCard, Column } from "@/app/components/cards/DataTableCard";
 import {
@@ -69,19 +69,16 @@ export default function RequestForPayment({
     useState<RequestForPaymentInterface | null>(null);
   const [viewDialogOpen, setViewDialogOpen] = useState(false);
   const [approvedPODialogOpen, setApprovedPODialogOpen] = useState(false);
-  // ✅ Action confirmation dialog states
   const [actionDialogOpen, setActionDialogOpen] = useState(false);
   const [actionType, setActionType] = useState<
     "approved" | "rejected" | "cancelled" | null
   >(null);
-  // ✅ Loading states for approve/reject actions
   const [isApproving, setIsApproving] = useState(false);
   const [isRejecting, setIsRejecting] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
   const router = useRouter();
 
   const [showCompanyModal, setShowCompanyModal] = useState(false);
-  const [selectedCompany, setSelectedCompany] = useState<string | null>(null);
 
   const { hasAction } = usePermissions();
   const pathname = usePathname();
@@ -130,7 +127,6 @@ export default function RequestForPayment({
   }, [rfpExportData]);
 
   const exportToExcel = async () => {
-    // Early return with proper check
     if (!rfpExportData?.length) {
       toast.error("No RFP data available to export");
       return;
@@ -141,18 +137,15 @@ export default function RequestForPayment({
       return;
     }
 
-    // Single company → export directly (no modal)
     if (availableCompanies.length === 1) {
       const company = availableCompanies[0];
       const filteredData = rfpExportData.filter(
         (item) => (item?.company?.name || item?.company) === company,
       );
-
       await exportRFPExcel(filteredData);
       return;
     }
 
-    // Multiple companies → show modal
     setShowCompanyModal(true);
   };
 
@@ -172,48 +165,34 @@ export default function RequestForPayment({
     setShowCompanyModal(false);
   };
 
-  // ✅ Updated status config to handle "liquidated" status
   const getStatusBadge = (status: string) => {
+    const normalized = status.toLowerCase();
+
+    const base = "text-[11px] font-medium uppercase tracking-wide border";
+
     const styles: Record<string, string> = {
-      "for approval": "bg-amber-50 text-amber-700 border-amber-200",
-      submitted: "bg-amber-50 text-amber-700 border-amber-200",
-      approved: "bg-emerald-50 text-emerald-700 border-emerald-200",
-      rejected: "bg-rose-50 text-rose-700 border-rose-200",
-      cancelled: "bg-orange-50 text-orange-700 border-orange-200",
-      liquidated: "bg-blue-50 text-blue-700 border-blue-200",
+      "for approval": "border-amber-200 bg-amber-50 text-amber-700",
+      submitted: "border-sky-200 bg-sky-50 text-sky-700",
+      approved: "border-emerald-200 bg-emerald-50 text-emerald-700",
+      rejected: "border-rose-200 bg-rose-50 text-rose-700",
+      cancelled: "border-slate-200 bg-slate-50 text-slate-600",
+      liquidated: "border-violet-200 bg-violet-50 text-violet-700",
     };
 
-    const icons: Record<string, React.ReactNode> = {
-      "for approval": <Clock className="h-3 w-3 mr-1" />,
-      submitted: <Clock className="h-3 w-3 mr-1" />,
-      approved: <CheckCircle className="h-3 w-3 mr-1" />,
-      rejected: <XCircle className="h-3 w-3 mr-1" />,
-      cancelled: <Ban className="h-3 w-3 mr-1" />,
-      liquidated: <Wallet className="h-3 w-3 mr-1" />,
-    };
-
-    // Explicit label overrides for clean layout formatting
-    const getLabel = (status: string) => {
-      if (status === "for approval") return "For Approval";
-      if (status === "cancelled") return "Cancelled";
-      return status.charAt(0).toUpperCase() + status.slice(1);
-    };
+    const label = normalized.replace(/\b\w/g, (char) => char.toUpperCase());
 
     return (
       <Badge
-        className={cn(
-          styles[status] || "bg-slate-50 text-slate-700 border-slate-200",
-          "border font-semibold flex items-center",
-        )}
-        variant="secondary"
+        variant="outline"
+        className={`${base} ${
+          styles[normalized] ?? "border-slate-200 bg-slate-50 text-slate-600"
+        }`}
       >
-        {icons[status]}
-        {getLabel(status)}
+        {label}
       </Badge>
     );
   };
 
-  // ✅ Safe number parsing for total_payable (string | number)
   const parseAmount = (value: string | number | null | undefined): number => {
     if (value === null || value === undefined) return 0;
     if (typeof value === "number") return isNaN(value) ? 0 : value;
@@ -232,9 +211,9 @@ export default function RequestForPayment({
   };
 
   const formatDate = (dateString: string | null | undefined): string => {
-    if (!dateString) return "-";
+    if (!dateString) return "—";
     try {
-      return new Date(dateString).toLocaleDateString("en-US", {
+      return new Date(dateString).toLocaleDateString("en-PH", {
         year: "numeric",
         month: "short",
         day: "numeric",
@@ -260,7 +239,6 @@ export default function RequestForPayment({
     router.push(`/home/${module}/request-for-payment/create-rfp/${order.id}`);
   };
 
-  // ✅ Handle action click from table row
   const handleActionClick = (
     rfp: RequestForPaymentInterface,
     action: "approved" | "rejected" | "cancelled",
@@ -270,7 +248,6 @@ export default function RequestForPayment({
     setActionDialogOpen(true);
   };
 
-  // ✅ Handle confirm action
   const handleConfirmAction = async () => {
     if (!selectedRfp || !actionType) return;
 
@@ -278,7 +255,6 @@ export default function RequestForPayment({
       try {
         setIsApproving(true);
         await onApprove(selectedRfp.id);
-        // Update local state
         setRfpList((prev) =>
           prev.map((r) =>
             r.id === selectedRfp.id ? { ...r, status: "approved" } : r,
@@ -299,7 +275,6 @@ export default function RequestForPayment({
       try {
         setIsCancelling(true);
         await onCancel(selectedRfp.id);
-        // Update local state
         setRfpList((prev) =>
           prev.map((r) =>
             r.id === selectedRfp.id ? { ...r, status: "cancelled" } : r,
@@ -311,7 +286,7 @@ export default function RequestForPayment({
       } catch (error) {
         console.error("Failed to cancelled RFP:", error);
         toast.error("Failed to cancel Request for Payment", {
-          description: `Request for Payment ${selectedRfp.rfp_number} failed to be approved.`,
+          description: `Request for Payment ${selectedRfp.rfp_number} failed to be cancelled.`,
         });
       } finally {
         setIsCancelling(false);
@@ -320,7 +295,6 @@ export default function RequestForPayment({
       try {
         setIsRejecting(true);
         await onReject(selectedRfp.id);
-        // Update local state
         toast.success("Request for Payment rejected", {
           description: `Request for Payment ${selectedRfp.rfp_number} has been rejected.`,
         });
@@ -344,14 +318,12 @@ export default function RequestForPayment({
     setActionType(null);
   };
 
-  // ✅ Stats using actual data fields - Updated to include liquidated
   const stats = [
     {
       title: "Total Requests",
       value: rfpList.length,
       icon: FileText,
-      color: "text-[#2B3A9F]",
-      bgColor: "bg-[#EEF2FF]",
+      primary: true,
     },
     {
       title: "For Approval",
@@ -359,22 +331,22 @@ export default function RequestForPayment({
         (r) => r.status === "for approval" || r.status === "submitted",
       ).length,
       icon: Clock,
-      color: "text-amber-600",
-      bgColor: "bg-amber-50",
+      color: "text-amber-700",
+      bgColor: "bg-amber-50 border-amber-200",
     },
     {
       title: "Approved",
       value: rfpList.filter((r) => r.status === "approved").length,
       icon: CheckCircle,
-      color: "text-emerald-600",
-      bgColor: "bg-emerald-50",
+      color: "text-emerald-700",
+      bgColor: "bg-emerald-50 border-emerald-200",
     },
     {
       title: "Liquidated",
       value: rfpList.filter((r) => r.status === "liquidated").length,
       icon: Wallet,
-      color: "text-blue-600",
-      bgColor: "bg-blue-50",
+      color: "text-slate-700",
+      bgColor: "bg-slate-100 border-slate-200",
     },
     {
       title: "Rejected / Cancelled",
@@ -382,23 +354,22 @@ export default function RequestForPayment({
         (r) => r.status === "rejected" || r.status === "cancelled",
       ).length,
       icon: XCircle,
-      color: "text-rose-600",
-      bgColor: "bg-rose-50",
+      color: "text-rose-700",
+      bgColor: "bg-rose-50 border-rose-200",
     },
   ];
 
-  // ✅ Updated columns to use actual data fields
   const columns: Column<RequestForPaymentInterface>[] = [
     {
       key: "rfp_number",
       header: "RFP #",
-      width: "w-[160px]",
+      width: "w-[140px]",
       render: (row) => (
-        <div className="flex flex-col">
-          <span className="font-mono text-sm font-semibold text-[#2B3A9F]">
+        <div className="flex flex-col gap-0.5">
+          <span className="font-mono text-xs font-medium text-slate-900 tabular-nums">
             {row.rfp_number}
           </span>
-          <span className="text-[10px] text-slate-500">
+          <span className="text-[10px] text-slate-400">
             PO: {row.order_number}
           </span>
         </div>
@@ -407,98 +378,78 @@ export default function RequestForPayment({
     {
       key: "payable_to",
       header: "Payable To",
-      width: "min-w-[200px]",
+      width: "min-w-[160px]",
       render: (row) => (
-        <div className="flex flex-col">
-          <span className="font-semibold text-slate-900 text-sm line-clamp-1">
-            {row.payable_to || "Not Specified"}
-          </span>
-        </div>
+        <span className="text-xs font-medium text-slate-900 line-clamp-1">
+          {row.payable_to || "—"}
+        </span>
       ),
     },
     {
       key: "description",
       header: "Description",
-      width: "min-w-[200px]",
+      width: "min-w-[180px]",
       render: (row) => (
-        <div className="flex flex-col max-w-xs">
-          {" "}
-          {/* Adjust max-w as needed */}
+        <div className="flex flex-col gap-0.5 max-w-xs">
           <span
-            className="font-semibold text-slate-900 text-sm 
-                 line-clamp-2 break-words" // ← Changed to 2 lines
-            title={row.description} // ← Full text on hover (tooltip)
+            className="text-xs font-medium text-slate-900 line-clamp-2 break-words"
+            title={row.description}
           >
             {row.description}
           </span>
-          <span className="text-xs text-slate-500 mt-0.5">
-            {row.department}
-          </span>
+          <span className="text-[10px] text-slate-400">{row.department}</span>
         </div>
       ),
     },
     {
       key: "payment_method",
-      header: "Payment Method",
-      width: "w-[130px]",
+      header: "Payment",
+      width: "w-[110px]",
       render: (row) => (
-        <div className="flex items-center gap-1.5">
-          <CreditCard className="h-3.5 w-3.5 text-slate-400" />
-          <span className="text-sm text-slate-700">
-            {row.payment_method || "Not Specified"}
-          </span>
-        </div>
+        <span className="text-xs text-slate-700">
+          {row.payment_method || "—"}
+        </span>
       ),
     },
     {
       key: "requested_by",
       header: "Requestor",
-      width: "w-[160px]",
+      width: "w-[130px]",
       render: (row) => (
-        <div className="flex items-start gap-2">
-          <div className="h-6 w-6 rounded-full bg-slate-100 flex items-center justify-center text-[10px] font-bold text-slate-600">
-            {row.requested_by
-              .split(" ")
-              .map((n) => n[0])
-              .join("")}
-          </div>
-          <div className="flex flex-col">
-            <span className="font-medium text-sm text-slate-900">
-              {row.requested_by}
-            </span>
-            <span className="text-xs text-slate-500">{row.department}</span>
-          </div>
+        <div className="flex flex-col gap-0.5">
+          <span className="text-xs font-medium text-slate-900">
+            {row.requested_by}
+          </span>
+          <span className="text-[10px] text-slate-400">{row.department}</span>
         </div>
       ),
     },
     {
       key: "total_payable",
       header: "Amount",
-      width: "w-[130px]",
+      width: "w-[110px]",
+      align: "right",
       render: (row) => (
-        <div className="text-right">
-          <span className="font-mono text-sm font-semibold text-slate-900">
-            {formatCurrency(row.total_payable)}
-          </span>
-        </div>
+        <span className="font-mono text-xs font-semibold text-slate-900 tabular-nums">
+          {formatCurrency(row.total_payable)}
+        </span>
       ),
     },
     {
       key: "status",
       header: "Status",
-      width: "w-[140px]",
+      width: "w-[110px]",
       render: (row) => getStatusBadge(row.status),
     },
     {
       key: "created_at",
-      header: "Date Created",
+      header: "Date",
       sortable: true,
-      width: "w-[120px]",
+      width: "w-[100px]",
       render: (row) => (
-        <div className="flex items-center gap-1.5 text-sm text-slate-600">
-          <Calendar className="h-3.5 w-3.5 text-slate-400" />
+        <span className="text-xs text-slate-600 tabular-nums">
           {formatDate(row.created_at)}
-        </div>
+        </span>
       ),
     },
   ];
@@ -506,56 +457,86 @@ export default function RequestForPayment({
   const filterOptions = [
     { value: "for approval", label: "For Approval" },
     { value: "approved", label: "Approved" },
-    { value: "liquidated", label: "Liquidated" }, // Added liquidated filter
+    { value: "liquidated", label: "Liquidated" },
     { value: "rejected", label: "Rejected" },
   ];
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] p-6 md:p-8">
-      {/* Header - Updated to match ReviewOrder */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-slate-900 mb-2 tracking-tight">
-          Requests for Payment
-        </h1>
-        <p className="text-slate-500">
-          Manage payment authorizations and track RFP status
-        </p>
+    <div className="min-h-screen bg-slate-50 p-6 md:p-8">
+      {/* Header */}
+      <div className="flex items-center gap-3 mb-8 pb-6 border-b border-slate-200">
+        <div className="p-2.5 bg-white border border-slate-200 rounded-md shadow-sm">
+          <FileText className="h-5 w-5 text-slate-700" />
+        </div>
+        <div>
+          <h1 className="text-2xl font-semibold text-slate-900">
+            Requests for Payment
+          </h1>
+          <p className="text-sm text-slate-500 mt-0.5">
+            Manage payment authorizations and track RFP status
+          </p>
+        </div>
       </div>
 
-      {/* Stats Grid - Updated to 5 columns on large screens */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
-        {stats.map((stat) => (
-          <Card
-            key={stat.title}
-            className="border-[#E2E8F0] shadow-sm bg-white hover:shadow-md transition-shadow"
-          >
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-slate-500 mb-1">
-                    {stat.title}
-                  </p>
-                  <p className="text-3xl font-bold text-slate-900">
-                    {stat.value}
-                  </p>
+      {/* Stats Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
+        {stats.map((stat) =>
+          stat.primary ? (
+            <Card
+              key={stat.title}
+              className="border border-slate-200 shadow-sm bg-slate-900 text-white rounded-md"
+            >
+              <CardContent className="px-4 py-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-[11px] font-medium uppercase tracking-wide mb-0.5">
+                      {stat.title}
+                    </p>
+                    <p className="text-xl font-semibold text-white tabular-nums leading-tight">
+                      {stat.value}
+                    </p>
+                  </div>
+                  <div className="p-1.5 bg-slate-800 border border-slate-700 rounded-md">
+                    <stat.icon className="h-4 w-4 text-slate-300" />
+                  </div>
                 </div>
-                <div className={cn("p-3 rounded-xl", stat.bgColor)}>
-                  <stat.icon className={cn("h-6 w-6", stat.color)} />
+              </CardContent>
+            </Card>
+          ) : (
+            <Card
+              key={stat.title}
+              className="border border-slate-200 shadow-sm bg-white rounded-md hover:shadow-md hover:border-slate-300 hover:translate-y-[-1px] transition-all duration-200"
+            >
+              <CardContent className="px-4 py-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-[11px] font-medium uppercase tracking-wide mb-0.5">
+                      {stat.title}
+                    </p>
+                    <p
+                      className={`text-xl font-semibold tabular-nums leading-tight ${stat.color}`}
+                    >
+                      {stat.value}
+                    </p>
+                  </div>
+                  <div className={`p-1.5 rounded-md border ${stat.bgColor}`}>
+                    <stat.icon className={`h-4 w-4 ${stat.color}`} />
+                  </div>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+              </CardContent>
+            </Card>
+          ),
+        )}
       </div>
 
-      {/* Data Table - Updated styling and actions */}
+      {/* Data Table */}
       <DataTableCard<RequestForPaymentInterface>
         data={rfpList}
         columns={columns}
         keyExtractor={(row) => row.id}
         title="Payment Requests"
         subtitle={`${rfpList.length} total requests in the system`}
-        searchPlaceholder="Search by RFP number, payable to, requestor, or department..."
+        searchPlaceholder="Search by RFP number, payable to, requestor..."
         searchable
         searchKeys={[
           "rfp_number",
@@ -570,41 +551,38 @@ export default function RequestForPayment({
         filterKey="status"
         filterOptions={filterOptions}
         pagination
-        defaultPageSize={5}
+        defaultPageSize={10}
         headerActions={
           <div className="flex gap-2">
             <Button
+              variant="outline"
               onClick={exportToExcel}
-              className="border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-[#2B3A9F] transition-colors shadow-sm"
+              className="h-9 border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-all duration-200"
             >
               <Download className="mr-2 h-4 w-4" />
-              Export to Excel
+              Export
             </Button>
-
             <Button
               onClick={handleReviewOrders}
-              className="bg-[#2B3A9F] hover:bg-[#2B3A9F]/80 text-white"
+              className="h-9 bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition-all duration-200"
             >
               <Plus className="mr-2 h-4 w-4" />
-              Create RFP from Approved POs
+              Create RFP from POs
             </Button>
           </div>
         }
-        // ✅ Updated actions with conditional Approve/Reject buttons
-        // Liquidated RFPs don't show approve/reject actions
         actions={(row) => (
-          <div className="flex gap-2">
+          <div className="flex gap-1.5 flex-wrap justify-end">
             <Button
               variant="outline"
               size="sm"
               onClick={() => handleView(row)}
-              className="h-8 px-3 text-xs font-medium border-[#E2E8F0] text-slate-700 hover:text-[#2B3A9F] hover:border-[#2B3A9F]/30 hover:bg-[#EEF2FF] transition-all"
+              className="h-7 px-2.5 text-[11px] font-medium border-slate-200 text-slate-700 hover:text-slate-900 hover:border-slate-300 hover:bg-slate-50 transition-all duration-200"
             >
-              <Eye className="h-3.5 w-3.5 mr-1.5" />
+              <Eye className="h-3.5 w-3.5 mr-1" />
               View
             </Button>
 
-            {/* Conditional Approve/Reject buttons - exclude liquidated */}
             {canApproveReject &&
               (row.status === "for approval" || row.status === "submitted") && (
                 <>
@@ -612,24 +590,23 @@ export default function RequestForPayment({
                     variant="outline"
                     size="sm"
                     onClick={() => handleActionClick(row, "approved")}
-                    className="h-8 px-3 text-xs font-medium border-emerald-200 text-emerald-700 hover:bg-emerald-50 hover:border-emerald-300 transition-all"
+                    className="h-7 px-2.5 text-[11px] font-medium border-emerald-200 text-emerald-700 hover:bg-emerald-50 hover:border-emerald-300 transition-all duration-200"
                   >
-                    <Check className="h-3.5 w-3.5 mr-1.5" />
+                    <Check className="h-3.5 w-3.5 mr-1" />
                     Approve
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => handleActionClick(row, "rejected")}
-                    className="h-8 px-3 text-xs font-medium border-rose-200 text-rose-700 hover:bg-rose-50 hover:border-rose-300 transition-all"
+                    className="h-7 px-2.5 text-[11px] font-medium border-rose-200 text-rose-700 hover:bg-rose-50 hover:border-rose-300 transition-all duration-200"
                   >
-                    <X className="h-3.5 w-3.5 mr-1.5" />
+                    <X className="h-3.5 w-3.5 mr-1" />
                     Reject
                   </Button>
                 </>
               )}
 
-            {/* Optional: Add a liquidation action for approved RFPs */}
             {row.status === "approved" && (
               <Button
                 variant="outline"
@@ -637,14 +614,13 @@ export default function RequestForPayment({
                 onClick={() =>
                   router.push(`/home/${module}/liquidation/liquidate/${row.id}`)
                 }
-                className="h-8 px-3 text-xs font-medium border-blue-200 text-blue-700 hover:bg-blue-50 hover:border-blue-300 transition-all"
+                className="h-7 px-2.5 text-[11px] font-medium border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-all duration-200"
               >
-                <Wallet className="h-3.5 w-3.5 mr-1.5" />
+                <Wallet className="h-3.5 w-3.5 mr-1" />
                 Liquidate
               </Button>
             )}
 
-            {/* ✅ Cancel Button: Shows if status is NOT liquidated and NOT already cancelled */}
             {row.status !== "liquidated" &&
               row.status !== "cancelled" &&
               row.status !== "for approval" && (
@@ -652,9 +628,9 @@ export default function RequestForPayment({
                   variant="outline"
                   size="sm"
                   onClick={() => handleActionClick(row, "cancelled")}
-                  className="h-8 px-3 text-xs font-medium border-red-200 text-red-400 hover:bg-red-50 hover:text-red-600 hover:border-red-600 transition-all"
+                  className="h-7 px-2.5 text-[11px] font-medium border-rose-200 text-rose-600 hover:bg-rose-50 hover:border-rose-300 transition-all duration-200"
                 >
-                  <XCircle className="h-3.5 w-3.5 mr-1.5" />
+                  <XCircle className="h-3.5 w-3.5 mr-1" />
                   Cancel
                 </Button>
               )}
@@ -662,32 +638,31 @@ export default function RequestForPayment({
         )}
       />
 
-      {/* View Dialog - Updated styling */}
+      {/* View Dialog */}
       <Dialog open={viewDialogOpen} onOpenChange={setViewDialogOpen}>
-        <DialogContent className="sm:max-w-3xl p-0 gap-0 overflow-hidden max-h-[90vh]">
-          {/* Screen Header */}
-          <DialogHeader className="px-6 py-5 border-b bg-slate-50 no-print">
-            <div className="flex items-start justify-between">
-              <div>
+        <DialogContent className="sm:max-w-3xl max-h-[90vh] p-0 gap-0 flex flex-col overflow-hidden border border-slate-200 rounded-md shadow-sm">
+          <DialogHeader className="px-6 py-5 border-b border-slate-200 bg-white shrink-0 no-print">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
-                  <DialogTitle className="text-lg font-semibold text-slate-900">
+                  <DialogTitle className="text-xl font-semibold text-slate-900 tracking-tight">
                     RFP Details
                   </DialogTitle>
                   {selectedRfp && getStatusBadge(selectedRfp.status)}
                 </div>
-                <DialogDescription className="text-sm text-slate-500">
+                <DialogDescription className="text-sm text-slate-500 mt-1">
                   Reference:{" "}
-                  <span className="font-mono font-medium text-slate-700">
+                  <span className="font-mono font-medium text-slate-700 tabular-nums">
                     {selectedRfp?.rfp_number}
                   </span>
                 </DialogDescription>
               </div>
               {selectedRfp && (
-                <div className="text-right">
-                  <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">
+                <div className="text-right shrink-0">
+                  <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
                     Total Amount
                   </p>
-                  <p className="text-2xl font-bold font-mono text-slate-900">
+                  <p className="text-xl font-semibold font-mono text-slate-900 tabular-nums">
                     {formatCurrency(selectedRfp.total_payable)}
                   </p>
                 </div>
@@ -695,43 +670,41 @@ export default function RequestForPayment({
             </div>
           </DialogHeader>
 
-          {/* Print Content */}
           <div ref={printContentRef} className="print-only">
             {selectedRfp && <PrintRequestForPayment rfp={selectedRfp} />}
           </div>
 
-          {/* Screen Content */}
           {selectedRfp && (
-            <div className="overflow-y-auto max-h-[calc(90vh-180px)] no-print">
-              <div className="p-6 space-y-6">
+            <div className="overflow-y-auto flex-1 no-print bg-slate-50">
+              <div className="p-6 space-y-5">
                 {/* Payee & Payment Info */}
-                <div className="grid grid-cols-2 gap-6">
-                  <div className="bg-[#F8FAFC] p-4 rounded-xl border border-[#E2E8F0]">
-                    <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">
-                      <User className="h-3.5 w-3.5" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="bg-white p-4 rounded-md border border-slate-200">
+                    <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">
+                      <User className="h-3.5 w-3.5 text-slate-500" />
                       Payee Information
                     </h4>
-                    <div className="space-y-2">
+                    <div className="space-y-2.5">
                       <div>
-                        <label className="text-[10px] text-slate-500 uppercase font-semibold block">
+                        <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
                           Payable To
-                        </label>
-                        <p className="text-sm font-semibold text-slate-900">
+                        </p>
+                        <p className="text-sm font-medium text-slate-900">
                           {selectedRfp.payable_to}
                         </p>
                       </div>
                       <div>
-                        <label className="text-[10px] text-slate-500 uppercase font-semibold block">
+                        <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
                           Contact Number
-                        </label>
+                        </p>
                         <p className="text-sm text-slate-700">
                           {selectedRfp.contact_number}
                         </p>
                       </div>
                       <div>
-                        <label className="text-[10px] text-slate-500 uppercase font-semibold block">
+                        <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
                           Department
-                        </label>
+                        </p>
                         <p className="text-sm text-slate-700">
                           {selectedRfp.department}
                         </p>
@@ -739,34 +712,33 @@ export default function RequestForPayment({
                     </div>
                   </div>
 
-                  <div className="bg-[#F8FAFC] p-4 rounded-xl border border-[#E2E8F0]">
-                    <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">
-                      <CreditCard className="h-3.5 w-3.5" />
+                  <div className="bg-white p-4 rounded-md border border-slate-200">
+                    <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">
+                      <CreditCard className="h-3.5 w-3.5 text-slate-500" />
                       Payment Details
                     </h4>
-                    <div className="space-y-2">
+                    <div className="space-y-2.5">
                       <div>
-                        <label className="text-[10px] text-slate-500 uppercase font-semibold block">
+                        <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
                           Method
-                        </label>
-                        <p className="text-sm font-semibold text-slate-900">
+                        </p>
+                        <p className="text-sm font-medium text-slate-900">
                           {selectedRfp.payment_method}
                         </p>
                       </div>
                       <div>
-                        <label className="text-[10px] text-slate-500 uppercase font-semibold block">
+                        <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
                           Due Date
-                        </label>
-                        <p className="text-sm text-slate-700 flex items-center gap-1.5">
-                          <Calendar className="h-3 w-3 text-slate-400" />
+                        </p>
+                        <p className="text-sm text-slate-700">
                           {formatDate(selectedRfp.due_date)}
                         </p>
                       </div>
                       <div>
-                        <label className="text-[10px] text-slate-500 uppercase font-semibold block">
+                        <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
                           Order Reference
-                        </label>
-                        <p className="text-sm font-mono text-slate-700">
+                        </p>
+                        <p className="text-sm font-mono text-slate-700 tabular-nums">
                           {selectedRfp.order_number}
                         </p>
                       </div>
@@ -775,32 +747,32 @@ export default function RequestForPayment({
                 </div>
 
                 {/* Requestor Info */}
-                <div className="bg-[#F8FAFC] p-4 rounded-xl border border-[#E2E8F0]">
-                  <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">
-                    <Building2 className="h-3.5 w-3.5" />
+                <div className="bg-white p-4 rounded-md border border-slate-200">
+                  <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">
+                    <Building2 className="h-3.5 w-3.5 text-slate-500" />
                     Request Information
                   </h4>
                   <div className="grid grid-cols-3 gap-4">
                     <div>
-                      <label className="text-[10px] text-slate-500 uppercase font-semibold block mb-1">
+                      <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
                         Requested By
-                      </label>
+                      </p>
                       <p className="text-sm font-medium text-slate-900">
                         {selectedRfp.requested_by}
                       </p>
                     </div>
                     <div>
-                      <label className="text-[10px] text-slate-500 uppercase font-semibold block mb-1">
+                      <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
                         Request Date
-                      </label>
+                      </p>
                       <p className="text-sm text-slate-700">
                         {formatDate(selectedRfp.request_date)}
                       </p>
                     </div>
                     <div>
-                      <label className="text-[10px] text-slate-500 uppercase font-semibold block mb-1">
+                      <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
                         Created At
-                      </label>
+                      </p>
                       <p className="text-sm text-slate-700">
                         {formatDate(selectedRfp.created_at)}
                       </p>
@@ -808,68 +780,95 @@ export default function RequestForPayment({
                   </div>
                 </div>
 
+                {/* Journal Entries */}
                 {selectedRfp?.journal_entries?.length ? (
-                  <div className="bg-[#F8FAFC] p-4 rounded-xl border border-[#E2E8F0]">
-                    <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">
-                      <FileText className="h-3.5 w-3.5" />
-                      Journal Entries
-                    </h4>
-
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Account</TableHead>
-                          <TableHead>Type</TableHead>
-                          <TableHead className="text-right">Amount</TableHead>
-                        </TableRow>
-                      </TableHeader>
-
-                      <TableBody>
-                        {selectedRfp.journal_entries.map((je, idx) => (
-                          <TableRow key={idx}>
-                            <TableCell>{je.accountTitle}</TableCell>
-                            <TableCell className="capitalize">
-                              {je.entryType}
-                            </TableCell>
-                            <TableCell className="text-right font-mono">
-                              {formatCurrency(je.amount)}
-                            </TableCell>
+                  <div className="border border-slate-200 rounded-md overflow-hidden bg-white">
+                    <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center gap-2">
+                      <FileText className="h-4 w-4 text-slate-700" />
+                      <h4 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">
+                        Journal Entries
+                      </h4>
+                    </div>
+                    <div className="overflow-x-auto">
+                      <Table className="border-collapse">
+                        <TableHeader>
+                          <TableRow className="bg-slate-50 border-b border-slate-200 hover:bg-transparent">
+                            <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
+                              Account
+                            </TableHead>
+                            <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
+                              Type
+                            </TableHead>
+                            <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider text-right">
+                              Amount
+                            </TableHead>
                           </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
+                        </TableHeader>
+                        <TableBody>
+                          {selectedRfp.journal_entries.map((je, idx) => (
+                            <TableRow
+                              key={idx}
+                              className={cn(
+                                "border-b border-slate-100 last:border-0",
+                                idx % 2 === 0 ? "bg-white" : "bg-slate-50/70",
+                              )}
+                            >
+                              <TableCell className="px-3 py-1.5 text-xs text-slate-800 border-r border-slate-100">
+                                {je.accountTitle}
+                              </TableCell>
+                              <TableCell className="px-3 py-1.5 text-xs capitalize border-r border-slate-100">
+                                <span
+                                  className={
+                                    je.entryType === "debit"
+                                      ? "text-emerald-700 font-medium"
+                                      : "text-rose-700 font-medium"
+                                  }
+                                >
+                                  {je.entryType}
+                                </span>
+                              </TableCell>
+                              <TableCell className="px-3 py-1.5 text-right font-mono text-xs tabular-nums text-slate-900">
+                                {formatCurrency(je.amount)}
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
                   </div>
                 ) : null}
 
-                {/* Vehicle Information - NEW */}
+                {/* Vehicle Information */}
                 {selectedRfp?.vehicle && (
-                  <div className="bg-[#F8FAFC] p-4 rounded-xl border border-[#E2E8F0]">
-                    <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">
-                      <Truck className="h-3.5 w-3.5" /> {/* or Car icon */}
-                      Vehicle Information
-                    </h4>
-                    <div className="grid grid-cols-2 gap-4">
+                  <div className="border border-slate-200 rounded-md overflow-hidden bg-white">
+                    <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center gap-2">
+                      <Truck className="h-4 w-4 text-slate-700" />
+                      <h4 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">
+                        Vehicle Information
+                      </h4>
+                    </div>
+                    <div className="p-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div>
-                        <label className="text-[10px] text-slate-500 uppercase font-semibold block mb-1">
-                          Vehicle Type
-                        </label>
-                        <p className="text-sm font-medium text-slate-900">
+                        <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
+                          Type
+                        </p>
+                        <p className="text-sm font-medium text-slate-900 capitalize">
                           {selectedRfp.vehicle.car_type}
                         </p>
                       </div>
                       <div>
-                        <label className="text-[10px] text-slate-500 uppercase font-semibold block mb-1">
+                        <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
                           Plate Number
-                        </label>
-                        <p className="text-sm font-medium text-slate-900 font-mono">
+                        </p>
+                        <p className="text-sm font-medium text-slate-900 font-mono tabular-nums">
                           {selectedRfp.vehicle.plate_number}
                         </p>
                       </div>
                       <div>
-                        <label className="text-[10px] text-slate-500 uppercase font-semibold block mb-1">
+                        <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
                           Owner
-                        </label>
-                        <p className="text-sm text-slate-900">
+                        </p>
+                        <p className="text-sm font-medium text-slate-900">
                           {selectedRfp.vehicle.owners_first_name}{" "}
                           {selectedRfp.vehicle.owners_last_name}
                         </p>
@@ -880,31 +879,33 @@ export default function RequestForPayment({
 
                 {/* Line Items */}
                 {selectedRfp.line_items?.length > 0 && (
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">
-                      <FileText className="h-3.5 w-3.5" />
-                      Itemized Expenses
-                    </h4>
-                    <div className="border border-[#E2E8F0] rounded-xl overflow-hidden">
-                      <Table>
-                        <TableHeader className="bg-[#F8FAFC]">
-                          <TableRow className="border-b border-[#E2E8F0]">
-                            <TableHead className="text-[10px] font-bold text-slate-600 uppercase w-32">
+                  <div className="border border-slate-200 rounded-md overflow-hidden bg-white">
+                    <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center gap-2">
+                      <FileText className="h-4 w-4 text-slate-700" />
+                      <h4 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">
+                        Itemized Expenses
+                      </h4>
+                    </div>
+                    <div className="overflow-x-auto">
+                      <Table className="border-collapse">
+                        <TableHeader>
+                          <TableRow className="bg-slate-50 border-b border-slate-200 hover:bg-transparent">
+                            <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200 w-28">
                               Invoice #
                             </TableHead>
-                            <TableHead className="text-[10px] font-bold text-slate-600 uppercase">
+                            <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
                               Particulars
                             </TableHead>
-                            <TableHead className="text-[10px] font-bold text-slate-600 uppercase text-center w-16">
+                            <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200 text-center w-14">
                               Qty
                             </TableHead>
-                            <TableHead className="text-[10px] font-bold text-slate-600 uppercase text-right w-28">
+                            <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200 text-right w-24">
                               Unit Price
                             </TableHead>
-                            <TableHead className="text-[10px] font-bold text-slate-600 uppercase text-right w-28">
+                            <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200 text-right w-24">
                               Amount
                             </TableHead>
-                            <TableHead className="text-[10px] font-bold text-slate-600 uppercase w-28">
+                            <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider w-24">
                               Charge To
                             </TableHead>
                           </TableRow>
@@ -913,68 +914,72 @@ export default function RequestForPayment({
                           {selectedRfp.line_items.map((item, idx) => (
                             <TableRow
                               key={item.invoice_number || idx}
-                              className="text-[11px] border-b border-[#E2E8F0] last:border-b-0 hover:bg-[#F8FAFC] transition-colors"
+                              className={cn(
+                                "border-b border-slate-100 last:border-0",
+                                idx % 2 === 0 ? "bg-white" : "bg-slate-50/70",
+                              )}
                             >
-                              <TableCell className="font-mono text-slate-600">
+                              <TableCell className="px-3 py-1.5 font-mono text-xs text-slate-600 tabular-nums border-r border-slate-100">
                                 {item.invoice_number}
                               </TableCell>
-                              <TableCell className="text-slate-900">
+                              <TableCell className="px-3 py-1.5 text-xs text-slate-900 border-r border-slate-100">
                                 {item.particulars}
                               </TableCell>
-                              <TableCell className="text-center">
+                              <TableCell className="px-3 py-1.5 text-center text-xs tabular-nums border-r border-slate-100">
                                 {item.qty}
                               </TableCell>
-                              <TableCell className="text-right font-mono">
+                              <TableCell className="px-3 py-1.5 text-right font-mono text-xs tabular-nums border-r border-slate-100">
                                 {formatCurrency(item.price)}
                               </TableCell>
-                              <TableCell className="text-right font-mono font-medium text-slate-900">
+                              <TableCell className="px-3 py-1.5 text-right font-mono text-xs font-semibold tabular-nums text-slate-900 border-r border-slate-100">
                                 {formatCurrency(item.total_amount)}
                               </TableCell>
-                              <TableCell className="text-slate-600">
-                                {item.charge_to || "-"}
+                              <TableCell className="px-3 py-1.5 text-xs text-slate-600">
+                                {item.charge_to || "—"}
                               </TableCell>
                             </TableRow>
                           ))}
                         </TableBody>
                       </Table>
                     </div>
-                    <div className="flex justify-end mt-3">
-                      <div className="bg-[#2B3A9F] text-white px-4 py-2 rounded-lg">
-                        <div className="flex items-center gap-3">
-                          <span className="text-[10px] uppercase tracking-wider font-semibold text-slate-300">
-                            Total Payable
-                          </span>
-                          <span className="text-lg font-bold font-mono">
-                            {formatCurrency(selectedRfp.total_payable)}
-                          </span>
-                        </div>
+                    <div className="px-4 py-3 border-t border-slate-200 bg-slate-50 flex justify-end">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">
+                          Total Payable
+                        </span>
+                        <span className="text-sm font-semibold text-slate-900 font-mono tabular-nums">
+                          {formatCurrency(selectedRfp.total_payable)}
+                        </span>
                       </div>
                     </div>
                   </div>
                 )}
 
-                {/* Supporting Documents / Gallery */}
+                {/* Supporting Documents */}
                 {selectedRfp.supporting_documents &&
                   selectedRfp.supporting_documents.length > 0 && (
-                    <div>
-                      <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">
-                        <ImageIcon className="h-3.5 w-3.5" />
-                        Supporting Documents
-                      </h4>
-
-                      <FileGallery
-                        documents={selectedRfp.supporting_documents}
-                        orderNumber={
-                          selectedRfp.rfp_number || selectedRfp.order_number
-                        }
-                      />
+                    <div className="border border-slate-200 rounded-md overflow-hidden bg-white">
+                      <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center gap-2">
+                        <ImageIcon className="h-4 w-4 text-slate-700" />
+                        <h4 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">
+                          Supporting Documents
+                        </h4>
+                      </div>
+                      <div className="p-4">
+                        <FileGallery
+                          documents={selectedRfp.supporting_documents}
+                          orderNumber={
+                            selectedRfp.rfp_number || selectedRfp.order_number
+                          }
+                        />
+                      </div>
                     </div>
                   )}
 
                 {/* Approval Info */}
                 {selectedRfp.approved_by && (
-                  <div className="bg-[#F8FAFC] p-4 rounded-xl border border-[#E2E8F0]">
-                    <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">
+                  <div className="bg-white p-4 rounded-md border border-slate-200">
+                    <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-3">
                       {selectedRfp.status === "approved"
                         ? "Approval"
                         : selectedRfp.status === "rejected"
@@ -987,7 +992,7 @@ export default function RequestForPayment({
                         <p className="text-sm font-medium text-slate-900">
                           {selectedRfp.approved_by}
                         </p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-slate-500 mt-0.5">
                           {selectedRfp.status === "approved"
                             ? "Approved on"
                             : selectedRfp.status === "rejected"
@@ -997,11 +1002,11 @@ export default function RequestForPayment({
                         </p>
                       </div>
                       {selectedRfp.status === "approved" ? (
-                        <CheckCircle className="h-8 w-8 text-emerald-600" />
+                        <CheckCircle className="h-6 w-6 text-emerald-600" />
                       ) : selectedRfp.status === "rejected" ? (
-                        <XCircle className="h-8 w-8 text-rose-600" />
+                        <XCircle className="h-6 w-6 text-rose-600" />
                       ) : (
-                        <Wallet className="h-8 w-8 text-blue-600" />
+                        <Wallet className="h-6 w-6 text-slate-500" />
                       )}
                     </div>
                   </div>
@@ -1010,24 +1015,22 @@ export default function RequestForPayment({
             </div>
           )}
 
-          {/* Footer - Updated to match ReviewOrder */}
-          <DialogFooter className="px-6 py-4 border-t border-[#E2E8F0] bg-slate-50 no-print gap-2">
+          <DialogFooter className="px-6 py-4 border-t border-slate-200 bg-white shrink-0 no-print gap-2">
             <Button
               variant="outline"
               onClick={() => setViewDialogOpen(false)}
-              className="border-[#E2E8F0] text-slate-700 hover:bg-[#F8FAFC]"
+              className="border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-all duration-200"
             >
               Close
             </Button>
             <Button
               variant="outline"
               onClick={() => handlePrint()}
-              className="border-[#E2E8F0] hover:bg-[#EEF2FF] hover:text-[#2B3A9F] hover:border-[#2B3A9F]/30 transition-all"
+              className="border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-all duration-200"
             >
               <Printer className="mr-2 h-4 w-4" />
               Print / PDF
             </Button>
-            {/* ✅ Also add Approve/Reject in View Dialog footer */}
             {canApproveReject &&
               selectedRfp &&
               (selectedRfp.status === "for approval" ||
@@ -1039,7 +1042,7 @@ export default function RequestForPayment({
                       setViewDialogOpen(false);
                       handleActionClick(selectedRfp, "rejected");
                     }}
-                    className="border-rose-200 text-rose-700 hover:bg-rose-50"
+                    className="border-rose-200 text-rose-700 hover:bg-rose-50 hover:border-rose-300 transition-all duration-200"
                   >
                     <X className="h-4 w-4 mr-2" />
                     Reject
@@ -1049,14 +1052,13 @@ export default function RequestForPayment({
                       setViewDialogOpen(false);
                       handleActionClick(selectedRfp, "approved");
                     }}
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                    className="bg-emerald-700 hover:bg-emerald-800 text-white transition-all duration-200"
                   >
                     <Check className="h-4 w-4 mr-2" />
                     Approve
                   </Button>
                 </>
               )}
-            {/* Liquidate button for approved RFPs */}
             {selectedRfp && selectedRfp.status === "approved" && (
               <Button
                 onClick={() => {
@@ -1065,7 +1067,7 @@ export default function RequestForPayment({
                     `/home/finance/liquidation/liquidate/${selectedRfp.id}`,
                   );
                 }}
-                className="bg-blue-600 hover:bg-blue-700 text-white"
+                className="bg-slate-900 hover:bg-slate-800 text-white transition-all duration-200"
               >
                 <Wallet className="h-4 w-4 mr-2" />
                 Liquidate
@@ -1075,11 +1077,11 @@ export default function RequestForPayment({
         </DialogContent>
       </Dialog>
 
-      {/* Action Confirmation Dialog - Matching ReviewOrder */}
+      {/* Action Confirmation Dialog */}
       <Dialog open={actionDialogOpen} onOpenChange={setActionDialogOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md border border-slate-200 rounded-md shadow-sm">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-lg">
+            <DialogTitle className="flex items-center gap-2 text-lg font-semibold text-slate-900">
               {actionType === "approved" && (
                 <CheckCircle className="h-5 w-5 text-emerald-600" />
               )}
@@ -1087,17 +1089,16 @@ export default function RequestForPayment({
                 <XCircle className="h-5 w-5 text-rose-600" />
               )}
               {actionType === "cancelled" && (
-                <Ban className="h-5 w-5 text-orange-600" />
+                <Ban className="h-5 w-5 text-slate-600" />
               )}
-
               {actionType === "approved" && "Approve RFP"}
               {actionType === "rejected" && "Reject RFP"}
               {actionType === "cancelled" && "Cancel RFP"}
             </DialogTitle>
-            <DialogDescription className="text-slate-500">
+            <DialogDescription className="text-sm text-slate-500">
               Are you sure you want to{" "}
               {actionType === "cancelled" ? "cancel" : actionType}{" "}
-              <span className="font-semibold text-slate-900">
+              <span className="font-medium text-slate-900 font-mono tabular-nums">
                 {selectedRfp?.rfp_number}
               </span>
               ?
@@ -1107,19 +1108,19 @@ export default function RequestForPayment({
             <Button
               variant="outline"
               onClick={() => setActionDialogOpen(false)}
-              className="border-[#E2E8F0] text-slate-700"
+              className="border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-all duration-200"
             >
               Close
             </Button>
             <Button
               onClick={handleConfirmAction}
-              disabled={isApproving || isRejecting || isCancelling} // Added loading condition if you have one
+              disabled={isApproving || isRejecting || isCancelling}
               className={
                 actionType === "approved"
-                  ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+                  ? "bg-emerald-700 hover:bg-emerald-800 text-white transition-all duration-200"
                   : actionType === "rejected"
-                    ? "bg-rose-600 hover:bg-rose-700 text-white"
-                    : "bg-orange-600 hover:bg-orange-700 text-white" // Orange theme for Cancel confirm button
+                    ? "bg-rose-700 hover:bg-rose-800 text-white transition-all duration-200"
+                    : "bg-slate-800 hover:bg-slate-900 text-white transition-all duration-200"
               }
             >
               {isApproving || isRejecting || isCancelling ? (
@@ -1136,15 +1137,16 @@ export default function RequestForPayment({
         </DialogContent>
       </Dialog>
 
+      {/* Approved Orders Dialog */}
       <Dialog
         open={approvedPODialogOpen}
         onOpenChange={setApprovedPODialogOpen}
       >
-        <DialogContent className="sm:max-w-3xl max-h-[85vh] p-0 gap-0 overflow-hidden">
-          <DialogHeader className="px-6 py-5 border-b border-slate-200 bg-slate-50">
+        <DialogContent className="sm:max-w-3xl max-h-[85vh] p-0 gap-0 overflow-hidden border border-slate-200 rounded-md shadow-sm">
+          <DialogHeader className="px-6 py-5 border-b border-slate-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <DialogTitle className="text-lg font-bold text-slate-900">
+                <DialogTitle className="text-lg font-semibold text-slate-900 tracking-tight">
                   Approved Orders
                 </DialogTitle>
                 <DialogDescription className="text-sm text-slate-500 mt-1">
@@ -1152,91 +1154,97 @@ export default function RequestForPayment({
                 </DialogDescription>
               </div>
               <Badge
-                variant="secondary"
-                className="bg-indigo-50 text-[#2B3A9F] border border-[#2B3A9F]/20 font-semibold"
+                variant="outline"
+                className="text-[10px] font-medium uppercase tracking-wider border-slate-300 text-slate-600 bg-slate-50"
               >
                 {orders.length} available
               </Badge>
             </div>
           </DialogHeader>
 
-          <div className="overflow-y-auto max-h-[calc(85vh-180px)] p-6">
-            <div className="border border-slate-200 rounded-xl overflow-hidden">
-              {orders.length === 0 ? (
-                <div className="text-center py-12">
-                  <div className="w-16 h-16 bg-[#EEF2FF] rounded-full flex items-center justify-center mx-auto mb-4">
-                    <CheckCircle className="w-8 h-8 text-[#2B3A9F]" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-slate-900 mb-2">
-                    No approved orders
-                  </h3>
-                  <p className="text-sm text-slate-500">
-                    There are no approved orders available at this time.
-                  </p>
+          <div className="overflow-y-auto max-h-[calc(85vh-160px)] p-6 bg-slate-50">
+            {orders.length === 0 ? (
+              <div className="text-center py-12">
+                <div className="w-12 h-12 bg-white border border-slate-200 rounded-md flex items-center justify-center mx-auto mb-3">
+                  <CheckCircle className="w-5 h-5 text-slate-400" />
                 </div>
-              ) : (
-                <Table>
-                  <TableHeader className="bg-slate-50">
-                    <TableRow className="border-b border-slate-200 hover:bg-transparent">
-                      <TableHead className="font-bold text-xs text-slate-600 py-4 w-40">
+                <h3 className="text-sm font-semibold text-slate-900 mb-1">
+                  No approved orders
+                </h3>
+                <p className="text-xs text-slate-500">
+                  There are no approved orders available at this time.
+                </p>
+              </div>
+            ) : (
+              <div className="border border-slate-200 rounded-md overflow-hidden bg-white">
+                <Table className="border-collapse">
+                  <TableHeader>
+                    <TableRow className="bg-slate-100 border-b border-slate-300 hover:bg-transparent">
+                      <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200 w-36">
                         PO Reference
                       </TableHead>
-                      <TableHead className="font-bold text-xs text-slate-600 py-4">
+                      <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
                         Description
                       </TableHead>
-                      <TableHead className="font-bold text-xs text-slate-600 py-4 w-40">
+                      <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200 w-36">
                         Type
                       </TableHead>
-                      <TableHead className="font-bold text-xs text-slate-600 py-4 text-right w-40">
+                      <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider w-32 text-right">
                         Action
                       </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {orders.map((order) => (
+                    {orders.map((order, idx) => (
                       <TableRow
                         key={order.id}
-                        className="group hover:bg-slate-50 transition-colors border-b border-slate-200 last:border-b-0"
+                        className={cn(
+                          "border-b border-slate-100 last:border-0 transition-colors",
+                          idx % 2 === 0 ? "bg-white" : "bg-slate-50/70",
+                          "hover:bg-slate-100/80",
+                        )}
                       >
-                        <TableCell className="font-mono text-sm text-[#2B3A9F] font-semibold py-4">
-                          {order.order_number}
+                        <TableCell className="px-3 py-1.5 border-r border-slate-100">
+                          <span className="font-mono text-xs font-medium text-slate-900 tabular-nums">
+                            {order.order_number}
+                          </span>
                         </TableCell>
-                        <TableCell className="text-sm font-semibold text-slate-900 py-4">
-                          <span className="truncate max-w-[250px] block">
+                        <TableCell className="px-3 py-1.5 border-r border-slate-100">
+                          <span className="text-xs font-medium text-slate-900 truncate max-w-[250px] block">
                             {order.description}
                           </span>
                         </TableCell>
-                        <TableCell className="text-sm text-slate-600 py-4">
+                        <TableCell className="px-3 py-1.5 border-r border-slate-100">
                           <Badge
                             variant="outline"
-                            className="text-xs border-slate-200 text-slate-600 bg-white"
+                            className="text-[10px] font-medium uppercase tracking-wider border-slate-300 text-slate-600"
                           >
                             {order.service_category}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-right py-4">
+                        <TableCell className="px-3 py-1.5 text-right">
                           <Button
                             size="sm"
                             onClick={() => handleCreateRFP(order)}
-                            className="bg-[#2B3A9F] hover:bg-[#1E2A7A] text-white gap-2 shadow-md shadow-[#2B3A9F]/20 transition-all hover:shadow-lg"
+                            className="h-7 px-2.5 text-[11px] bg-slate-900 hover:bg-slate-800 text-white gap-1.5 transition-all duration-200"
                           >
                             Create RFP
-                            <ArrowRight className="w-4 h-4" />
+                            <ArrowRight className="w-3.5 h-3.5" />
                           </Button>
                         </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
                 </Table>
-              )}
-            </div>
+              </div>
+            )}
           </div>
 
-          <DialogFooter className="px-6 py-4 border-t border-slate-200 bg-slate-50">
+          <DialogFooter className="px-6 py-4 border-t border-slate-200 bg-white">
             <Button
               variant="outline"
               onClick={() => setApprovedPODialogOpen(false)}
-              className="border-slate-200 text-slate-700 hover:bg-white"
+              className="border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-all duration-200"
             >
               Close
             </Button>
@@ -1261,17 +1269,18 @@ export default function RequestForPayment({
         }
       `}</style>
 
+      {/* Company Export Modal */}
       {showCompanyModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-gray-900 rounded-lg p-6 w-full max-w-md">
-            <h2 className="text-xl font-semibold mb-4">
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-md border border-slate-200 shadow-sm p-6 w-full max-w-md">
+            <h2 className="text-lg font-semibold text-slate-900 mb-1">
               Export RFPs by Company
             </h2>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+            <p className="text-sm text-slate-500 mb-4">
               Select a company to export:
             </p>
 
-            <div className="max-h-80 overflow-y-auto space-y-1 mb-6">
+            <div className="max-h-80 overflow-y-auto space-y-1 mb-6 border border-slate-200 rounded-md">
               {availableCompanies.map((company) => {
                 const count =
                   rfpExportData?.filter(
@@ -1283,22 +1292,27 @@ export default function RequestForPayment({
                   <button
                     key={company}
                     onClick={() => handleCompanyExport(company)}
-                    className="w-full text-left px-4 py-3 rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors flex items-center justify-between"
+                    className="w-full text-left px-4 py-2.5 hover:bg-slate-50 transition-colors flex items-center justify-between border-b border-slate-100 last:border-0"
                   >
-                    <span>{company}</span>
-                    <span className="text-xs text-gray-500">{count} RFPs</span>
+                    <span className="text-sm font-medium text-slate-900">
+                      {company}
+                    </span>
+                    <span className="text-xs text-slate-400 tabular-nums">
+                      {count} RFPs
+                    </span>
                   </button>
                 );
               })}
             </div>
 
             <div className="flex justify-end">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setShowCompanyModal(false)}
-                className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-md"
+                className="border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-all duration-200"
               >
                 Cancel
-              </button>
+              </Button>
             </div>
           </div>
         </div>
