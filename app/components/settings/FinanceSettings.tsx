@@ -139,22 +139,6 @@ export default function FinanceSettings({
 
   return (
     <div className="min-h-screen bg-slate-50 p-6 md:p-8">
-      {/* Header */}
-      <div className="flex items-center gap-3 mb-8 pb-6 border-b border-slate-200">
-        <div className="p-2.5 bg-white border border-slate-200 rounded-md shadow-sm">
-          <Settings className="h-5 w-5 text-slate-700" />
-        </div>
-        <div>
-          <h1 className="text-2xl font-semibold text-slate-900">
-            Finance Settings
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            Configure chart of accounts, assets, vendors, and financial data
-            structures
-          </p>
-        </div>
-      </div>
-
       {/* Stats */}
       {/* <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
         <Card className="border border-slate-200 shadow-sm bg-slate-900 text-white rounded-md">

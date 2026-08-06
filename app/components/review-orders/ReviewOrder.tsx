@@ -41,7 +41,6 @@ import {
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import {
-  colors,
   Item,
   Order,
   Request,
@@ -399,21 +398,6 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
 
   return (
     <div className="min-h-screen bg-slate-50 p-6 md:p-8">
-      {/* Header */}
-      <div className="flex items-center gap-3 mb-8 pb-6 border-b border-slate-200">
-        <div className="p-2.5 bg-white border border-slate-200 rounded-md shadow-sm">
-          <FileText className="h-5 w-5 text-slate-700" />
-        </div>
-        <div>
-          <h1 className="text-2xl font-semibold text-slate-900">
-            Service & Purchase Orders
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            Review and manage incoming service and purchase orders
-          </p>
-        </div>
-      </div>
-
       {/* Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {stats.map((stat) =>

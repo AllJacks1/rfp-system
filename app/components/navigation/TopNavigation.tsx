@@ -53,6 +53,197 @@ type NavItem = {
   subsections?: NavItem[];
 };
 
+/** Map pathname → page title + optional subtitle */
+function getPageMeta(pathname: string): { title: string; subtitle?: string } {
+  const routes: { match: string | RegExp; title: string; subtitle?: string }[] =
+    [
+      // Finance
+      {
+        match: "/home/finance/service-requests/create",
+        title: "Create Service Request",
+        subtitle: "Submit a new service request",
+      },
+      {
+        match: "/home/finance/service-requests",
+        title: "Service Requests",
+        subtitle: "Manage and track service requests",
+      },
+      {
+        match: "/home/finance/purchase-requests/create",
+        title: "Create Purchase Request",
+        subtitle: "Submit a new purchase request",
+      },
+      {
+        match: "/home/finance/purchase-requests",
+        title: "Purchase Requests",
+        subtitle: "Manage and track purchase requests",
+      },
+      {
+        match: "/home/finance/review-requests",
+        title: "Review Requests",
+        subtitle: "Approve or reject pending requests",
+      },
+      {
+        match: "/home/finance/service-orders",
+        title: "Service Orders",
+        subtitle: "Manage service orders",
+      },
+      {
+        match: "/home/finance/purchase-orders",
+        title: "Purchase Orders",
+        subtitle: "Manage purchase orders",
+      },
+      {
+        match: "/home/finance/review-orders",
+        title: "Review Orders",
+        subtitle: "Approve or reject pending orders",
+      },
+      {
+        match: "/home/finance/request-for-payment",
+        title: "Request for Payment",
+        subtitle: "Manage payment requests",
+      },
+      {
+        match: "/home/finance/liquidation",
+        title: "Liquidation",
+        subtitle: "Manage liquidations",
+      },
+      {
+        match: "/home/finance/settings",
+        title: "Finance Settings",
+        subtitle:
+          "Configure chart of accounts, assets, vendors, and financial data structures",
+      },
+      {
+        match: "/home/finance",
+        title: "Finance",
+        subtitle: "Finance dashboard",
+      },
+
+      // Employee Portal
+      {
+        match: "/home/employee-portal/requests/service-requests/create",
+        title: "Create Service Request",
+        subtitle: "Submit a new service request",
+      },
+      {
+        match: "/home/employee-portal/requests/service-requests",
+        title: "Service Requests",
+        subtitle: "Your service requests",
+      },
+      {
+        match: "/home/employee-portal/requests/purchase-requests/create",
+        title: "Create Purchase Request",
+        subtitle: "Submit a new purchase request",
+      },
+      {
+        match: "/home/employee-portal/requests/purchase-requests",
+        title: "Purchase Requests",
+        subtitle: "Your purchase requests",
+      },
+      {
+        match: "/home/employee-portal/requests/request-for-payment",
+        title: "Request for Payment",
+        subtitle: "Your payment requests",
+      },
+      {
+        match: "/home/employee-portal/requests/liquidation",
+        title: "Liquidation",
+        subtitle: "Your liquidations",
+      },
+      {
+        match: "/home/employee-portal/tickets/ticket-list",
+        title: "Tickets",
+        subtitle: "View and manage tickets",
+      },
+      {
+        match: "/home/employee-portal/tickets/create-ticket",
+        title: "Create Ticket",
+        subtitle: "Submit a new ticket",
+      },
+      {
+        match: "/home/employee-portal/tickets/close-ticket",
+        title: "Close Ticket",
+        subtitle: "Close an existing ticket",
+      },
+      {
+        match: "/home/employee-portal",
+        title: "Employee Portal",
+        subtitle: "Employee self-service",
+      },
+
+      // Car Booking / JMAVE
+      {
+        match: "/home/jmave/bookings",
+        title: "Bookings",
+        subtitle: "Manage car bookings",
+      },
+      {
+        match: "/home/jmave/quick-quotations",
+        title: "Quick Quotations",
+        subtitle: "Create and manage quotations",
+      },
+      {
+        match: "/home/jmave/internal-breakdowns",
+        title: "Internal Breakdowns",
+        subtitle: "View internal breakdowns",
+      },
+      {
+        match: "/home/jmave/vra",
+        title: "Vehicle Rental Agreements",
+        subtitle: "Manage VRAs",
+      },
+      {
+        match: "/home/jmave/settings",
+        title: "Car Booking Settings",
+        subtitle: "Configure car booking",
+      },
+      {
+        match: "/home/jmave",
+        title: "Car Booking",
+        subtitle: "Car booking module",
+      },
+
+      // Settings & home
+      {
+        match: "/home/settings",
+        title: "Settings",
+        subtitle: "Account and system settings",
+      },
+      {
+        match: "/home",
+        title: "Dashboard",
+        subtitle: "Overview",
+      },
+    ];
+
+  // Longest / most specific match wins
+  const sorted = [...routes].sort(
+    (a, b) =>
+      (typeof b.match === "string" ? b.match.length : 0) -
+      (typeof a.match === "string" ? a.match.length : 0),
+  );
+
+  for (const route of sorted) {
+    if (typeof route.match === "string") {
+      if (pathname === route.match || pathname.startsWith(`${route.match}/`)) {
+        return { title: route.title, subtitle: route.subtitle };
+      }
+    } else if (route.match.test(pathname)) {
+      return { title: route.title, subtitle: route.subtitle };
+    }
+  }
+
+  // Fallback: humanize last segment
+  const segment = pathname.split("/").filter(Boolean).pop() || "Home";
+  const title = segment
+    .split("-")
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+
+  return { title };
+}
+
 const allNavItems: NavItem[] = [
   {
     label: "Dashboard",
@@ -221,6 +412,8 @@ export default function TopNavigation({
 
   const { fullName } = useFullName();
   const { email } = useEmail();
+
+  const pageMeta = useMemo(() => getPageMeta(pathname), [pathname]);
 
   const checkPermission = useCallback(
     (permission?: { type: PermissionType; id: string }) => {
@@ -456,14 +649,14 @@ export default function TopNavigation({
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200 bg-white">
       <div className="flex h-14 items-center justify-between px-4 sm:px-6">
-        {/* LEFT */}
-        <div className="flex items-center gap-3">
+        {/* LEFT — menu + page title */}
+        <div className="flex items-center gap-3 min-w-0">
           <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-9 w-9 text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+                className="h-9 w-9 shrink-0 text-slate-700 hover:bg-slate-50 hover:text-slate-900"
               >
                 <Menu className="h-5 w-5" />
               </Button>
@@ -501,24 +694,21 @@ export default function TopNavigation({
             </SheetContent>
           </Sheet>
 
-          <Link
-            href="/home"
-            className="flex items-center gap-2.5 transition-opacity hover:opacity-80"
-          >
-            <div className="flex h-9 w-9 items-center justify-center rounded-md border border-slate-200 bg-white shadow-sm">
-              <Image
-                src="/astra_logo_small.png"
-                alt="Astra"
-                width={24}
-                height={24}
-                priority
-              />
-            </div>
-          </Link>
+          {/* Page title (replaces logo) */}
+          <div className="min-w-0">
+            <h1 className="text-sm font-semibold text-slate-900 truncate leading-tight">
+              {pageMeta.title}
+            </h1>
+            {pageMeta.subtitle && (
+              <p className="text-[11px] text-slate-500 truncate leading-tight mt-0.5 hidden sm:block">
+                {pageMeta.subtitle}
+              </p>
+            )}
+          </div>
         </div>
 
         {/* RIGHT */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {/* <Notifications initialNotifications={notifications} /> */}
 
           <DropdownMenu>

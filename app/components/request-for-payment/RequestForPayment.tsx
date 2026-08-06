@@ -21,7 +21,6 @@ import {
   Clock,
   Eye,
   ArrowRight,
-  Calendar,
   User,
   Building2,
   Download,
@@ -463,21 +462,6 @@ export default function RequestForPayment({
 
   return (
     <div className="min-h-screen bg-slate-50 p-6 md:p-8">
-      {/* Header */}
-      <div className="flex items-center gap-3 mb-8 pb-6 border-b border-slate-200">
-        <div className="p-2.5 bg-white border border-slate-200 rounded-md shadow-sm">
-          <FileText className="h-5 w-5 text-slate-700" />
-        </div>
-        <div>
-          <h1 className="text-2xl font-semibold text-slate-900">
-            Requests for Payment
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            Manage payment authorizations and track RFP status
-          </p>
-        </div>
-      </div>
-
       {/* Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
         {stats.map((stat) =>
