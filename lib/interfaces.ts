@@ -201,8 +201,6 @@ export interface FinanceCardProps {
   title: string;
   description: string;
   icon: React.ElementType;
-  color: string;
-  bgColor: string;
   count?: string;
   onClick?: () => void;
 }
