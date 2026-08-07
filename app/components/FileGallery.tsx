@@ -30,27 +30,23 @@ export default function FileGallery({
     return /\.(jpg|jpeg|png|gif|webp|bmp)$/i.test(url.split("?")[0]);
   };
 
-  const resetZoom = () => {
-    setZoomLevel(1);
-  };
+  const resetZoom = () => setZoomLevel(1);
+  const zoomIn = () => setZoomLevel((prev) => Math.min(prev + 0.25, 5));
+  const zoomOut = () => setZoomLevel((prev) => Math.max(prev - 0.25, 0.5));
 
-  const zoomIn = () => {
-    setZoomLevel((prev) => Math.min(prev + 0.25, 5));
-  };
-
-  const zoomOut = () => {
-    setZoomLevel((prev) => Math.max(prev - 0.25, 0.5));
-  };
-
-  // Mouse wheel zoom
   const handleWheel = (e: React.WheelEvent) => {
     e.preventDefault();
-    if (e.deltaY < 0) {
-      zoomIn();
-    } else {
-      zoomOut();
-    }
+    if (e.deltaY < 0) zoomIn();
+    else zoomOut();
   };
+
+  if (!documents?.length) {
+    return (
+      <p className="text-sm text-slate-500 py-4 text-center">
+        No documents attached
+      </p>
+    );
+  }
 
   return (
     <>
@@ -61,115 +57,171 @@ export default function FileGallery({
             url.split("/").pop()?.split("?")[0] || `File ${index + 1}`;
 
           return (
-            <div
+            <button
               key={index}
+              type="button"
               onClick={() => {
                 setPreviewUrl(url);
                 setIsImage(isImg);
-                setZoomLevel(1); // Reset zoom when opening new image
+                setZoomLevel(1);
               }}
-              className="group relative aspect-square border border-slate-200 rounded-xl overflow-hidden cursor-pointer hover:border-[#2B3A9F] hover:shadow-md transition-all duration-200 bg-white"
+              className="group relative aspect-[4/3] border border-slate-200 rounded-md overflow-hidden cursor-pointer bg-white text-left hover:border-slate-300 hover:shadow-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-1"
             >
               {isImg ? (
                 <Image
                   src={url}
                   alt={fileName}
                   fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-300"
+                  className="object-cover"
+                  unoptimized
                 />
               ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center bg-slate-50">
-                  <FileIcon className="w-10 h-10 text-slate-400 mb-2" />
-                  <span className="text-[10px] text-slate-500 font-mono text-center px-2 truncate w-full">
+                <div className="w-full h-full flex flex-col items-center justify-center bg-slate-50 gap-2 p-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 bg-white">
+                    <FileIcon className="h-5 w-5 text-slate-500" />
+                  </div>
+                  <span className="text-[10px] text-slate-500 font-mono text-center truncate w-full">
                     {fileName}
                   </span>
                 </div>
               )}
 
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-3">
-                <ExternalLink className="w-5 h-5 text-white" />
+              <div className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/40 transition-colors flex items-center justify-center">
+                <ExternalLink className="h-5 w-5 text-white opacity-0 group-hover:opacity-100 transition-opacity drop-shadow" />
               </div>
-            </div>
+            </button>
           );
         })}
       </div>
 
-      {/* Preview Dialog with Zoom */}
+      {/* Preview Dialog */}
       <Dialog
         open={!!previewUrl}
-        onOpenChange={() => {
-          setPreviewUrl(null);
-          setZoomLevel(1);
+        onOpenChange={(open) => {
+          if (!open) {
+            setPreviewUrl(null);
+            setZoomLevel(1);
+          }
         }}
       >
-        <DialogContent className="max-w-[95vw] max-h-[95vh] p-2 sm:p-6 overflow-hidden">
+        <DialogContent className="sm:max-w-[92vw] lg:max-w-[1100px] w-full max-h-[92vh] p-0 gap-0 flex flex-col overflow-hidden border border-slate-200 rounded-md shadow-sm">
           <DialogTitle className="sr-only">Document Preview</DialogTitle>
 
           {previewUrl && (
-            <div className="flex flex-col h-full">
-              {/* Zoom Controls */}
-              {isImage && (
-                <div className="flex justify-center gap-2 mb-4">
-                  <Button variant="outline" size="sm" onClick={zoomOut}>
-                    <ZoomOut className="w-4 h-4" />
-                  </Button>
-                  <div className="px-4 py-1.5 bg-white border rounded-md text-sm font-mono min-w-[80px] text-center">
-                    {Math.round(zoomLevel * 100)}%
-                  </div>
-                  <Button variant="outline" size="sm" onClick={zoomIn}>
-                    <ZoomIn className="w-4 h-4" />
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={resetZoom}>
-                    <RotateCcw className="w-4 h-4" />
-                  </Button>
-                </div>
-              )}
-
-              {/* Image Container */}
-              {isImage ? (
-                <div
-                  ref={imageRef}
-                  className="relative flex-1 w-full bg-slate-950/5 rounded-2xl overflow-auto border"
-                  onWheel={handleWheel}
-                  style={{ cursor: zoomLevel > 1 ? "grab" : "default" }}
-                >
-                  <div
-                    className="relative w-full h-full flex items-center justify-center p-4 transition-transform duration-200"
-                    style={{ transform: `scale(${zoomLevel})` }}
-                  >
-                    <Image
-                      src={previewUrl}
-                      alt="Preview"
-                      width={1600}
-                      height={1200}
-                      className="max-h-[80vh] w-auto rounded-lg shadow-2xl"
-                      style={{ objectFit: "contain" }}
-                      unoptimized
-                      priority
-                    />
-                  </div>
-                </div>
-              ) : (
-                <div className="bg-slate-100 w-full py-20 rounded-xl flex flex-col items-center justify-center border border-dashed border-slate-300">
-                  <FileIcon className="w-20 h-20 text-slate-400 mb-6" />
-                  <p className="text-slate-600 font-medium mb-2">
-                    Document Preview Not Available
+            <>
+              {/* Toolbar */}
+              <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200 bg-white shrink-0">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-slate-900 truncate">
+                    {orderNumber
+                      ? `Documents · ${orderNumber}`
+                      : "Document Preview"}
                   </p>
-                  <p className="text-sm text-slate-500 mb-6">
-                    This appears to be a PDF or other document
+                  <p className="text-[11px] text-slate-500 font-mono truncate mt-0.5">
+                    {previewUrl.split("/").pop()?.split("?")[0]}
                   </p>
+                </div>
 
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {isImage && (
+                    <>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={zoomOut}
+                        className="h-8 w-8 p-0 border-slate-200 text-slate-700 hover:bg-slate-50"
+                      >
+                        <ZoomOut className="h-3.5 w-3.5" />
+                      </Button>
+                      <span className="px-2.5 h-8 inline-flex items-center justify-center border border-slate-200 rounded-md bg-slate-50 text-xs font-mono tabular-nums text-slate-700 min-w-[64px]">
+                        {Math.round(zoomLevel * 100)}%
+                      </span>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={zoomIn}
+                        className="h-8 w-8 p-0 border-slate-200 text-slate-700 hover:bg-slate-50"
+                      >
+                        <ZoomIn className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={resetZoom}
+                        className="h-8 w-8 p-0 border-slate-200 text-slate-700 hover:bg-slate-50"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" />
+                      </Button>
+                      <div className="w-px h-5 bg-slate-200 mx-1" />
+                    </>
+                  )}
                   <a
                     href={previewUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 bg-[#2B3A9F] hover:bg-[#1E2A7A] text-white px-8 py-3 rounded-xl font-medium transition-colors"
+                    className="inline-flex h-8 items-center gap-1.5 px-3 text-xs font-medium border border-slate-200 rounded-md text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors"
                   >
-                    Open Full Document <ExternalLink className="w-4 h-4" />
+                    Open
+                    <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 </div>
-              )}
-            </div>
+              </div>
+
+              {/* Body */}
+              <div className="flex-1 min-h-0 overflow-hidden bg-slate-100">
+                {isImage ? (
+                  <div
+                    ref={imageRef}
+                    className="h-full w-full overflow-auto"
+                    onWheel={handleWheel}
+                    style={{ cursor: zoomLevel > 1 ? "grab" : "default" }}
+                  >
+                    <div
+                      className="min-h-full min-w-full flex items-center justify-center p-6 transition-transform duration-150 origin-center"
+                      style={{ transform: `scale(${zoomLevel})` }}
+                    >
+                      <Image
+                        src={previewUrl}
+                        alt="Preview"
+                        width={1800}
+                        height={1400}
+                        className="max-h-[78vh] w-auto max-w-[90vw] rounded-md shadow-sm border border-slate-200 bg-white"
+                        style={{ objectFit: "contain" }}
+                        unoptimized
+                        priority
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="h-full min-h-[50vh] flex flex-col items-center justify-center gap-4 p-8">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-md border border-slate-200 bg-white shadow-sm">
+                      <FileIcon className="h-7 w-7 text-slate-500" />
+                    </div>
+                    <div className="text-center">
+                      <p className="text-sm font-semibold text-slate-900">
+                        Preview not available
+                      </p>
+                      <p className="text-xs text-slate-500 mt-1 max-w-sm">
+                        This file type can&apos;t be previewed in the browser.
+                        Open it in a new tab instead.
+                      </p>
+                    </div>
+                    <a
+                      href={previewUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-9 items-center gap-2 px-4 text-sm font-medium bg-slate-900 hover:bg-slate-800 text-white rounded-md transition-colors"
+                    >
+                      Open document
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+                )}
+              </div>
+            </>
           )}
         </DialogContent>
       </Dialog>
