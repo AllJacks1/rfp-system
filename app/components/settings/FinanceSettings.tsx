@@ -1,8 +1,8 @@
 "use client";
+
 import {
   Card,
   CardContent,
-  CardHeader,
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
@@ -14,6 +14,8 @@ import {
   Landmark,
   CreditCard,
   ChevronRight,
+  Settings,
+  Ruler,
 } from "lucide-react";
 import ChartOfAccountsDialog from "./ChartOfAccountsDialog";
 import TypesDialog from "./TypesDialog";
@@ -48,8 +50,6 @@ export default function FinanceSettings({
       description:
         "Manage account titles, categories, and financial classifications.",
       icon: BookOpen,
-      color: "text-indigo-600",
-      bgColor: "bg-indigo-50",
       count: `${accounts.length} accounts`,
       onClick: () => setChartOfAccountsOpen(true),
     },
@@ -58,18 +58,14 @@ export default function FinanceSettings({
       description:
         "Manage service categories and purchase types used in transactions.",
       icon: Shapes,
-      color: "text-blue-600",
-      bgColor: "bg-blue-50",
-      count: `${types.length} types and or categories`,
+      count: `${types.length} types`,
       onClick: () => setTypesOpen(true),
     },
     {
       title: "Units",
       description:
         "Manage units of measurement used for products, services, and inventory.",
-      icon: Shapes,
-      color: "text-sky-600",
-      bgColor: "bg-sky-50",
+      icon: Ruler,
       count: `${units.length} units`,
       onClick: () => setUnitsOpen(true),
     },
@@ -78,8 +74,6 @@ export default function FinanceSettings({
       description:
         "Track and manage company or partner vehicles registered as assets.",
       icon: Car,
-      color: "text-amber-600",
-      bgColor: "bg-amber-50",
       count: `${vehicles.length} vehicles`,
       onClick: () => setVehiclesOpen(true),
     },
@@ -88,9 +82,7 @@ export default function FinanceSettings({
       description:
         "Manage supplier and vendor records, including contacts and payment terms.",
       icon: Store,
-      color: "text-violet-600",
-      bgColor: "bg-violet-50",
-      count: `${vendors.length} vendors and or suppliers`,
+      count: `${vendors.length} vendors`,
       onClick: () => setSuppliersOpen(true),
     },
     {
@@ -98,8 +90,6 @@ export default function FinanceSettings({
       description:
         "Configure and manage bank accounts and financial institutions.",
       icon: Landmark,
-      color: "text-cyan-600",
-      bgColor: "bg-cyan-50",
       count: `${banks.length} banks`,
       onClick: () => setBanksOpen(true),
     },
@@ -108,95 +98,93 @@ export default function FinanceSettings({
       description:
         "Set up credit cards, digital wallets, and other payment methods.",
       icon: CreditCard,
-      color: "text-rose-600",
-      bgColor: "bg-rose-50",
       count: `${methods.length} methods`,
       onClick: () => setPaymentMethodsOpen(true),
     },
   ];
 
   const FinanceCard = ({ category }: { category: FinanceCardProps }) => {
-    const cardContent = (
-      <Card className="h-full border-0 shadow-sm hover:shadow-xl hover:shadow-[#2B3A9F]/10 transition-all duration-300 cursor-pointer border-l-4 border-l-transparent hover:border-l-[#2B3A9F] bg-white">
-        <CardHeader className="pb-3">
-          <div className="flex items-start justify-between">
-            <div
-              className={`p-3 rounded-xl ${category.bgColor} transition-transform group-hover:scale-110 duration-300`}
-            >
-              <category.icon className={`h-6 w-6 ${category.color}`} />
-            </div>
-            <div className="flex items-center gap-2">
-              {category.count && (
-                <span className="text-xs font-medium px-2 py-1 bg-slate-100 text-slate-600 rounded-full">
-                  {category.count}
-                </span>
-              )}
-              <ChevronRight className="h-5 w-5 text-slate-300 group-hover:text-[#2B3A9F] group-hover:translate-x-1 transition-all" />
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="pt-0">
-          <CardTitle className="text-lg font-semibold text-slate-900 mb-2 group-hover:text-[#2B3A9F] transition-colors">
-            {category.title}
-          </CardTitle>
-          <CardDescription className="text-slate-500 leading-relaxed text-sm">
-            {category.description}
-          </CardDescription>
-        </CardContent>
-      </Card>
-    );
-
     return (
       <button onClick={category.onClick} className="group text-left w-full">
-        {cardContent}
+        <Card className="h-full border border-slate-200 shadow-sm bg-white rounded-md hover:shadow-md hover:border-slate-300 hover:-translate-y-px transition-all duration-200 cursor-pointer">
+          <CardContent className="p-4">
+            <div className="flex items-start gap-3">
+              <div className="p-2 rounded-md bg-slate-100 border border-slate-200 shrink-0">
+                <category.icon className="h-4 w-4 text-slate-700" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <CardTitle className="text-sm font-semibold text-slate-900 group-hover:text-slate-700 transition-colors duration-200 truncate">
+                    {category.title}
+                  </CardTitle>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {category.count && (
+                      <span className="text-[10px] font-medium uppercase tracking-wider px-1.5 py-0.5 border border-slate-200 text-slate-600 rounded-md bg-slate-50">
+                        {category.count}
+                      </span>
+                    )}
+                    <ChevronRight className="h-3.5 w-3.5 text-slate-300 group-hover:text-slate-500 transition-colors duration-200" />
+                  </div>
+                </div>
+                <CardDescription className="text-xs text-slate-500 leading-snug line-clamp-2">
+                  {category.description}
+                </CardDescription>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </button>
     );
   };
 
   return (
     <div className="min-h-screen bg-slate-50 p-6 md:p-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-slate-900">Finance Settings</h1>
-        <p className="text-slate-500 max-w-2xl">
-          Configure chart of accounts, manage assets, vendors, and financial
-          data structures
-        </p>
-      </div>
-
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        <Card className="border-0 shadow-sm bg-white">
-          <CardContent className="p-4">
-            <p className="text-sm text-slate-500 mb-1">Total Accounts</p>
-            <p className="text-2xl font-bold text-[#2B3A9F]">
+      {/* Stats */}
+      {/* <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+        <Card className="border border-slate-200 shadow-sm bg-slate-900 text-white rounded-md">
+          <CardContent className="px-4 py-3">
+            <p className="text-[11px] font-medium uppercase tracking-wide mb-0.5">
+              Total Accounts
+            </p>
+            <p className="text- xl font-semibold text-white tabular-nums leading-tight">
               {accounts.length}
             </p>
           </CardContent>
         </Card>
-        <Card className="border-0 shadow-sm bg-white">
-          <CardContent className="p-4">
-            <p className="text-sm text-slate-500 mb-1">Active Vendors</p>
-            <p className="text-2xl font-bold text-emerald-600">
+        <Card className="border border-slate-200 shadow-sm bg-white rounded-md hover:shadow-md hover:border-slate-300 hover:translate-y-[-1px] transition-all duration-200">
+          <CardContent className="px-4 py-3">
+            <p className="text-[11px] font-medium uppercase tracking-wide mb-0.5">
+              Active Vendors
+            </p>
+            <p className="text-xl font-semibold text-slate-900 tabular-nums leading-tight">
               {vendors.length}
             </p>
           </CardContent>
         </Card>
-        <Card className="border-0 shadow-sm bg-white">
-          <CardContent className="p-4">
-            <p className="text-sm text-slate-500 mb-1">Partner Vehicles</p>
-            <p className="text-2xl font-bold text-amber-600">
+        <Card className="border border-slate-200 shadow-sm bg-white rounded-md hover:shadow-md hover:border-slate-300 hover:translate-y-[-1px] transition-all duration-200">
+          <CardContent className="px-4 py-3">
+            <p className="text-[11px] font-medium uppercase tracking-wide mb-0.5">
+              Partner Vehicles
+            </p>
+            <p className="text-xl font-semibold text-slate-900 tabular-nums leading-tight">
               {vehicles.length}
             </p>
           </CardContent>
         </Card>
-        <Card className="border-0 shadow-sm bg-white">
-          <CardContent className="p-4">
-            <p className="text-sm text-slate-500 mb-1">Bank Accounts</p>
-            <p className="text-2xl font-bold text-cyan-600">{banks.length}</p>
+        <Card className="border border-slate-200 shadow-sm bg-white rounded-md hover:shadow-md hover:border-slate-300 hover:translate-y-[-1px] transition-all duration-200">
+          <CardContent className="px-4 py-3">
+            <p className="text-[11px] font-medium text-slate-500 uppercase tracking-wide mb-0.5">
+              Bank Accounts
+            </p>
+            <p className="text-xl font-semibold text-slate-900 tabular-nums leading-tight">
+              {banks.length}
+            </p>
           </CardContent>
         </Card>
-      </div>
+      </div> */}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+      {/* Module Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         {financeCategories.map((category) => (
           <FinanceCard key={category.title} category={category} />
         ))}

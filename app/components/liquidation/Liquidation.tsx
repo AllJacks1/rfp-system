@@ -67,12 +67,10 @@ export default function Liquidation({
     useState<LiquidationInterface | null>(null);
   const [viewDialogOpen, setViewDialogOpen] = useState(false);
   const [approvedRFPDialogOpen, setApprovedRFPDialogOpen] = useState(false);
-  // Action confirmation dialog states
   const [actionDialogOpen, setActionDialogOpen] = useState(false);
   const [actionType, setActionType] = useState<"approved" | "rejected" | null>(
     null,
   );
-  // Loading states
   const [isApproving, setIsApproving] = useState(false);
   const [isRejecting, setIsRejecting] = useState(false);
   const router = useRouter();
@@ -114,38 +112,30 @@ export default function Liquidation({
     moduleActions[currentModule].some((action) => hasAction(action));
 
   const getStatusBadge = (status: string) => {
-    const statusConfig: Record<
-      string,
-      { bg: string; text: string; border: string; label: string }
-    > = {
+    const statusConfig: Record<string, { className: string; label: string }> = {
       liquidated: {
-        bg: "bg-emerald-50",
-        text: "text-emerald-700",
-        border: "border-emerald-200",
+        className:
+          "text-[10px] font-medium uppercase tracking-wider border-emerald-300 text-emerald-700 bg-emerald-50",
         label: "Liquidated",
       },
       for_liquidation: {
-        bg: "bg-indigo-50",
-        text: "text-indigo-700",
-        border: "border-indigo-200",
+        className:
+          "text-[10px] font-medium uppercase tracking-wider border-slate-300 text-slate-600 bg-slate-50",
         label: "For Liquidation",
       },
       submitted: {
-        bg: "bg-amber-50",
-        text: "text-amber-700",
-        border: "border-amber-200",
+        className:
+          "text-[10px] font-medium uppercase tracking-wider border-amber-300 text-amber-700 bg-amber-50",
         label: "Submitted",
       },
       approved: {
-        bg: "bg-blue-50",
-        text: "text-blue-700",
-        border: "border-blue-200",
+        className:
+          "text-[10px] font-medium uppercase tracking-wider border-emerald-300 text-emerald-700 bg-emerald-50",
         label: "Approved",
       },
       rejected: {
-        bg: "bg-rose-50",
-        text: "text-rose-700",
-        border: "border-rose-200",
+        className:
+          "text-[10px] font-medium uppercase tracking-wider border-rose-300 text-rose-700 bg-rose-50",
         label: "Rejected",
       },
     };
@@ -153,16 +143,7 @@ export default function Liquidation({
     const config = statusConfig[status] || statusConfig.submitted;
 
     return (
-      <Badge
-        className={cn(
-          config.bg,
-          config.text,
-          "border",
-          config.border,
-          "font-semibold",
-        )}
-        variant="secondary"
-      >
+      <Badge className={config.className} variant="outline">
         {config.label}
       </Badge>
     );
@@ -177,7 +158,6 @@ export default function Liquidation({
     setApprovedRFPDialogOpen(true);
   };
 
-  // Parse liquidation entries from JSON string
   const parseEntries = (
     entriesJson: string | LiquidationEntry[],
   ): LiquidationEntry[] => {
@@ -189,7 +169,6 @@ export default function Liquidation({
     }
   };
 
-  // Format currency
   const formatCurrency = (amount: string | number) => {
     const num = typeof amount === "string" ? parseFloat(amount) : amount;
     return new Intl.NumberFormat("en-PH", {
@@ -198,7 +177,6 @@ export default function Liquidation({
     }).format(num || 0);
   };
 
-  // Handle action click from table row
   const handleActionClick = (
     liquidation: LiquidationInterface,
     action: "approved" | "rejected",
@@ -208,7 +186,6 @@ export default function Liquidation({
     setActionDialogOpen(true);
   };
 
-  // Handle confirm action
   const handleConfirmAction = async () => {
     if (!selectedLiquidation || !actionType) return;
 
@@ -216,7 +193,6 @@ export default function Liquidation({
       try {
         setIsApproving(true);
         await onApprove(selectedLiquidation.id);
-        // Update local state
         setLiquidations((prev) =>
           prev.map((l) =>
             l.id === selectedLiquidation.id ? { ...l, status: "approved" } : l,
@@ -238,7 +214,6 @@ export default function Liquidation({
       try {
         setIsRejecting(true);
         await onReject(selectedLiquidation.id);
-        // Update local state
         setLiquidations((prev) =>
           prev.map((l) =>
             l.id === selectedLiquidation.id ? { ...l, status: "rejected" } : l,
@@ -261,57 +236,54 @@ export default function Liquidation({
     setActionDialogOpen(false);
   };
 
-  // Stats calculation
   const stats = [
     {
       title: "Total Requests",
       value: liquidations.length,
       icon: FileText,
-      color: "text-[#2B3A9F]",
-      bgColor: "bg-[#2B3A9F]/10",
+      primary: true,
     },
     {
       title: "For Liquidation",
       value: rfps.length,
       icon: DollarSign,
-      color: "text-indigo-600",
-      bgColor: "bg-indigo-50",
+      color: "text-slate-700",
+      bgColor: "bg-slate-100 border-slate-200",
     },
     {
       title: "Submitted",
       value: liquidations.filter((l) => l.status === "submitted").length,
       icon: Clock,
-      color: "text-amber-600",
-      bgColor: "bg-amber-50",
+      color: "text-amber-700",
+      bgColor: "bg-amber-50 border-amber-200",
     },
     {
       title: "Liquidated",
       value: liquidations.filter((l) => l.status === "liquidated").length,
       icon: CheckCircle,
-      color: "text-emerald-600",
-      bgColor: "bg-emerald-50",
+      color: "text-emerald-700",
+      bgColor: "bg-emerald-50 border-emerald-200",
     },
     {
       title: "Rejected",
       value: liquidations.filter((l) => l.status === "rejected").length,
       icon: XCircle,
-      color: "text-rose-600",
-      bgColor: "bg-rose-50",
+      color: "text-rose-700",
+      bgColor: "bg-rose-50 border-rose-200",
     },
   ];
 
-  // Define columns matching LiquidationInterface
   const columns: Column<LiquidationInterface>[] = [
     {
       key: "liquidation_number",
       header: "Liquidation No.",
-      width: "w-[160px]",
+      width: "w-[150px]",
       render: (row) => (
-        <div className="flex flex-col">
-          <span className="font-mono text-sm font-semibold text-[#2B3A9F]">
+        <div className="flex flex-col gap-0.5">
+          <span className="font-mono text-xs font-medium text-slate-900 tabular-nums">
             {row.liquidation_number}
           </span>
-          <span className="text-[10px] text-slate-500">
+          <span className="text-[10px] text-slate-400">
             RFP: {row.rfp_number}
           </span>
         </div>
@@ -320,51 +292,51 @@ export default function Liquidation({
     {
       key: "payable_to",
       header: "Payable To",
-      width: "min-w-[180px]",
+      width: "min-w-[160px]",
       render: (row) => (
-        <div className="flex flex-col">
-          <span className="font-medium text-slate-900">{row.payable_to}</span>
-          <span className="text-xs text-slate-500">{row.department}</span>
+        <div className="flex flex-col gap-0.5">
+          <span className="text-xs font-medium text-slate-900">
+            {row.payable_to}
+          </span>
+          <span className="text-[10px] text-slate-400">{row.department}</span>
         </div>
       ),
     },
     {
       key: "payment_method",
-      header: "Payment Method",
-      width: "w-[130px]",
+      header: "Payment",
+      width: "w-[110px]",
       render: (row) => (
-        <div className="flex items-center gap-1.5">
-          <CreditCard className="h-3.5 w-3.5 text-slate-400" />
-          <span className="text-sm text-slate-700">{row.payment_method}</span>
-        </div>
+        <span className="text-xs text-slate-700">{row.payment_method}</span>
       ),
     },
     {
       key: "amounts",
       header: "Amounts",
-      width: "w-[140px]",
+      width: "w-[130px]",
+      align: "right",
       render: (row) => {
         const original = parseFloat(row.original_amount);
         const liquidated = parseFloat(row.total_liquidated);
         const hasVariance = original !== liquidated;
 
         return (
-          <div className="flex flex-col">
+          <div className="flex flex-col items-end gap-0.5">
             <span
               className={cn(
-                "font-mono text-sm font-semibold",
-                hasVariance ? "text-amber-600" : "text-emerald-600",
+                "font-mono text-xs font-semibold tabular-nums",
+                hasVariance ? "text-amber-700" : "text-emerald-700",
               )}
             >
               {formatCurrency(row.total_liquidated)}
             </span>
             {hasVariance && (
-              <span className="text-xs text-slate-400 line-through">
-                Orig: {formatCurrency(row.original_amount)}
+              <span className="text-[10px] text-slate-400 line-through tabular-nums">
+                {formatCurrency(row.original_amount)}
               </span>
             )}
             {parseFloat(row.remaining_balance) > 0 && (
-              <span className="text-[10px] text-rose-500">
+              <span className="text-[10px] text-rose-600 tabular-nums">
                 Bal: {formatCurrency(row.remaining_balance)}
               </span>
             )}
@@ -375,37 +347,31 @@ export default function Liquidation({
     {
       key: "status",
       header: "Status",
-      width: "w-[120px]",
+      width: "w-[110px]",
       render: (row) => getStatusBadge(row.status),
     },
     {
       key: "dateSubmitted",
-      header: "Date Created",
-      width: "w-[130px]",
+      header: "Date",
+      width: "w-[100px]",
       render: (row) => (
-        <div className="flex items-center gap-1.5 text-slate-600">
-          <Calendar className="h-3.5 w-3.5 text-slate-400" />
-          <span className="text-sm">
-            {new Date(row.created_at).toLocaleDateString("en-US", {
-              year: "numeric",
-              month: "short",
-              day: "numeric",
-            })}
-          </span>
-        </div>
+        <span className="text-xs text-slate-600 tabular-nums">
+          {new Date(row.created_at).toLocaleDateString("en-PH", {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+          })}
+        </span>
       ),
     },
     {
       key: "requestor",
       header: "Requestor",
-      width: "w-[140px]",
+      width: "w-[120px]",
       render: (row) => (
-        <div className="flex items-center gap-1.5">
-          <User className="h-3.5 w-3.5 text-slate-400" />
-          <span className="text-sm text-slate-700 truncate">
-            {row.requested_by}
-          </span>
-        </div>
+        <span className="text-xs text-slate-700 truncate">
+          {row.requested_by}
+        </span>
       ),
     },
   ];
@@ -419,16 +385,13 @@ export default function Liquidation({
   ];
 
   const handleCreateLiquidation = (rfp: RequestForPaymentInterface) => {
-    //console.log("Creating liquidation from RFP:", rfp.id);
     setApprovedRFPDialogOpen(false);
     router.push(`/home/${module}/liquidation/liquidate/${rfp.id}`);
   };
 
   const parseJournalEntries = (data: any) => {
     if (!data) return [];
-
     if (Array.isArray(data)) return data;
-
     if (typeof data === "string") {
       try {
         return JSON.parse(data);
@@ -436,50 +399,69 @@ export default function Liquidation({
         return [];
       }
     }
-
     return [];
   };
 
   return (
-    <div className="min-h-screen p-6 md:p-8 bg-slate-50/50">
-      {/* Header Section */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-slate-900 mb-2">Liquidation</h1>
-        <p className="text-slate-500">
-          Manage and track all your liquidated requests in one place
-        </p>
+    <div className="min-h-screen bg-slate-50 p-6 md:p-8">
+      {/* Stats Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
+        {stats.map((stat) =>
+          stat.primary ? (
+            <Card
+              key={stat.title}
+              className="border border-slate-200 shadow-sm bg-slate-900 text-white rounded-md"
+            >
+              <CardContent className="px-4 py-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-[11px] font-medium uppercase tracking-wide mb-0.5">
+                      {stat.title}
+                    </p>
+                    <p className="text-xl font-semibold text-white tabular-nums leading-tight">
+                      {stat.value}
+                    </p>
+                  </div>
+                  <div className="p-1.5 bg-slate-800 border border-slate-700 rounded-md">
+                    <stat.icon className="h-4 w-4 text-slate-300" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            <Card
+              key={stat.title}
+              className="border border-slate-200 shadow-sm bg-white rounded-md hover:shadow-md hover:border-slate-300 hover:translate-y-[-1px] transition-all duration-200"
+            >
+              <CardContent className="px-4 py-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-[11px] font-medium uppercase tracking-wide mb-0.5">
+                      {stat.title}
+                    </p>
+                    <p
+                      className={`text-xl font-semibold tabular-nums leading-tight ${stat.color}`}
+                    >
+                      {stat.value}
+                    </p>
+                  </div>
+                  <div className={`p-1.5 rounded-md border ${stat.bgColor}`}>
+                    <stat.icon className={`h-4 w-4 ${stat.color}`} />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ),
+        )}
       </div>
 
-      {/* Stats Grid - 5 columns */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
-        {stats.map((stat) => (
-          <Card key={stat.title} className="border-0 shadow-sm bg-white">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-slate-500 mb-1">
-                    {stat.title}
-                  </p>
-                  <p className="text-3xl font-bold text-slate-900">
-                    {stat.value}
-                  </p>
-                </div>
-                <div className={`p-3 rounded-xl ${stat.bgColor}`}>
-                  <stat.icon className={`h-6 w-6 ${stat.color}`} />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      {/* Data Table Card */}
+      {/* Data Table */}
       <DataTableCard
         data={liquidations}
         columns={columns}
         keyExtractor={(row) => row.id}
         title="All Liquidated Requests"
-        subtitle={`${liquidations.length} total liquidation requests in the system`}
+        subtitle={`${liquidations.length} total liquidation requests`}
         searchPlaceholder="Search liquidations..."
         searchable
         searchKeys={[
@@ -494,29 +476,27 @@ export default function Liquidation({
         filterKey="status"
         filterOptions={filterOptions}
         pagination
-        defaultPageSize={5}
+        defaultPageSize={10}
         headerActions={
           <Button
-            className="bg-[#2B3A9F] hover:bg-[#2B3A9F]/90 text-white shadow-lg shadow-[#2B3A9F]/25 transition-all hover:shadow-xl hover:shadow-[#2B3A9F]/20"
+            className="bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition-all duration-200"
             onClick={handleReviewRFP}
           >
             <Plus className="mr-2 h-4 w-4" />
-            Review RFP requests
+            Review RFP Requests
           </Button>
         }
-        // Actions with conditional Approve/Reject buttons
         actions={(row) => (
-          <div className="flex gap-2">
+          <div className="flex gap-1.5">
             <Button
               variant="outline"
               size="sm"
               onClick={() => handleView(row)}
-              className="h-8 px-3 text-xs font-medium border-slate-200 text-slate-700 hover:text-[#2B3A9F] hover:border-[#2B3A9F]/30 hover:bg-[#2B3A9F]/5"
+              className="h-7 px-2.5 text-[11px] font-medium border-slate-200 text-slate-700 hover:text-slate-900 hover:border-slate-300 hover:bg-slate-50 transition-all duration-200"
             >
-              <Eye className="h-3.5 w-3.5 mr-1.5" />
+              <Eye className="h-3.5 w-3.5 mr-1" />
               View
             </Button>
-            {/* Conditional Approve/Reject buttons - only for submitted/for_liquidation status */}
 
             {canApproveReject &&
               (row.status === "submitted" ||
@@ -526,18 +506,18 @@ export default function Liquidation({
                     variant="outline"
                     size="sm"
                     onClick={() => handleActionClick(row, "approved")}
-                    className="h-8 px-3 text-xs font-medium border-emerald-200 text-emerald-700 hover:bg-emerald-50 hover:border-emerald-300 transition-all"
+                    className="h-7 px-2.5 text-[11px] font-medium border-emerald-200 text-emerald-700 hover:bg-emerald-50 hover:border-emerald-300 transition-all duration-200"
                   >
-                    <Check className="h-3.5 w-3.5 mr-1.5" />
+                    <Check className="h-3.5 w-3.5 mr-1" />
                     Approve
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => handleActionClick(row, "rejected")}
-                    className="h-8 px-3 text-xs font-medium border-rose-200 text-rose-700 hover:bg-rose-50 hover:border-rose-300 transition-all"
+                    className="h-7 px-2.5 text-[11px] font-medium border-rose-200 text-rose-700 hover:bg-rose-50 hover:border-rose-300 transition-all duration-200"
                   >
-                    <X className="h-3.5 w-3.5 mr-1.5" />
+                    <X className="h-3.5 w-3.5 mr-1" />
                     Reject
                   </Button>
                 </>
@@ -548,14 +528,25 @@ export default function Liquidation({
 
       {/* View Dialog */}
       <Dialog open={viewDialogOpen} onOpenChange={setViewDialogOpen}>
-        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-semibold text-slate-900">
-              Liquidation Details
-            </DialogTitle>
-            <DialogDescription className="text-slate-500">
-              {selectedLiquidation?.liquidation_number}
-            </DialogDescription>
+        <DialogContent className="sm:max-w-2xl max-h-[90vh] p-0 gap-0 flex flex-col overflow-hidden border border-slate-200 rounded-md shadow-sm">
+          <DialogHeader className="px-6 py-5 border-b border-slate-200 bg-white shrink-0">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex-1 min-w-0">
+                <DialogTitle className="text-xl font-semibold text-slate-900 tracking-tight">
+                  Liquidation Details
+                </DialogTitle>
+                <DialogDescription className="text-sm text-slate-500 mt-1.5 flex items-center gap-2">
+                  <span className="font-mono text-slate-700 font-medium tabular-nums">
+                    {selectedLiquidation?.liquidation_number}
+                  </span>
+                </DialogDescription>
+              </div>
+              {selectedLiquidation && (
+                <div className="shrink-0">
+                  {getStatusBadge(selectedLiquidation.status)}
+                </div>
+              )}
+            </div>
           </DialogHeader>
 
           <div ref={printContentRef} className="print-only">
@@ -565,84 +556,105 @@ export default function Liquidation({
           </div>
 
           {selectedLiquidation && (
-            <div className="space-y-6 py-4">
-              {/* Status Banner */}
-              <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
-                <span className="text-sm font-medium text-slate-600">
-                  Status
-                </span>
-                {getStatusBadge(selectedLiquidation.status)}
-              </div>
-
+            <div className="p-6 space-y-5 overflow-y-auto flex-1 bg-slate-50">
               {/* Main Info Grid */}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">
-                    Liquidation Number
-                  </p>
-                  <p className="font-mono text-sm font-semibold text-[#2B3A9F]">
-                    {selectedLiquidation.liquidation_number}
-                  </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="flex items-start gap-3 p-3 rounded-md bg-white border border-slate-200">
+                  <div className="p-2 rounded-md bg-slate-100 border border-slate-200 shrink-0">
+                    <FileText className="h-4 w-4 text-slate-700" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
+                      Liquidation Number
+                    </p>
+                    <p className="text-sm font-medium text-slate-900 font-mono tabular-nums truncate">
+                      {selectedLiquidation.liquidation_number}
+                    </p>
+                  </div>
                 </div>
-                <div className="space-y-1">
-                  <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">
-                    RFP Reference
-                  </p>
-                  <p className="font-mono text-sm font-semibold text-slate-900">
-                    {selectedLiquidation.rfp_number}
-                  </p>
+
+                <div className="flex items-start gap-3 p-3 rounded-md bg-white border border-slate-200">
+                  <div className="p-2 rounded-md bg-slate-100 border border-slate-200 shrink-0">
+                    <Receipt className="h-4 w-4 text-slate-700" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
+                      RFP Reference
+                    </p>
+                    <p className="text-sm font-medium text-slate-900 font-mono tabular-nums truncate">
+                      {selectedLiquidation.rfp_number}
+                    </p>
+                  </div>
                 </div>
-                <div className="space-y-1">
-                  <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">
-                    Payable To
-                  </p>
-                  <div className="flex items-center gap-1.5">
-                    <Building2 className="h-4 w-4 text-slate-400" />
-                    <p className="text-sm font-semibold text-slate-900">
+
+                <div className="flex items-start gap-3 p-3 rounded-md bg-white border border-slate-200">
+                  <div className="p-2 rounded-md bg-slate-100 border border-slate-200 shrink-0">
+                    <Building2 className="h-4 w-4 text-slate-700" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
+                      Payable To
+                    </p>
+                    <p className="text-sm font-medium text-slate-900 truncate">
                       {selectedLiquidation.payable_to}
                     </p>
                   </div>
                 </div>
-                <div className="space-y-1">
-                  <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">
-                    Payment Method
-                  </p>
-                  <div className="flex items-center gap-1.5">
-                    <CreditCard className="h-4 w-4 text-slate-400" />
-                    <p className="text-sm font-semibold text-slate-900">
+
+                <div className="flex items-start gap-3 p-3 rounded-md bg-white border border-slate-200">
+                  <div className="p-2 rounded-md bg-slate-100 border border-slate-200 shrink-0">
+                    <CreditCard className="h-4 w-4 text-slate-700" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
+                      Payment Method
+                    </p>
+                    <p className="text-sm font-medium text-slate-900">
                       {selectedLiquidation.payment_method}
                     </p>
                   </div>
                 </div>
-                <div className="space-y-1">
-                  <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">
-                    Requestor
-                  </p>
-                  <div className="flex items-center gap-1.5">
-                    <User className="h-4 w-4 text-slate-400" />
-                    <p className="text-sm font-semibold text-slate-900">
+
+                <div className="flex items-start gap-3 p-3 rounded-md bg-white border border-slate-200">
+                  <div className="p-2 rounded-md bg-slate-100 border border-slate-200 shrink-0">
+                    <User className="h-4 w-4 text-slate-700" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
+                      Requestor
+                    </p>
+                    <p className="text-sm font-medium text-slate-900 truncate">
                       {selectedLiquidation.requested_by}
                     </p>
                   </div>
                 </div>
-                <div className="space-y-1">
-                  <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">
-                    Department
-                  </p>
-                  <p className="text-sm font-semibold text-slate-900">
-                    {selectedLiquidation.department}
-                  </p>
+
+                <div className="flex items-start gap-3 p-3 rounded-md bg-white border border-slate-200">
+                  <div className="p-2 rounded-md bg-slate-100 border border-slate-200 shrink-0">
+                    <Building2 className="h-4 w-4 text-slate-700" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
+                      Department
+                    </p>
+                    <p className="text-sm font-medium text-slate-900 truncate">
+                      {selectedLiquidation.department}
+                    </p>
+                  </div>
                 </div>
-                <div className="space-y-1">
-                  <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">
-                    Date Created
-                  </p>
-                  <div className="flex items-center gap-1.5">
-                    <Calendar className="h-4 w-4 text-slate-400" />
-                    <p className="text-sm font-semibold text-slate-900">
+
+                <div className="flex items-start gap-3 p-3 rounded-md bg-white border border-slate-200 sm:col-span-2">
+                  <div className="p-2 rounded-md bg-slate-100 border border-slate-200 shrink-0">
+                    <Calendar className="h-4 w-4 text-slate-700" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
+                      Date Created
+                    </p>
+                    <p className="text-sm font-medium text-slate-900">
                       {new Date(
                         selectedLiquidation.created_at,
-                      ).toLocaleDateString("en-US", {
+                      ).toLocaleDateString("en-PH", {
                         year: "numeric",
                         month: "long",
                         day: "numeric",
@@ -654,36 +666,35 @@ export default function Liquidation({
 
               {/* Vehicle Information */}
               {selectedLiquidation.vehicle && (
-                <div className="border rounded-lg p-4 bg-slate-50/50">
-                  <h4 className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2">
-                    <Car className="h-4 w-4 text-[#2B3A9F]" />
-                    Vehicle Information
-                  </h4>
-
-                  <div className="grid grid-cols-2 gap-4">
+                <div className="border border-slate-200 rounded-md overflow-hidden bg-white">
+                  <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center gap-2">
+                    <Car className="h-4 w-4 text-slate-700" />
+                    <h4 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">
+                      Vehicle Information
+                    </h4>
+                  </div>
+                  <div className="p-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">
+                      <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
                         Plate Number
                       </p>
-                      <p className="text-sm font-semibold text-slate-900">
+                      <p className="text-sm font-medium text-slate-900 font-mono tabular-nums">
                         {selectedLiquidation.vehicle.plate_number}
                       </p>
                     </div>
-
                     <div>
-                      <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">
-                        Vehicle
+                      <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
+                        Type
                       </p>
-                      <p className="text-sm font-semibold text-slate-900">
+                      <p className="text-sm font-medium text-slate-900 capitalize">
                         {selectedLiquidation.vehicle.car_type}
                       </p>
                     </div>
-
-                    <div className="col-span-2">
-                      <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">
+                    <div>
+                      <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
                         Owner
                       </p>
-                      <p className="text-sm font-semibold text-slate-900">
+                      <p className="text-sm font-medium text-slate-900">
                         {selectedLiquidation.vehicle.owners_first_name}{" "}
                         {selectedLiquidation.vehicle.owners_last_name}
                       </p>
@@ -693,42 +704,48 @@ export default function Liquidation({
               )}
 
               {/* Financial Summary */}
-              <div className="border rounded-lg p-4 bg-slate-50/50">
-                <h4 className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2">
-                  <Receipt className="h-4 w-4 text-[#2B3A9F]" />
-                  Financial Summary
-                </h4>
-                <div className="grid grid-cols-3 gap-4">
-                  <div className="text-center p-3 bg-white rounded-lg border">
-                    <p className="text-xs text-slate-500 mb-1">
-                      Original Amount
+              <div className="border border-slate-200 rounded-md overflow-hidden bg-white">
+                <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center gap-2">
+                  <Receipt className="h-4 w-4 text-slate-700" />
+                  <h4 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">
+                    Financial Summary
+                  </h4>
+                </div>
+                <div className="p-4 grid grid-cols-3 gap-3">
+                  <div className="text-center p-3 bg-slate-50 rounded-md border border-slate-100">
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1">
+                      Original
                     </p>
-                    <p className="font-mono text-sm font-semibold text-slate-900">
+                    <p className="font-mono text-sm font-semibold text-slate-900 tabular-nums">
                       {formatCurrency(selectedLiquidation.original_amount)}
                     </p>
                   </div>
-                  <div className="text-center p-3 bg-white rounded-lg border">
-                    <p className="text-xs text-slate-500 mb-1">Liquidated</p>
+                  <div className="text-center p-3 bg-slate-50 rounded-md border border-slate-100">
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1">
+                      Liquidated
+                    </p>
                     <p
                       className={cn(
-                        "font-mono text-sm font-semibold",
+                        "font-mono text-sm font-semibold tabular-nums",
                         parseFloat(selectedLiquidation.total_liquidated) <=
                           parseFloat(selectedLiquidation.original_amount)
-                          ? "text-emerald-600"
-                          : "text-rose-600",
+                          ? "text-emerald-700"
+                          : "text-rose-700",
                       )}
                     >
                       {formatCurrency(selectedLiquidation.total_liquidated)}
                     </p>
                   </div>
-                  <div className="text-center p-3 bg-white rounded-lg border">
-                    <p className="text-xs text-slate-500 mb-1">Remaining</p>
+                  <div className="text-center p-3 bg-slate-50 rounded-md border border-slate-100">
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1">
+                      Remaining
+                    </p>
                     <p
                       className={cn(
-                        "font-mono text-sm font-semibold",
+                        "font-mono text-sm font-semibold tabular-nums",
                         parseFloat(selectedLiquidation.remaining_balance) === 0
-                          ? "text-emerald-600"
-                          : "text-amber-600",
+                          ? "text-emerald-700"
+                          : "text-amber-700",
                       )}
                     >
                       {formatCurrency(selectedLiquidation.remaining_balance)}
@@ -738,54 +755,58 @@ export default function Liquidation({
               </div>
 
               {/* Journal Entries */}
-              <div>
-                <h4 className="text-sm font-semibold text-slate-900 mb-3">
-                  Journal Entries (
-                  {
-                    parseJournalEntries(selectedLiquidation.journal_entries)
-                      .length
-                  }
-                  )
-                </h4>
-
-                <div className="border rounded-lg overflow-hidden">
-                  <Table>
-                    <TableHeader className="bg-slate-50">
-                      <TableRow>
-                        <TableHead className="text-xs font-medium text-slate-600">
+              <div className="border border-slate-200 rounded-md overflow-hidden bg-white">
+                <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200">
+                  <h4 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">
+                    Journal Entries (
+                    {
+                      parseJournalEntries(selectedLiquidation.journal_entries)
+                        .length
+                    }
+                    )
+                  </h4>
+                </div>
+                <div className="overflow-x-auto">
+                  <Table className="border-collapse">
+                    <TableHeader>
+                      <TableRow className="bg-slate-50 border-b border-slate-200 hover:bg-transparent">
+                        <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
                           Account Title
                         </TableHead>
-                        <TableHead className="text-xs font-medium text-slate-600">
+                        <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
                           Type
                         </TableHead>
-                        <TableHead className="text-xs font-medium text-slate-600 text-right">
+                        <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider text-right">
                           Amount
                         </TableHead>
                       </TableRow>
                     </TableHeader>
-
                     <TableBody>
                       {parseJournalEntries(
                         selectedLiquidation.journal_entries,
                       ).map((entry: any, idx: number) => (
-                        <TableRow key={idx}>
-                          <TableCell className="text-sm text-slate-700">
+                        <TableRow
+                          key={idx}
+                          className={cn(
+                            "border-b border-slate-100 last:border-0",
+                            idx % 2 === 0 ? "bg-white" : "bg-slate-50/70",
+                          )}
+                        >
+                          <TableCell className="px-3 py-1.5 text-xs text-slate-800 border-r border-slate-100">
                             {entry.accountTitle}
                           </TableCell>
-
-                          <TableCell className="text-sm capitalize">
+                          <TableCell className="px-3 py-1.5 text-xs capitalize border-r border-slate-100">
                             <span
                               className={
                                 entry.entryType === "debit"
-                                  ? "text-emerald-600 font-medium"
-                                  : "text-rose-600 font-medium"
+                                  ? "text-emerald-700 font-medium"
+                                  : "text-rose-700 font-medium"
                               }
                             >
                               {entry.entryType}
                             </span>
                           </TableCell>
-
-                          <TableCell className="text-sm font-mono font-semibold text-right">
+                          <TableCell className="px-3 py-1.5 text-xs font-mono font-semibold text-right tabular-nums text-slate-900">
                             {formatCurrency(entry.amount)}
                           </TableCell>
                         </TableRow>
@@ -796,23 +817,28 @@ export default function Liquidation({
               </div>
 
               {/* Liquidation Entries */}
-              <div>
-                <h4 className="text-sm font-semibold text-slate-900 mb-3">
-                  Liquidation Entries (
-                  {parseEntries(selectedLiquidation.liquidation_entries).length}
-                  )
-                </h4>
-                <div className="border rounded-lg overflow-hidden">
-                  <Table>
-                    <TableHeader className="bg-slate-50">
-                      <TableRow>
-                        <TableHead className="text-xs font-medium text-slate-600">
+              <div className="border border-slate-200 rounded-md overflow-hidden bg-white">
+                <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200">
+                  <h4 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">
+                    Liquidation Entries (
+                    {
+                      parseEntries(selectedLiquidation.liquidation_entries)
+                        .length
+                    }
+                    )
+                  </h4>
+                </div>
+                <div className="overflow-x-auto">
+                  <Table className="border-collapse">
+                    <TableHeader>
+                      <TableRow className="bg-slate-50 border-b border-slate-200 hover:bg-transparent">
+                        <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
                           Date
                         </TableHead>
-                        <TableHead className="text-xs font-medium text-slate-600">
+                        <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
                           Description
                         </TableHead>
-                        <TableHead className="text-xs font-medium text-slate-600 text-right">
+                        <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider text-right">
                           Amount
                         </TableHead>
                       </TableRow>
@@ -821,22 +847,28 @@ export default function Liquidation({
                       {parseEntries(
                         selectedLiquidation.liquidation_entries,
                       ).map((entry, idx) => (
-                        <TableRow key={idx}>
-                          <TableCell className="text-sm">
-                            {new Date(entry.date).toLocaleDateString("en-US", {
+                        <TableRow
+                          key={idx}
+                          className={cn(
+                            "border-b border-slate-100 last:border-0",
+                            idx % 2 === 0 ? "bg-white" : "bg-slate-50/70",
+                          )}
+                        >
+                          <TableCell className="px-3 py-1.5 text-xs tabular-nums text-slate-800 border-r border-slate-100">
+                            {new Date(entry.date).toLocaleDateString("en-PH", {
                               month: "short",
                               day: "numeric",
                             })}
                           </TableCell>
-                          <TableCell className="text-sm text-slate-700">
+                          <TableCell className="px-3 py-1.5 text-xs text-slate-700 border-r border-slate-100">
                             {entry.description}
                             {entry.supplier && (
-                              <span className="text-xs text-slate-500 block">
-                                Supplier ID: {entry.supplier}
+                              <span className="text-[10px] text-slate-400 block">
+                                Supplier: {entry.supplier}
                               </span>
                             )}
                           </TableCell>
-                          <TableCell className="text-sm font-mono font-semibold text-right">
+                          <TableCell className="px-3 py-1.5 text-xs font-mono font-semibold text-right tabular-nums text-slate-900">
                             {formatCurrency(entry.amount)}
                           </TableCell>
                         </TableRow>
@@ -846,28 +878,29 @@ export default function Liquidation({
                 </div>
               </div>
 
-              {/* Supporting Documents - Using your FileGallery */}
-              {selectedLiquidation && (
-                <>
-                  {(() => {
-                    const docs = selectedLiquidation.supporting_documents ?? [];
-                    return docs.length > 0 ? (
-                      <div>
-                        <h4 className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2">
-                          <FileText className="h-4 w-4 text-[#2B3A9F]" />
+              {/* Supporting Documents */}
+              {selectedLiquidation &&
+                (() => {
+                  const docs = selectedLiquidation.supporting_documents ?? [];
+                  return docs.length > 0 ? (
+                    <div className="border border-slate-200 rounded-md overflow-hidden bg-white">
+                      <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center gap-2">
+                        <FileText className="h-4 w-4 text-slate-700" />
+                        <h4 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">
                           Supporting Documents
                         </h4>
+                      </div>
+                      <div className="p-4">
                         <FileGallery documents={docs} />
                       </div>
-                    ) : null;
-                  })()}
-                </>
-              )}
+                    </div>
+                  ) : null;
+                })()}
 
-              {/* Approval Info - shown if approved/rejected */}
+              {/* Approval Info */}
               {selectedLiquidation.approved_by && (
-                <div className="bg-slate-50 p-4 rounded-lg border">
-                  <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">
+                <div className="bg-white p-4 rounded-md border border-slate-200">
+                  <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-3">
                     {selectedLiquidation.status === "approved"
                       ? "Approval"
                       : selectedLiquidation.status === "rejected"
@@ -880,7 +913,7 @@ export default function Liquidation({
                       <p className="text-sm font-medium text-slate-900">
                         {selectedLiquidation.approved_by}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-slate-500 mt-0.5">
                         {selectedLiquidation.status === "approved"
                           ? "Approved on"
                           : selectedLiquidation.status === "rejected"
@@ -889,18 +922,18 @@ export default function Liquidation({
                         {selectedLiquidation.approved_date
                           ? new Date(
                               selectedLiquidation.approved_date,
-                            ).toLocaleDateString("en-US", {
+                            ).toLocaleDateString("en-PH", {
                               year: "numeric",
                               month: "long",
                               day: "numeric",
                             })
-                          : "-"}
+                          : "—"}
                       </p>
                     </div>
                     {selectedLiquidation.status === "approved" ? (
-                      <CheckCircle className="h-8 w-8 text-emerald-600" />
+                      <CheckCircle className="h-6 w-6 text-emerald-600" />
                     ) : selectedLiquidation.status === "rejected" ? (
-                      <XCircle className="h-8 w-8 text-rose-600" />
+                      <XCircle className="h-6 w-6 text-rose-600" />
                     ) : null}
                   </div>
                 </div>
@@ -908,11 +941,11 @@ export default function Liquidation({
             </div>
           )}
 
-          <DialogFooter className="gap-2">
+          <DialogFooter className="px-6 py-4 border-t border-slate-200 bg-white shrink-0 gap-2">
             <Button
               variant="outline"
               onClick={() => setViewDialogOpen(false)}
-              className="border-slate-200 text-slate-700"
+              className="border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-all duration-200"
             >
               Close
             </Button>
@@ -920,12 +953,12 @@ export default function Liquidation({
             <Button
               variant="outline"
               onClick={handlePrint}
-              className="border-slate-200 text-slate-700 hover:bg-slate-50"
+              className="border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-all duration-200"
             >
               <Printer className="mr-2 h-4 w-4" />
               Print / PDF
             </Button>
-            {/* Approve/Reject buttons in View Dialog footer */}
+
             {canApproveReject &&
               selectedLiquidation &&
               (selectedLiquidation.status === "submitted" ||
@@ -937,7 +970,7 @@ export default function Liquidation({
                       setViewDialogOpen(false);
                       handleActionClick(selectedLiquidation, "rejected");
                     }}
-                    className="border-rose-200 text-rose-700 hover:bg-rose-50"
+                    className="border-rose-200 text-rose-700 hover:bg-rose-50 hover:border-rose-300 transition-all duration-200"
                   >
                     <X className="h-4 w-4 mr-2" />
                     Reject
@@ -947,7 +980,7 @@ export default function Liquidation({
                       setViewDialogOpen(false);
                       handleActionClick(selectedLiquidation, "approved");
                     }}
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                    className="bg-emerald-700 hover:bg-emerald-800 text-white transition-all duration-200"
                   >
                     <Check className="h-4 w-4 mr-2" />
                     Approve
@@ -960,9 +993,9 @@ export default function Liquidation({
 
       {/* Action Confirmation Dialog */}
       <Dialog open={actionDialogOpen} onOpenChange={setActionDialogOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md border border-slate-200 rounded-md shadow-sm">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-lg">
+            <DialogTitle className="flex items-center gap-2 text-lg font-semibold text-slate-900">
               {actionType === "approved" ? (
                 <CheckCircle className="h-5 w-5 text-emerald-600" />
               ) : (
@@ -972,9 +1005,9 @@ export default function Liquidation({
                 ? "Approve Liquidation"
                 : "Reject Liquidation"}
             </DialogTitle>
-            <DialogDescription className="text-slate-500">
+            <DialogDescription className="text-sm text-slate-500">
               Are you sure you want to {actionType}{" "}
-              <span className="font-semibold text-slate-900">
+              <span className="font-medium text-slate-900 font-mono tabular-nums">
                 {selectedLiquidation?.liquidation_number}
               </span>
               ?
@@ -984,7 +1017,7 @@ export default function Liquidation({
             <Button
               variant="outline"
               onClick={() => setActionDialogOpen(false)}
-              className="border-slate-200 text-slate-700"
+              className="border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-all duration-200"
             >
               Cancel
             </Button>
@@ -993,8 +1026,8 @@ export default function Liquidation({
               disabled={isApproving || isRejecting}
               className={
                 actionType === "approved"
-                  ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                  : "bg-rose-600 hover:bg-rose-700 text-white"
+                  ? "bg-emerald-700 hover:bg-emerald-800 text-white transition-all duration-200"
+                  : "bg-rose-700 hover:bg-rose-800 text-white transition-all duration-200"
               }
             >
               {isApproving || isRejecting ? (
@@ -1014,8 +1047,8 @@ export default function Liquidation({
         open={approvedRFPDialogOpen}
         onOpenChange={setApprovedRFPDialogOpen}
       >
-        <DialogContent className="sm:max-w-4xl max-h-[85vh] p-0 gap-0 overflow-hidden">
-          <DialogHeader className="px-6 py-5 border-b bg-slate-50/50">
+        <DialogContent className="sm:max-w-4xl max-h-[85vh] p-0 gap-0 overflow-hidden border border-slate-200 rounded-md shadow-sm">
+          <DialogHeader className="px-6 py-5 border-b border-slate-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
                 <DialogTitle className="text-lg font-semibold text-slate-900 tracking-tight">
@@ -1026,107 +1059,105 @@ export default function Liquidation({
                 </DialogDescription>
               </div>
               <Badge
-                variant="secondary"
-                className="bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+                variant="outline"
+                className="text-[10px] font-medium uppercase tracking-wider border-emerald-300 text-emerald-700 bg-emerald-50"
               >
                 {rfps.length} approved
               </Badge>
             </div>
           </DialogHeader>
 
-          <div className="overflow-y-auto max-h-[calc(85vh-180px)] p-6">
+          <div className="overflow-y-auto max-h-[calc(85vh-160px)] p-6 bg-slate-50">
             {rfps.length === 0 ? (
               <div className="text-center py-12">
-                <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <CheckCircle className="w-8 h-8 text-slate-400" />
+                <div className="w-12 h-12 bg-white border border-slate-200 rounded-md flex items-center justify-center mx-auto mb-3">
+                  <CheckCircle className="w-5 h-5 text-slate-400" />
                 </div>
-                <h3 className="text-lg font-semibold text-slate-900 mb-2">
+                <h3 className="text-sm font-semibold text-slate-900 mb-1">
                   No approved requests
                 </h3>
-                <p className="text-sm text-slate-500">
+                <p className="text-xs text-slate-500">
                   There are no approved RFP requests available at this time.
                 </p>
               </div>
             ) : (
-              <div className="border rounded-xl overflow-hidden">
-                <Table>
-                  <TableHeader className="bg-slate-50">
-                    <TableRow className="hover:bg-transparent border-b border-slate-200">
-                      <TableHead className="font-semibold text-xs text-slate-600 py-4 w-40">
+              <div className="border border-slate-200 rounded-md overflow-hidden bg-white">
+                <Table className="border-collapse">
+                  <TableHeader>
+                    <TableRow className="bg-slate-100 border-b border-slate-300 hover:bg-transparent">
+                      <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200 w-36">
                         RFP Number
                       </TableHead>
-                      <TableHead className="font-semibold text-xs text-slate-600 py-4 w-48">
+                      <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
                         Payable To
                       </TableHead>
-                      <TableHead className="font-semibold text-xs text-slate-600 py-4 w-32">
-                        Payment Method
+                      <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200 w-28">
+                        Payment
                       </TableHead>
-                      <TableHead className="font-semibold text-xs text-slate-600 py-4 w-32 text-right">
+                      <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200 w-28 text-right">
                         Amount
                       </TableHead>
-                      <TableHead className="font-semibold text-xs text-slate-600 py-4 w-28 text-center">
+                      <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200 w-20 text-center">
                         Items
                       </TableHead>
-                      <TableHead className="font-semibold text-xs text-slate-600 py-4 w-36 text-right">
+                      <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider w-28 text-right">
                         Action
                       </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {rfps.map((rfp) => (
+                    {rfps.map((rfp, idx) => (
                       <TableRow
                         key={rfp.id}
-                        className="group hover:bg-slate-50 transition-colors border-b border-slate-100 last:border-b-0"
+                        className={cn(
+                          "border-b border-slate-100 last:border-0 transition-colors",
+                          idx % 2 === 0 ? "bg-white" : "bg-slate-50/70",
+                          "hover:bg-slate-100/80",
+                        )}
                       >
-                        <TableCell className="py-4">
-                          <div className="flex flex-col">
-                            <span className="font-mono text-sm font-semibold text-[#2B3A9F]">
+                        <TableCell className="px-3 py-1.5 border-r border-slate-100">
+                          <div className="flex flex-col gap-0.5">
+                            <span className="font-mono text-xs font-medium text-slate-900 tabular-nums">
                               {rfp.rfp_number}
                             </span>
-                            <span className="text-[10px] text-slate-500">
+                            <span className="text-[10px] text-slate-400">
                               PO: {rfp.order_number}
                             </span>
                           </div>
                         </TableCell>
-                        <TableCell className="py-4">
-                          <div className="flex flex-col">
-                            <span className="text-sm font-medium text-slate-900 line-clamp-1">
+                        <TableCell className="px-3 py-1.5 border-r border-slate-100">
+                          <div className="flex flex-col gap-0.5">
+                            <span className="text-xs font-medium text-slate-900 line-clamp-1">
                               {rfp.payable_to}
                             </span>
-                            <span className="text-xs text-slate-500">
+                            <span className="text-[10px] text-slate-400">
                               {rfp.department}
                             </span>
                           </div>
                         </TableCell>
-                        <TableCell className="py-4">
-                          <div className="flex items-center gap-1.5">
-                            <CreditCard className="h-3.5 w-3.5 text-slate-400" />
-                            <span className="text-sm text-slate-700">
-                              {rfp.payment_method}
-                            </span>
-                          </div>
-                        </TableCell>
-                        <TableCell className="py-4 text-right">
-                          <span className="font-mono text-sm font-semibold text-slate-900">
-                            {new Intl.NumberFormat("en-PH", {
-                              style: "currency",
-                              currency: "PHP",
-                            }).format(Number(rfp.total_payable) || 0)}
+                        <TableCell className="px-3 py-1.5 border-r border-slate-100">
+                          <span className="text-xs text-slate-700">
+                            {rfp.payment_method}
                           </span>
                         </TableCell>
-                        <TableCell className="py-4 text-center">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700">
-                            {rfp.line_items?.length || 0} items
+                        <TableCell className="px-3 py-1.5 text-right border-r border-slate-100">
+                          <span className="font-mono text-xs font-semibold text-slate-900 tabular-nums">
+                            {formatCurrency(Number(rfp.total_payable) || 0)}
                           </span>
                         </TableCell>
-                        <TableCell className="py-4 text-right">
+                        <TableCell className="px-3 py-1.5 text-center border-r border-slate-100">
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600 tabular-nums">
+                            {rfp.line_items?.length || 0}
+                          </span>
+                        </TableCell>
+                        <TableCell className="px-3 py-1.5 text-right">
                           <Button
                             size="sm"
                             onClick={() => handleCreateLiquidation(rfp)}
-                            className="bg-[#2B3A9F] hover:bg-[#1E2A7A] text-white gap-2 shadow-sm transition-all"
+                            className="h-7 px-2.5 text-[11px] bg-slate-900 hover:bg-slate-800 text-white gap-1.5 transition-all duration-200"
                           >
                             Liquidate
-                            <ArrowRight className="w-4 h-4" />
+                            <ArrowRight className="w-3.5 h-3.5" />
                           </Button>
                         </TableCell>
                       </TableRow>
@@ -1137,11 +1168,11 @@ export default function Liquidation({
             )}
           </div>
 
-          <DialogFooter className="px-6 py-4 border-t bg-slate-50">
+          <DialogFooter className="px-6 py-4 border-t border-slate-200 bg-white">
             <Button
               variant="outline"
               onClick={() => setApprovedRFPDialogOpen(false)}
-              className="border-slate-300 text-slate-700 hover:bg-slate-100"
+              className="border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-all duration-200"
             >
               Close
             </Button>

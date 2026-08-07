@@ -1,12 +1,6 @@
 "use client";
+
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -23,7 +17,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -33,8 +26,6 @@ import {
   Shapes,
   Trash2,
   Pencil,
-  Tag,
-  X,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -48,6 +39,7 @@ import React, { useState, useEffect } from "react";
 import { Type, TypesDialogProps } from "@/lib/interfaces";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 export default function TypesDialog({
   open,
@@ -62,7 +54,6 @@ export default function TypesDialog({
   const [editingType, setEditingType] = useState<Type | null>(null);
   const [typeName, setTypeName] = useState("");
 
-  // Sync with external types prop
   useEffect(() => {
     setTypes(initialTypes);
   }, [initialTypes]);
@@ -79,9 +70,8 @@ export default function TypesDialog({
   };
 
   const handleRemove = async (type_id: string) => {
-    // Find type details before deletion for the toast message
     const typeToDelete = types.find((t) => t.type_id === type_id);
-    const typeName = typeToDelete?.name || "Type";
+    const name = typeToDelete?.name || "Type";
 
     const { error } = await supabase
       .from("types")
@@ -101,7 +91,7 @@ export default function TypesDialog({
     updateTypes(newTypes);
 
     toast.success("Type deleted successfully", {
-      description: `${typeName} has been removed.`,
+      description: `${name} has been removed.`,
     });
   };
 
@@ -125,9 +115,7 @@ export default function TypesDialog({
   async function createType(name: string) {
     const { data, error } = await supabase
       .from("types")
-      .insert({
-        name,
-      })
+      .insert({ name })
       .select()
       .single();
 
@@ -175,7 +163,6 @@ export default function TypesDialog({
 
     updateTypes(newTypes);
 
-    // Show different message if name was changed
     const nameChanged = previousName !== name;
     toast.success("Type updated successfully", {
       description: nameChanged
@@ -201,136 +188,147 @@ export default function TypesDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-[700px] lg:max-w-[800px] w-full max-h-[90vh] overflow-y-auto p-6 border-t-4 border-t-blue-600">
-          <DialogHeader className="space-y-2">
-            <DialogTitle className="text-2xl flex items-center gap-2 text-blue-600">
-              <div className="p-2 rounded-lg bg-blue-50">
-                <Shapes className="w-6 h-6 text-blue-600" />
+        <DialogContent className="sm:max-w-175 lg:max-w-200 w-full max-h-[90vh] p-0 gap-0 flex flex-col overflow-hidden border border-slate-200 rounded-md shadow-sm">
+          <DialogHeader className="px-6 py-5 border-b border-slate-200 bg-white shrink-0">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-md bg-slate-100 border border-slate-200">
+                <Shapes className="h-5 w-5 text-slate-700" />
               </div>
-              Types
-            </DialogTitle>
-            <DialogDescription className="text-slate-500">
-              Manage transaction types and categories.
-            </DialogDescription>
+              <div>
+                <DialogTitle className="text-xl font-semibold text-slate-900 tracking-tight">
+                  Types & Categories
+                </DialogTitle>
+                <DialogDescription className="text-sm text-slate-500 mt-0.5">
+                  Manage transaction types and categories
+                </DialogDescription>
+              </div>
+            </div>
           </DialogHeader>
 
-          <div className="space-y-6 mt-6">
+          <div className="p-6 space-y-4 overflow-y-auto flex-1 bg-gray-100">
             {/* Header Actions */}
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center justify-between gap-3">
               <div className="relative flex-1 max-w-sm">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-blue-600" />
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
                 <Input
                   placeholder="Search types..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 border-slate-200 focus:border-blue-600 focus:ring-blue-600/20"
+                  className="pl-8 h-8 text-xs bg-white border-slate-200 focus-visible:ring-1 focus-visible:ring-slate-800 focus-visible:border-slate-800"
                 />
               </div>
               <Button
-                className="bg-blue-600 hover:bg-blue-700 text-white"
+                className="h-8 bg-slate-900 hover:bg-slate-800 text-white text-xs shadow-sm transition-all duration-200"
                 onClick={() => handleOpenForm()}
               >
-                <Plus className="w-4 h-4 mr-2" />
+                <Plus className="h-3.5 w-3.5 mr-1.5" />
                 Create Type
               </Button>
             </div>
 
             {/* Types Table */}
-            <Card className="border-slate-200 shadow-sm">
-              <CardHeader className="bg-slate-50/50 border-b border-slate-100">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="text-lg flex items-center gap-2 text-slate-900">
-                      Transaction Types
-                      <Badge className="bg-blue-100 text-blue-700 border-blue-200 hover:bg-blue-200">
-                        {types.length}
-                      </Badge>
-                    </CardTitle>
-                    <CardDescription className="text-slate-500 mt-1">
-                      Available transaction type classifications
-                    </CardDescription>
-                  </div>
+            <div className="border border-slate-200 rounded-md overflow-hidden bg-white">
+              {/* <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <h4 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">
+                    Transaction Types
+                  </h4>
+                  <Badge
+                    variant="outline"
+                    className="text-[10px] font-medium uppercase tracking-wider border-slate-300 text-slate-600 bg-white"
+                  >
+                    {types.length}
+                  </Badge>
                 </div>
-              </CardHeader>
+                <p className="text-xs text-slate-400">
+                  Available type classifications
+                </p>
+              </div> */}
 
-              <CardContent className="p-0">
-                <Table>
+              <div className="overflow-x-auto">
+                <Table className="border-collapse">
                   <TableHeader>
-                    <TableRow className="bg-slate-50/50 hover:bg-slate-50/50">
-                      <TableHead className="text-blue-600 font-semibold">
+                    <TableRow className="bg-slate-100 border-b border-slate-300 hover:bg-transparent">
+                      {/* <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
                         Type ID
-                      </TableHead>
-                      <TableHead className="text-blue-600 font-semibold">
+                      </TableHead> */}
+                      <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
                         Type Name
                       </TableHead>
-                      <TableHead className="w-[100px] text-blue-600 font-semibold">
+                      <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider w-20 text-center">
                         Actions
                       </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {filteredTypes.length === 0 ? (
-                      <TableRow>
-                        <TableCell
-                          colSpan={3}
-                          className="text-center text-slate-400 py-12"
-                        >
-                          <div className="flex flex-col items-center gap-2">
-                            <Shapes className="w-8 h-8 text-slate-300" />
-                            <p>No types found</p>
+                      <TableRow className="hover:bg-transparent">
+                        <TableCell colSpan={3} className="h-32 text-center">
+                          <div className="flex flex-col items-center gap-2 text-slate-400">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 bg-slate-50">
+                              <Shapes className="h-4 w-4 text-slate-400" />
+                            </div>
+                            <p className="text-sm font-medium text-slate-600">
+                              No types found
+                            </p>
+                            <p className="text-xs text-slate-400">
+                              Try adjusting your search
+                            </p>
                           </div>
                         </TableCell>
                       </TableRow>
                     ) : (
-                      filteredTypes.map((type) => (
+                      filteredTypes.map((type, idx) => (
                         <TableRow
                           key={type.type_id}
-                          className="hover:bg-blue-50/50 transition-colors"
+                          className={cn(
+                            "border-b border-slate-100 last:border-0 transition-colors",
+                            idx % 2 === 0 ? "bg-white" : "bg-slate-50/70",
+                            "hover:bg-slate-100/80",
+                          )}
                         >
-                          <TableCell>
-                            <span className="font-mono font-medium text-blue-600">
+                          {/* <TableCell className="px-3 py-1.5 border-r border-slate-100">
+                            <span className="font-mono text-xs font-medium text-slate-900 tabular-nums">
                               {type.type_id}
                             </span>
+                          </TableCell> */}
+                          <TableCell className="px-3 py-1.5 border-r border-slate-100">
+                            <span className="text-xs font-medium text-slate-900">
+                              {type.name}
+                            </span>
                           </TableCell>
-                          <TableCell>
-                            <div className="flex items-center gap-3">
-                              <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600">
-                                <Tag className="w-4 h-4" />
-                              </div>
-                              <span className="font-medium text-slate-900">
-                                {type.name}
-                              </span>
-                            </div>
-                          </TableCell>
-                          <TableCell>
+                          <TableCell className="px-3 py-1.5 text-center">
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  className="hover:bg-blue-100 hover:text-blue-600"
+                                  className="h-7 w-7 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
                                 >
-                                  <MoreHorizontal className="w-4 h-4" />
+                                  <MoreHorizontal className="h-3.5 w-3.5" />
                                 </Button>
                               </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-40">
-                                <DropdownMenuLabel className="text-xs text-slate-500">
+                              <DropdownMenuContent
+                                align="end"
+                                className="w-36 border-slate-200 shadow-sm"
+                              >
+                                <DropdownMenuLabel className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
                                   Actions
                                 </DropdownMenuLabel>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem
-                                  className="text-slate-700 cursor-pointer hover:bg-blue-50 hover:text-blue-600"
+                                  className="text-xs text-slate-700 cursor-pointer focus:bg-slate-50 focus:text-slate-900"
                                   onClick={() => handleOpenForm(type)}
                                 >
-                                  <Pencil className="w-4 h-4 mr-2 text-blue-600" />
-                                  Edit Type
+                                  <Pencil className="h-3.5 w-3.5 mr-2 text-slate-500" />
+                                  Edit
                                 </DropdownMenuItem>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem
-                                  className="text-red-600 cursor-pointer hover:bg-red-50 hover:text-red-700"
+                                  className="text-xs text-rose-700 cursor-pointer focus:bg-rose-50 focus:text-rose-800"
                                   onClick={() => handleRemove(type.type_id)}
                                 >
-                                  <Trash2 className="w-4 h-4 mr-2" />
+                                  <Trash2 className="h-3.5 w-3.5 mr-2" />
                                   Remove
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
@@ -341,36 +339,46 @@ export default function TypesDialog({
                     )}
                   </TableBody>
                 </Table>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
 
       {/* Add/Edit Type Form Dialog */}
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
-        <DialogContent className="sm:max-w-[500px] p-6 border-t-4 border-t-blue-600">
-          <DialogHeader className="space-y-2">
-            <DialogTitle className="text-xl flex items-center gap-2 text-blue-600">
-              <div className="p-2 rounded-lg bg-blue-50">
+        <DialogContent className="sm:max-w-120 border border-slate-200 rounded-md shadow-sm p-0 gap-0">
+          <DialogHeader className="px-6 py-5 border-b border-slate-200 bg-white rounded-t-sm">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-md bg-slate-100 border border-slate-200">
                 {editingType ? (
-                  <Pencil className="w-5 h-5 text-blue-600" />
+                  <Pencil className="h-4 w-4 text-slate-700" />
                 ) : (
-                  <Plus className="w-5 h-5 text-blue-600" />
+                  <Plus className="h-4 w-4 text-slate-700" />
                 )}
               </div>
-              {editingType ? "Edit Type" : "Create New Type"}
-            </DialogTitle>
-            <DialogDescription className="text-slate-500">
-              {editingType
-                ? "Update the type details below."
-                : "Fill in the details to create a new transaction type."}
-            </DialogDescription>
+              <div>
+                <DialogTitle className="text-lg font-semibold text-slate-900">
+                  {editingType ? "Edit Type" : "Create New Type"}
+                </DialogTitle>
+                <DialogDescription className="text-sm text-slate-500 mt-0.5">
+                  {editingType
+                    ? "Update the type details below"
+                    : "Fill in the details to create a new transaction type"}
+                </DialogDescription>
+              </div>
+            </div>
           </DialogHeader>
 
-          <form onSubmit={handleSubmit} className="space-y-4 mt-4">
-            <div className="space-y-2">
-              <Label htmlFor="name" className="text-slate-700">
+          <form
+            onSubmit={handleSubmit}
+            className="p-6 space-y-4 bg-slate-50 rounded-b-sm"
+          >
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="name"
+                className="text-xs font-medium text-slate-700 uppercase tracking-wider"
+              >
                 Type Name
               </Label>
               <Input
@@ -378,33 +386,32 @@ export default function TypesDialog({
                 placeholder="e.g., Consulting"
                 value={typeName}
                 onChange={(e) => setTypeName(e.target.value)}
-                className="border-slate-200 focus:border-blue-600 focus:ring-blue-600/20"
+                className="h-9 bg-white border-slate-200 text-sm focus-visible:ring-1 focus-visible:ring-slate-800 focus-visible:border-slate-800"
                 required
               />
             </div>
 
-            <DialogFooter className="gap-2 mt-6">
+            <DialogFooter className="gap-2 pt-2 -mb-6.5 -mr-6.5 -ml-6.5">
               <Button
                 type="button"
                 variant="outline"
                 onClick={handleCloseForm}
-                className="border-slate-200 hover:bg-slate-50"
+                className="h-9 border-slate-200 text-slate-700 hover:bg-white hover:border-slate-300 transition-all duration-200"
               >
-                <X className="w-4 h-4 mr-2" />
                 Cancel
               </Button>
               <Button
                 type="submit"
-                className="bg-blue-600 hover:bg-blue-700 text-white"
+                className="h-9 bg-slate-900 hover:bg-slate-800 text-white transition-all duration-200"
               >
                 {editingType ? (
                   <>
-                    <Pencil className="w-4 h-4 mr-2" />
+                    <Pencil className="h-3.5 w-3.5 mr-1.5" />
                     Update Type
                   </>
                 ) : (
                   <>
-                    <Plus className="w-4 h-4 mr-2" />
+                    <Plus className="h-3.5 w-3.5 mr-1.5" />
                     Create Type
                   </>
                 )}

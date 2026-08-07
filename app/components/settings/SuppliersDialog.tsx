@@ -1,12 +1,6 @@
 "use client";
+
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -33,10 +27,6 @@ import {
   Store,
   Trash2,
   Pencil,
-  Calendar,
-  X,
-  User,
-  Building2,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -50,6 +40,7 @@ import React, { useState, useEffect } from "react";
 import { SuppliersDialogProps, Vendor } from "@/lib/interfaces";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 export default function SuppliersDialog({
   open,
@@ -63,12 +54,10 @@ export default function SuppliersDialog({
   const [formOpen, setFormOpen] = useState(false);
   const [editingVendor, setEditingVendor] = useState<Vendor | null>(null);
 
-  // Sync with external vendors prop
   useEffect(() => {
     setVendors(initialVendors);
   }, [initialVendors]);
 
-  // Form state
   const [formData, setFormData] = useState<Partial<Vendor>>({
     name: "",
     contact_person: "",
@@ -90,7 +79,6 @@ export default function SuppliersDialog({
   };
 
   const handleRemove = async (vendor_id: string) => {
-    // Find vendor details before deletion for the toast message
     const vendorToDelete = vendors.find((v) => v.vendor_id === vendor_id);
     const vendorName = vendorToDelete?.name || "Vendor";
 
@@ -202,7 +190,6 @@ export default function SuppliersDialog({
 
     updateVendors(newVendors);
 
-    // Check what changed for detailed message
     const nameChanged = previousName !== formData.name;
     const contactChanged = previousContact !== formData.contact_person;
     const termsChanged = previousTerms !== formData.payment_terms;
@@ -242,169 +229,171 @@ export default function SuppliersDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-[800px] lg:max-w-[900px] w-full max-h-[90vh] overflow-y-auto p-6 border-t-4 border-t-violet-600">
-          <DialogHeader className="space-y-2">
-            <DialogTitle className="text-2xl flex items-center gap-2 text-violet-600">
-              <div className="p-2 rounded-lg bg-violet-50">
-                <Store className="w-6 h-6 text-violet-600" />
+        <DialogContent className="sm:max-w-200 lg:max-w-225 w-full max-h-[90vh] p-0 gap-0 flex flex-col overflow-hidden border border-slate-200 rounded-md shadow-sm">
+          <DialogHeader className="px-6 py-5 border-b border-slate-200 bg-white shrink-0">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-md bg-slate-100 border border-slate-200">
+                <Store className="h-5 w-5 text-slate-700" />
               </div>
-              Suppliers & Vendors
-            </DialogTitle>
-            <DialogDescription className="text-slate-500">
-              Manage supplier and vendor records, including contacts and payment
-              terms.
-            </DialogDescription>
+              <div>
+                <DialogTitle className="text-xl font-semibold text-slate-900 tracking-tight">
+                  Suppliers & Vendors
+                </DialogTitle>
+                <DialogDescription className="text-sm text-slate-500 mt-0.5">
+                  Manage supplier and vendor records, contacts, and payment
+                  terms
+                </DialogDescription>
+              </div>
+            </div>
           </DialogHeader>
 
-          <div className="space-y-6 mt-6">
+          <div className="p-6 space-y-4 overflow-y-auto flex-1 bg-slate-50">
             {/* Header Actions */}
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center justify-between gap-3">
               <div className="relative flex-1 max-w-sm">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-violet-600" />
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
                 <Input
                   placeholder="Search vendors..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 border-slate-200 focus:border-violet-600 focus:ring-violet-600/20"
+                  className="pl-8 h-8 text-xs bg-white border-slate-200 focus-visible:ring-1 focus-visible:ring-slate-800 focus-visible:border-slate-800"
                 />
               </div>
               <Button
-                className="bg-violet-600 hover:bg-violet-700 text-white"
+                className="h-8 bg-slate-900 hover:bg-slate-800 text-white text-xs shadow-sm transition-all duration-200"
                 onClick={() => handleOpenForm()}
               >
-                <Plus className="w-4 h-4 mr-2" />
+                <Plus className="h-3.5 w-3.5 mr-1.5" />
                 Add Vendor
               </Button>
             </div>
 
             {/* Vendors Table */}
-            <Card className="border-slate-200 shadow-sm">
-              <CardHeader className="bg-slate-50/50 border-b border-slate-100">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="text-lg flex items-center gap-2 text-slate-900">
-                      Vendor Directory
-                      <Badge className="bg-violet-100 text-violet-700 border-violet-200 hover:bg-violet-200">
-                        {vendors.length}
-                      </Badge>
-                    </CardTitle>
-                    <CardDescription className="text-slate-500 mt-1">
-                      Active suppliers and vendor partners
-                    </CardDescription>
-                  </div>
+            <div className="border border-slate-200 rounded-md overflow-hidden bg-white">
+              {/* <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <h4 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">
+                    Vendor Directory
+                  </h4>
+                  <Badge
+                    variant="outline"
+                    className="text-[10px] font-medium uppercase tracking-wider border-slate-300 text-slate-600 bg-white"
+                  >
+                    {vendors.length}
+                  </Badge>
                 </div>
-              </CardHeader>
+                <p className="text-xs text-slate-400">
+                  Active suppliers and vendor partners
+                </p>
+              </div> */}
 
-              <CardContent className="p-0">
-                <Table>
+              <div className="overflow-x-auto">
+                <Table className="border-collapse">
                   <TableHeader>
-                    <TableRow className="bg-slate-50/50 hover:bg-slate-50/50">
-                      <TableHead className="text-violet-600 font-semibold">
+                    <TableRow className="bg-slate-100 border-b border-slate-300 hover:bg-transparent">
+                      {/* <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
                         Vendor ID
-                      </TableHead>
-                      <TableHead className="text-violet-600 font-semibold">
+                      </TableHead> */}
+                      <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
                         Company Name
                       </TableHead>
-                      <TableHead className="text-violet-600 font-semibold">
+                      <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
                         Contact Person
                       </TableHead>
-                      <TableHead className="text-violet-600 font-semibold">
+                      <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
                         Payment Terms
                       </TableHead>
-                      <TableHead className="w-[100px] text-violet-600 font-semibold">
+                      <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider w-20 text-center">
                         Actions
                       </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {filteredVendors.length === 0 ? (
-                      <TableRow>
-                        <TableCell
-                          colSpan={6}
-                          className="text-center text-slate-400 py-12"
-                        >
-                          <div className="flex flex-col items-center gap-2">
-                            <Store className="w-8 h-8 text-slate-300" />
-                            <p>No vendors found</p>
+                      <TableRow className="hover:bg-transparent">
+                        <TableCell colSpan={5} className="h-32 text-center">
+                          <div className="flex flex-col items-center gap-2 text-slate-400">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 bg-slate-50">
+                              <Store className="h-4 w-4 text-slate-400" />
+                            </div>
+                            <p className="text-sm font-medium text-slate-600">
+                              No vendors found
+                            </p>
+                            <p className="text-xs text-slate-400">
+                              Try adjusting your search
+                            </p>
                           </div>
                         </TableCell>
                       </TableRow>
                     ) : (
-                      filteredVendors.map((vendor) => (
+                      filteredVendors.map((vendor, idx) => (
                         <TableRow
                           key={vendor.vendor_id}
-                          className="hover:bg-violet-50/50 transition-colors"
+                          className={cn(
+                            "border-b border-slate-100 last:border-0 transition-colors",
+                            idx % 2 === 0 ? "bg-white" : "bg-slate-50/70",
+                            "hover:bg-slate-100/80",
+                          )}
                         >
-                          <TableCell>
-                            <span className="font-mono font-medium text-violet-600">
+                          {/* <TableCell className="px-3 py-1.5 border-r border-slate-100">
+                            <span className="font-mono text-xs font-medium text-slate-900 tabular-nums">
                               {vendor.vendor_id}
                             </span>
+                          </TableCell> */}
+                          <TableCell className="px-3 py-1.5 border-r border-slate-100">
+                            <span className="text-xs font-medium text-slate-900">
+                              {vendor.name}
+                            </span>
                           </TableCell>
-                          <TableCell>
-                            <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 rounded-lg bg-violet-100 flex items-center justify-center text-violet-600">
-                                <Building2 className="w-5 h-5" />
-                              </div>
-                              <span className="font-medium text-slate-900">
-                                {vendor.name}
-                              </span>
-                            </div>
+                          <TableCell className="px-3 py-1.5 border-r border-slate-100">
+                            <span className="text-xs text-slate-700">
+                              {vendor.contact_person || "—"}
+                            </span>
                           </TableCell>
-                          <TableCell>
-                            {vendor.contact_person ? (
-                              <div className="flex items-center gap-2">
-                                <User className="w-4 h-4 text-slate-400" />
-                                <span className="text-slate-900">
-                                  {vendor.contact_person}
-                                </span>
-                              </div>
-                            ) : (
-                              <span className="text-slate-400 text-sm">─</span>
-                            )}
-                          </TableCell>
-                          <TableCell>
+                          <TableCell className="px-3 py-1.5 border-r border-slate-100">
                             {vendor.payment_terms ? (
                               <Badge
                                 variant="outline"
-                                className="border-violet-300 text-violet-700"
+                                className="text-[10px] font-medium uppercase tracking-wider border-slate-300 text-slate-600 bg-slate-50"
                               >
                                 {vendor.payment_terms}
                               </Badge>
                             ) : (
-                              <span className="text-slate-400 text-sm">
-                                Not specified
-                              </span>
+                              <span className="text-xs text-slate-400">—</span>
                             )}
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="px-3 py-1.5 text-center">
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  className="hover:bg-violet-100 hover:text-violet-600"
+                                  className="h-7 w-7 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
                                 >
-                                  <MoreHorizontal className="w-4 h-4" />
+                                  <MoreHorizontal className="h-3.5 w-3.5" />
                                 </Button>
                               </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-40">
-                                <DropdownMenuLabel className="text-xs text-slate-500">
+                              <DropdownMenuContent
+                                align="end"
+                                className="w-36 border-slate-200 shadow-sm"
+                              >
+                                <DropdownMenuLabel className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
                                   Actions
                                 </DropdownMenuLabel>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem
-                                  className="text-slate-700 cursor-pointer hover:bg-violet-50 hover:text-violet-600"
+                                  className="text-xs text-slate-700 cursor-pointer focus:bg-slate-50 focus:text-slate-900"
                                   onClick={() => handleOpenForm(vendor)}
                                 >
-                                  <Pencil className="w-4 h-4 mr-2 text-violet-600" />
-                                  Edit Vendor
+                                  <Pencil className="h-3.5 w-3.5 mr-2 text-slate-500" />
+                                  Edit
                                 </DropdownMenuItem>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem
-                                  className="text-red-600 cursor-pointer hover:bg-red-50 hover:text-red-700"
+                                  className="text-xs text-rose-700 cursor-pointer focus:bg-rose-50 focus:text-rose-800"
                                   onClick={() => handleRemove(vendor.vendor_id)}
                                 >
-                                  <Trash2 className="w-4 h-4 mr-2" />
+                                  <Trash2 className="h-3.5 w-3.5 mr-2" />
                                   Remove
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
@@ -415,76 +404,86 @@ export default function SuppliersDialog({
                     )}
                   </TableBody>
                 </Table>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
 
       {/* Add/Edit Vendor Form Dialog */}
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
-        <DialogContent className="sm:max-w-[500px] p-6 border-t-4 border-t-violet-600">
-          <DialogHeader className="space-y-2">
-            <DialogTitle className="text-xl flex items-center gap-2 text-violet-600">
-              <div className="p-2 rounded-lg bg-violet-50">
+        <DialogContent className="sm:max-w-120 border border-slate-200 rounded-md shadow-sm p-0 gap-0">
+          <DialogHeader className="px-6 py-5 border-b border-slate-200 bg-white rounded-t-sm">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-md bg-slate-100 border border-slate-200">
                 {editingVendor ? (
-                  <Pencil className="w-5 h-5 text-violet-600" />
+                  <Pencil className="h-4 w-4 text-slate-700" />
                 ) : (
-                  <Plus className="w-5 h-5 text-violet-600" />
+                  <Plus className="h-4 w-4 text-slate-700" />
                 )}
               </div>
-              {editingVendor ? "Edit Vendor" : "Add New Vendor"}
-            </DialogTitle>
-            <DialogDescription className="text-slate-500">
-              {editingVendor
-                ? "Update the vendor details below."
-                : "Fill in the details to register a new vendor."}
-            </DialogDescription>
+              <div>
+                <DialogTitle className="text-lg font-semibold text-slate-900">
+                  {editingVendor ? "Edit Vendor" : "Add New Vendor"}
+                </DialogTitle>
+                <DialogDescription className="text-sm text-slate-500 mt-0.5">
+                  {editingVendor
+                    ? "Update the vendor details below"
+                    : "Fill in the details to register a new vendor"}
+                </DialogDescription>
+              </div>
+            </div>
           </DialogHeader>
 
-          <form onSubmit={handleSubmit} className="space-y-4 mt-4">
-            <div className="space-y-2">
-              <Label htmlFor="name" className="text-slate-700">
+          <form
+            onSubmit={handleSubmit}
+            className="p-6 space-y-4 bg-gray-100 rounded-b-sm"
+          >
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="name"
+                className="text-xs font-medium text-slate-700 uppercase tracking-wider"
+              >
                 Company Name
               </Label>
-              <div className="relative">
-                <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <Input
-                  id="name"
-                  placeholder="e.g., TechSupply Co."
-                  value={formData.name}
-                  onChange={(e) =>
-                    setFormData((prev) => ({ ...prev, name: e.target.value }))
-                  }
-                  className="pl-10 border-slate-200 focus:border-violet-600 focus:ring-violet-600/20"
-                  required
-                />
-              </div>
+              <Input
+                id="name"
+                placeholder="e.g., TechSupply Co."
+                value={formData.name}
+                onChange={(e) =>
+                  setFormData((prev) => ({ ...prev, name: e.target.value }))
+                }
+                className="h-9 bg-white border-slate-200 text-sm focus-visible:ring-1 focus-visible:ring-slate-800 focus-visible:border-slate-800"
+                required
+              />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="contact_person" className="text-slate-700">
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="contact_person"
+                className="text-xs font-medium text-slate-700 uppercase tracking-wider"
+              >
                 Contact Person
               </Label>
-              <div className="relative">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <Input
-                  id="contact_person"
-                  placeholder="e.g., Sarah Johnson"
-                  value={formData.contact_person}
-                  onChange={(e) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      contact_person: e.target.value,
-                    }))
-                  }
-                  className="pl-10 border-slate-200 focus:border-violet-600 focus:ring-violet-600/20"
-                />
-              </div>
+              <Input
+                id="contact_person"
+                placeholder="e.g., Sarah Johnson"
+                value={formData.contact_person}
+                onChange={(e) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    contact_person: e.target.value,
+                  }))
+                }
+                className="h-9 bg-white border-slate-200 text-sm focus-visible:ring-1 focus-visible:ring-slate-800 focus-visible:border-slate-800"
+              />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="payment_terms" className="text-slate-700">
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="payment_terms"
+                className="text-xs font-medium text-slate-700 uppercase tracking-wider"
+              >
                 Payment Terms
               </Label>
               <Input
@@ -497,32 +496,31 @@ export default function SuppliersDialog({
                     payment_terms: e.target.value,
                   }))
                 }
-                className="border-slate-200 focus:border-violet-600 focus:ring-violet-600/20"
+                className="h-9 bg-white border-slate-200 text-sm focus-visible:ring-1 focus-visible:ring-slate-800 focus-visible:border-slate-800"
               />
             </div>
 
-            <DialogFooter className="gap-2 mt-6">
+            <DialogFooter className="gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
                 onClick={handleCloseForm}
-                className="border-slate-200 hover:bg-slate-50"
+                className="h-9 border-slate-200 text-slate-700 hover:bg-white hover:border-slate-300 transition-all duration-200"
               >
-                <X className="w-4 h-4 mr-2" />
                 Cancel
               </Button>
               <Button
                 type="submit"
-                className="bg-violet-600 hover:bg-violet-700 text-white"
+                className="h-9 bg-slate-900 hover:bg-slate-800 text-white transition-all duration-200"
               >
                 {editingVendor ? (
                   <>
-                    <Pencil className="w-4 h-4 mr-2" />
+                    <Pencil className="h-3.5 w-3.5 mr-1.5" />
                     Update Vendor
                   </>
                 ) : (
                   <>
-                    <Plus className="w-4 h-4 mr-2" />
+                    <Plus className="h-3.5 w-3.5 mr-1.5" />
                     Add Vendor
                   </>
                 )}

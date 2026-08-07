@@ -41,7 +41,6 @@ import {
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import {
-  colors,
   Item,
   Order,
   Request,
@@ -67,7 +66,6 @@ const calculateTotal = (items: Item[]): number => {
   }, 0);
 };
 
-// Format currency
 const formatCurrency = (value: string | number | undefined | null): string => {
   const amount = Number(value ?? 0);
   return new Intl.NumberFormat("en-PH", {
@@ -87,10 +85,8 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
   const [rejectionReason, setRejectionReason] = useState("");
   const supabase = createClient();
 
-  // Ref for print content
   const contentRef = useRef<HTMLDivElement>(null);
 
-  // Setup react-to-print hook
   const handlePrint = useReactToPrint({
     contentRef,
     documentTitle: selectedOrder?.order_number
@@ -110,22 +106,28 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
     rejectionReason?: string,
   ) => {
     const styles: Record<string, string> = {
-      "for approval": "bg-amber-50 text-amber-700 border-amber-200",
-      approved: "bg-emerald-50 text-emerald-700 border-emerald-200",
-      rejected: "bg-rose-50 text-rose-700 border-rose-200",
+      "for approval":
+        "text-[10px] font-medium uppercase tracking-wider border-amber-300 text-amber-700 bg-amber-50",
+      approved:
+        "text-[10px] font-medium uppercase tracking-wider border-emerald-300 text-emerald-700 bg-emerald-50",
+      rejected:
+        "text-[10px] font-medium uppercase tracking-wider border-rose-300 text-rose-700 bg-rose-50",
     };
+
+    const label =
+      status === "for approval"
+        ? "For Approval"
+        : status.charAt(0).toUpperCase() + status.slice(1);
 
     const badge = (
       <Badge
-        className={cn(
-          styles[status] || "bg-slate-50 text-slate-700 border-slate-200",
-          "border font-semibold",
-        )}
-        variant="secondary"
+        className={
+          styles[status] ||
+          "text-[10px] font-medium uppercase tracking-wider border-slate-300 text-slate-600"
+        }
+        variant="outline"
       >
-        {status === "for approval"
-          ? "For Approval"
-          : status.charAt(0).toUpperCase() + status.slice(1)}
+        {label}
       </Badge>
     );
 
@@ -135,8 +137,8 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
           <Tooltip>
             <TooltipTrigger asChild>{badge}</TooltipTrigger>
             <TooltipContent className="max-w-xs text-left">
-              <p className="font-medium">Rejection Reason:</p>
-              <p className="text-sm text-rose-100">{rejectionReason}</p>
+              <p className="font-medium text-xs">Rejection Reason</p>
+              <p className="text-xs text-slate-300 mt-0.5">{rejectionReason}</p>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
@@ -147,20 +149,20 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
   };
 
   const getPriorityBadge = (priority: string) => {
-    const config =
-      colors.priority[priority as keyof typeof colors.priority] ||
-      colors.priority.Medium;
-
+    const normalized = priority?.toLowerCase() || "";
+    const styles: Record<string, string> = {
+      high: "text-[10px] font-medium uppercase tracking-wider border-rose-300 text-rose-700 bg-rose-50",
+      medium:
+        "text-[10px] font-medium uppercase tracking-wider border-amber-300 text-amber-700 bg-amber-50",
+      low: "text-[10px] font-medium uppercase tracking-wider border-slate-300 text-slate-600 bg-slate-50",
+    };
     return (
       <Badge
-        className={cn(
-          config.bg,
-          config.text,
-          "border",
-          config.border,
-          "font-semibold",
-        )}
-        variant="secondary"
+        className={
+          styles[normalized] ||
+          "text-[10px] font-medium uppercase tracking-wider border-slate-300 text-slate-600"
+        }
+        variant="outline"
       >
         {priority}
       </Badge>
@@ -176,7 +178,7 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
     setSelectedOrder(order);
     setActionType(action);
     setActionDialogOpen(true);
-    if (action === "rejected") setRejectionReason(""); // reset reason
+    if (action === "rejected") setRejectionReason("");
   };
 
   const handleConfirmAction = async () => {
@@ -199,7 +201,6 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
     setActionType(null);
   };
 
-  // Updated handleUpdateStatus
   async function handleUpdateStatus(
     order: Order,
     status: "approved" | "rejected",
@@ -259,49 +260,46 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
     }
   }
 
-  // Stats calculation - Updated to match ServiceOrder
   const stats = useMemo(
     () => [
       {
         title: "Total Orders",
         value: orderList.length,
         icon: FileText,
-        color: "text-[#2B3A9F]",
-        bgColor: "bg-[#EEF2FF]",
+        primary: true,
       },
       {
         title: "For Approval",
         value: orderList.filter((r) => r.status === "for approval").length,
         icon: Clock,
-        color: "text-amber-600",
-        bgColor: "bg-amber-50",
+        color: "text-amber-700",
+        bgColor: "bg-amber-50 border-amber-200",
       },
       {
         title: "Approved",
         value: orderList.filter((r) => r.status === "approved").length,
         icon: CheckCircle,
-        color: "text-emerald-600",
-        bgColor: "bg-emerald-50",
+        color: "text-emerald-700",
+        bgColor: "bg-emerald-50 border-emerald-200",
       },
       {
         title: "Rejected",
         value: orderList.filter((r) => r.status === "rejected").length,
         icon: XCircle,
-        color: "text-rose-600",
-        bgColor: "bg-rose-50",
+        color: "text-rose-700",
+        bgColor: "bg-rose-50 border-rose-200",
       },
     ],
     [orderList],
   );
 
-  // Define columns - Enhanced to match ServiceOrder
   const columns: Column<Order>[] = [
     {
       key: "order_number",
       header: "Order #",
-      width: "w-[140px]",
+      width: "w-[130px]",
       render: (row) => (
-        <span className="font-mono text-sm font-semibold text-[#2B3A9F]">
+        <span className="font-mono text-xs font-medium text-slate-900 tabular-nums">
           {row.order_number}
         </span>
       ),
@@ -309,53 +307,56 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
     {
       key: "title",
       header: "Title",
-      width: "min-w-[200px]",
+      width: "min-w-[180px]",
       render: (row) => (
-        <div className="flex flex-col">
-          <span className="font-semibold text-slate-900 line-clamp-1">
+        <div className="flex flex-col gap-0.5">
+          <span className="text-xs font-medium text-slate-900 line-clamp-1">
             {row.title}
           </span>
-          <span className="text-xs text-slate-500">{row.service_category}</span>
+          <span className="text-[10px] text-slate-400">
+            {row.service_category}
+          </span>
         </div>
       ),
     },
     {
       key: "company",
       header: "Company / Dept",
-      width: "w-[180px]",
+      width: "w-[160px]",
       render: (row) => (
-        <div className="flex flex-col">
-          <span className="font-medium text-slate-900">{row.company}</span>
-          <span className="text-xs text-slate-500">{row.department}</span>
+        <div className="flex flex-col gap-0.5">
+          <span className="text-xs font-medium text-slate-900">
+            {row.company}
+          </span>
+          <span className="text-[10px] text-slate-400">{row.department}</span>
         </div>
       ),
     },
     {
       key: "priority_level",
       header: "Priority",
-      width: "w-[100px]",
+      width: "w-[90px]",
       render: (row) => getPriorityBadge(row.priority_level),
     },
     {
       key: "status",
       header: "Status",
-      width: "w-[120px]",
-      render: (row) => getStatusBadge(row.status, row.rejection_reason), // ← Updated
+      width: "w-[110px]",
+      render: (row) => getStatusBadge(row.status, row.rejection_reason),
     },
     {
       key: "preferred_date",
       header: "Preferred Date",
       sortable: true,
-      width: "w-[140px]",
+      width: "w-[120px]",
       render: (row) => (
-        <div className="flex items-center gap-1.5 text-sm text-slate-600">
-          <Calendar className="h-3.5 w-3.5 text-slate-400" />
-          {new Date(row.preferred_date).toLocaleDateString("en-US", {
+        <span className="text-xs text-slate-600 tabular-nums">
+          {new Date(row.preferred_date).toLocaleDateString("en-PH", {
             month: "short",
             day: "numeric",
             year: "numeric",
           })}
-        </div>
+        </span>
       ),
     },
   ];
@@ -396,50 +397,65 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] p-6 md:p-8">
-      {/* Header - Updated to match ServiceOrder */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-slate-900 mb-2 tracking-tight">
-          Service and Purchase Orders
-        </h1>
-        <p className="text-slate-500">
-          Manage and track all incoming service and purchase orders in one place
-        </p>
-      </div>
-
-      {/* Stats Grid - Updated to match ServiceOrder */}
+    <div className="min-h-screen bg-slate-50 p-6 md:p-8">
+      {/* Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        {stats.map((stat) => (
-          <Card
-            key={stat.title}
-            className="border-[#E2E8F0] shadow-sm bg-white hover:shadow-md transition-shadow"
-          >
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-slate-500 mb-1">
-                    {stat.title}
-                  </p>
-                  <p className="text-3xl font-bold text-slate-900">
-                    {stat.value}
-                  </p>
+        {stats.map((stat) =>
+          stat.primary ? (
+            <Card
+              key={stat.title}
+              className="border border-slate-200 shadow-sm bg-slate-900 text-white rounded-md"
+            >
+              <CardContent className="px-4 py-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-[11px] font-medium uppercase tracking-wide mb-0.5">
+                      {stat.title}
+                    </p>
+                    <p className="text-xl font-semibold text-white tabular-nums leading-tight">
+                      {stat.value}
+                    </p>
+                  </div>
+                  <div className="p-1.5 bg-slate-800 border border-slate-700 rounded-md">
+                    <stat.icon className="h-4 w-4 text-slate-300" />
+                  </div>
                 </div>
-                <div className={cn("p-3 rounded-xl", stat.bgColor)}>
-                  <stat.icon className={cn("h-6 w-6", stat.color)} />
+              </CardContent>
+            </Card>
+          ) : (
+            <Card
+              key={stat.title}
+              className="border border-slate-200 shadow-sm bg-white rounded-md hover:shadow-md hover:border-slate-300 hover:translate-y-[-1px] transition-all duration-200"
+            >
+              <CardContent className="px-4 py-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-[11px] font-medium uppercase tracking-wide mb-0.5">
+                      {stat.title}
+                    </p>
+                    <p
+                      className={`text-xl font-semibold tabular-nums leading-tight ${stat.color}`}
+                    >
+                      {stat.value}
+                    </p>
+                  </div>
+                  <div className={`p-1.5 rounded-md border ${stat.bgColor}`}>
+                    <stat.icon className={`h-4 w-4 ${stat.color}`} />
+                  </div>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+              </CardContent>
+            </Card>
+          ),
+        )}
       </div>
 
-      {/* Data Table - Updated styling */}
+      {/* Data Table */}
       <DataTableCard<Order>
         data={orderList}
         columns={columns}
         keyExtractor={(row) => row.id}
-        title="All Service and Purchase Orders"
-        subtitle="Manage and track all incoming service and purchase orders"
+        title="All Service & Purchase Orders"
+        subtitle="Manage and track all incoming orders"
         searchPlaceholder="Search orders..."
         searchable
         searchKeys={[
@@ -453,16 +469,16 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
         filterKey="status"
         filterOptions={filterOptions}
         pagination
-        defaultPageSize={5}
+        defaultPageSize={10}
         actions={(row) => (
-          <div className="flex gap-2">
+          <div className="flex gap-1.5">
             <Button
               variant="outline"
               size="sm"
               onClick={() => handleView(row)}
-              className="h-8 px-3 text-xs font-medium border-[#E2E8F0] text-slate-700 hover:text-[#2B3A9F] hover:border-[#2B3A9F]/30 hover:bg-[#EEF2FF] transition-all"
+              className="h-7 px-2.5 text-[11px] font-medium border-slate-200 text-slate-700 hover:text-slate-900 hover:border-slate-300 hover:bg-slate-50 transition-all duration-200"
             >
-              <Eye className="h-3.5 w-3.5 mr-1.5" />
+              <Eye className="h-3.5 w-3.5 mr-1" />
               View
             </Button>
             {row.status === "for approval" && (
@@ -471,18 +487,18 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
                   variant="outline"
                   size="sm"
                   onClick={() => handleActionClick(row, "approved")}
-                  className="h-8 px-3 text-xs font-medium border-emerald-200 text-emerald-700 hover:bg-emerald-50 hover:border-emerald-300 transition-all"
+                  className="h-7 px-2.5 text-[11px] font-medium border-emerald-200 text-emerald-700 hover:bg-emerald-50 hover:border-emerald-300 transition-all duration-200"
                 >
-                  <Check className="h-3.5 w-3.5 mr-1.5" />
+                  <Check className="h-3.5 w-3.5 mr-1" />
                   Approve
                 </Button>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => handleActionClick(row, "rejected")}
-                  className="h-8 px-3 text-xs font-medium border-rose-200 text-rose-700 hover:bg-rose-50 hover:border-rose-300 transition-all"
+                  className="h-7 px-2.5 text-[11px] font-medium border-rose-200 text-rose-700 hover:bg-rose-50 hover:border-rose-300 transition-all duration-200"
                 >
-                  <X className="h-3.5 w-3.5 mr-1.5" />
+                  <X className="h-3.5 w-3.5 mr-1" />
                   Reject
                 </Button>
               </>
@@ -491,54 +507,54 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
         )}
       />
 
-      {/* View Dialog - Updated to match ServiceOrder */}
+      {/* View Dialog */}
       <Dialog open={viewDialogOpen} onOpenChange={setViewDialogOpen}>
-        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader className="border-b border-[#E2E8F0] pb-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <DialogTitle className="text-xl font-bold text-slate-900">
+        <DialogContent className="sm:max-w-2xl max-h-[90vh] p-0 gap-0 flex flex-col overflow-hidden border border-slate-200 rounded-md shadow-sm">
+          <DialogHeader className="px-6 py-5 border-b border-slate-200 bg-white shrink-0">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex-1 min-w-0">
+                <DialogTitle className="text-xl font-semibold text-slate-900 tracking-tight">
                   Order Details
                 </DialogTitle>
-                <DialogDescription className="text-slate-500 mt-1">
-                  {selectedOrder?.order_number}
+                <DialogDescription className="text-sm text-slate-500 mt-1.5 flex items-center gap-2">
+                  <span className="font-mono text-slate-700 font-medium tabular-nums">
+                    {selectedOrder?.order_number}
+                  </span>
                 </DialogDescription>
               </div>
-
-              <div className="flex items-center gap-3">
+              <div className="shrink-0 flex items-center gap-2">
                 {selectedOrder &&
                   getStatusBadge(
                     selectedOrder.status,
                     selectedOrder.rejection_reason,
                   )}
-
                 {selectedOrder && (
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={handlePrint}
-                    className="border-[#E2E8F0] hover:bg-[#EEF2FF] hover:text-[#2B3A9F] hover:border-[#2B3A9F]/30 transition-all"
+                    className="h-7 px-2.5 text-[11px] border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-all duration-200"
                   >
-                    <Printer className="mr-2 h-4 w-4" />
+                    <Printer className="mr-1.5 h-3.5 w-3.5" />
                     Print
                   </Button>
                 )}
               </div>
             </div>
 
-            {/* Rejection Reason */}
             {selectedOrder?.status === "rejected" &&
               selectedOrder.rejection_reason?.trim() && (
-                <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-4">
-                  <p className="font-medium text-red-700">Rejection Reason:</p>
-                  <p className="mt-1 text-red-600">
+                <div className="mt-4 rounded-md border border-rose-200 bg-rose-50 p-4">
+                  <p className="text-xs font-medium text-rose-700 uppercase tracking-wider">
+                    Rejection Reason
+                  </p>
+                  <p className="mt-1 text-sm text-rose-700 leading-relaxed">
                     {selectedOrder.rejection_reason}
                   </p>
                 </div>
               )}
           </DialogHeader>
 
-          {/* Hidden Printable Content */}
           {selectedOrder && (
             <div className="hidden">
               <div ref={contentRef}>
@@ -553,185 +569,199 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
           )}
 
           {selectedOrder && (
-            <div className="space-y-6 py-4">
-              {/* Order Title & Description */}
-              <div className="bg-[#F8FAFC] p-4 rounded-xl border border-[#E2E8F0]">
-                <h3 className="font-bold text-lg text-slate-900 mb-2">
+            <div className="p-6 space-y-5 overflow-y-auto flex-1 bg-slate-50">
+              {/* Title & Description */}
+              <div className="bg-white p-5 rounded-md border border-slate-200 space-y-2">
+                <h3 className="text-sm font-semibold text-slate-900">
                   {selectedOrder.title}
                 </h3>
-                <p className="text-slate-600 text-sm leading-relaxed">
+                <p className="text-sm text-slate-600 leading-relaxed">
                   {selectedOrder.description}
                 </p>
               </div>
 
-              {/* Key Info Grid - Icon style like ServiceOrder */}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-3">
-                  <div className="flex items-start gap-3">
-                    <div className="p-2 rounded-lg bg-[#EEF2FF] text-[#2B3A9F]">
-                      <Building2 className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                        Company
-                      </p>
-                      <p className="text-sm font-semibold text-slate-900">
-                        {selectedOrder.company}
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        {selectedOrder.department}
-                      </p>
-                    </div>
+              {/* Info Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="flex items-start gap-3 p-3 rounded-md bg-white border border-slate-200">
+                  <div className="p-2 rounded-md bg-slate-100 border border-slate-200 shrink-0">
+                    <Building2 className="h-4 w-4 text-slate-700" />
                   </div>
-
-                  <div className="flex items-start gap-3">
-                    <div className="p-2 rounded-lg bg-[#EEF2FF] text-[#2B3A9F]">
-                      <User className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                        Requested By
-                      </p>
-                      <p className="text-sm font-semibold text-slate-900">
-                        {selectedOrder.requested_by}
-                      </p>
-                      {selectedOrder.order_prepared_by && (
-                        <p className="text-xs text-slate-500">
-                          Prepared by: {selectedOrder.order_prepared_by}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <div className="p-2 rounded-lg bg-[#EEF2FF] text-[#2B3A9F]">
-                      <Calendar className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                        Dates
-                      </p>
-                      <p className="text-sm font-semibold text-slate-900">
-                        Preferred:{" "}
-                        {new Date(
-                          selectedOrder.preferred_date,
-                        ).toLocaleDateString()}
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        Expected Completion:{" "}
-                        {new Date(
-                          selectedOrder.expected_completion,
-                        ).toLocaleDateString()}
-                      </p>
-                    </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
+                      Company
+                    </p>
+                    <p className="text-sm font-medium text-slate-900 truncate">
+                      {selectedOrder.company}
+                    </p>
+                    <p className="text-xs text-slate-400">
+                      {selectedOrder.department}
+                    </p>
                   </div>
                 </div>
 
-                <div className="space-y-3">
-                  <div className="flex items-start gap-3">
-                    <div className="p-2 rounded-lg bg-amber-50 text-amber-600">
-                      <Package className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                        Service Category
+                <div className="flex items-start gap-3 p-3 rounded-md bg-white border border-slate-200">
+                  <div className="p-2 rounded-md bg-slate-100 border border-slate-200 shrink-0">
+                    <User className="h-4 w-4 text-slate-700" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
+                      Requested By
+                    </p>
+                    <p className="text-sm font-medium text-slate-900 truncate">
+                      {selectedOrder.requested_by}
+                    </p>
+                    {selectedOrder.order_prepared_by && (
+                      <p className="text-xs text-slate-400">
+                        Prepared by: {selectedOrder.order_prepared_by}
                       </p>
-                      <p className="text-sm font-semibold text-slate-900">
-                        {selectedOrder.service_category}
-                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3 p-3 rounded-md bg-white border border-slate-200">
+                  <div className="p-2 rounded-md bg-slate-100 border border-slate-200 shrink-0">
+                    <Calendar className="h-4 w-4 text-slate-700" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
+                      Preferred Date
+                    </p>
+                    <p className="text-sm font-medium text-slate-900">
+                      {new Date(
+                        selectedOrder.preferred_date,
+                      ).toLocaleDateString("en-PH", {
+                        year: "numeric",
+                        month: "short",
+                        day: "numeric",
+                      })}
+                    </p>
+                    <p className="text-xs text-slate-400">
+                      Expected:{" "}
+                      {new Date(
+                        selectedOrder.expected_completion,
+                      ).toLocaleDateString("en-PH", {
+                        year: "numeric",
+                        month: "short",
+                        day: "numeric",
+                      })}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3 p-3 rounded-md bg-white border border-slate-200">
+                  <div className="p-2 rounded-md bg-slate-100 border border-slate-200 shrink-0">
+                    <Package className="h-4 w-4 text-slate-700" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
+                      Service Category
+                    </p>
+                    <p className="text-sm font-medium text-slate-900">
+                      {selectedOrder.service_category}
+                    </p>
+                    <div className="mt-1">
                       {getPriorityBadge(selectedOrder.priority_level)}
                     </div>
                   </div>
+                </div>
 
-                  <div className="flex items-start gap-3">
-                    <div className="p-2 rounded-lg bg-emerald-50 text-emerald-600">
-                      <CreditCard className="h-4 w-4" />
+                <div className="flex items-start gap-3 p-3 rounded-md bg-white border border-slate-200">
+                  <div className="p-2 rounded-md bg-slate-100 border border-slate-200 shrink-0">
+                    <CreditCard className="h-4 w-4 text-slate-700" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
+                      Payment Method
+                    </p>
+                    <p className="text-sm font-medium text-slate-900">
+                      {selectedOrder.payment_method}
+                    </p>
+                    <p className="text-xs text-slate-400">
+                      Required by:{" "}
+                      {new Date(selectedOrder.required_by).toLocaleDateString(
+                        "en-PH",
+                        {
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric",
+                        },
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                {selectedOrder.vehicle?.plate_number && (
+                  <div className="flex items-start gap-3 p-3 rounded-md bg-white border border-slate-200">
+                    <div className="p-2 rounded-md bg-slate-100 border border-slate-200 shrink-0">
+                      <Truck className="h-4 w-4 text-slate-700" />
                     </div>
-                    <div>
-                      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                        Payment
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
+                        Vehicle
                       </p>
-                      <p className="text-sm font-semibold text-slate-900">
-                        {selectedOrder.payment_method}
+                      <p className="text-sm font-medium text-slate-900 font-mono tabular-nums">
+                        {selectedOrder.vehicle.plate_number}
                       </p>
-                      <p className="text-xs text-slate-500">
-                        Required by:{" "}
-                        {new Date(
-                          selectedOrder.required_by,
-                        ).toLocaleDateString()}
+                      <p className="text-xs text-slate-400">
+                        {selectedOrder.vehicle.car_type} •{" "}
+                        {selectedOrder.vehicle.owners_first_name}{" "}
+                        {selectedOrder.vehicle.owners_last_name}
                       </p>
                     </div>
                   </div>
-
-                  {selectedOrder.vehicle?.plate_number && (
-                    <div className="flex items-start gap-3">
-                      <div className="p-2 rounded-lg bg-purple-50 text-purple-600">
-                        <Truck className="h-4 w-4" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                          Vehicle
-                        </p>
-                        <p className="text-sm font-semibold text-slate-900">
-                          {selectedOrder.vehicle.plate_number}
-                        </p>
-                        <p className="text-xs text-slate-500">
-                          {selectedOrder.vehicle.car_type} •{" "}
-                          {selectedOrder.vehicle.owners_first_name}{" "}
-                          {selectedOrder.vehicle.owners_last_name}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-                </div>
+                )}
               </div>
 
               {/* Vendor Info */}
-              <div className="p-4 rounded-xl border border-[#E2E8F0] bg-white">
-                <h4 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
-                  <Building2 className="h-4 w-4 text-[#2B3A9F]" />
-                  Vendor Information
-                </h4>
-                <div className="grid grid-cols-2 gap-4 text-sm">
+              <div className="border border-slate-200 rounded-md overflow-hidden bg-white">
+                <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center gap-2">
+                  <Building2 className="h-4 w-4 text-slate-700" />
+                  <h4 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">
+                    Vendor Information
+                  </h4>
+                </div>
+                <div className="p-4 grid grid-cols-2 gap-4">
                   <div>
-                    <p className="text-slate-500 text-xs uppercase tracking-wider mb-1">
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
                       Preferred Vendor
                     </p>
-                    <p className="font-semibold text-slate-900">
-                      {selectedOrder.preferred_vendor}
+                    <p className="text-sm font-medium text-slate-900">
+                      {selectedOrder.preferred_vendor || "—"}
                     </p>
                   </div>
                   <div>
-                    <p className="text-slate-500 text-xs uppercase tracking-wider mb-1">
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-0.5">
                       Contact Person
                     </p>
-                    <p className="font-semibold text-slate-900">
-                      {selectedOrder.contact_person}
+                    <p className="text-sm font-medium text-slate-900">
+                      {selectedOrder.contact_person || "—"}
                     </p>
                   </div>
                 </div>
               </div>
 
               {/* Items Table */}
-              <div>
-                <h4 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
-                  <Package className="h-4 w-4 text-[#2B3A9F]" />
-                  Items ({selectedOrder.items.length})
-                </h4>
-                <div className="border border-[#E2E8F0] rounded-xl overflow-hidden">
-                  <Table>
-                    <TableHeader className="bg-[#F8FAFC]">
-                      <TableRow className="border-b border-[#E2E8F0]">
-                        <TableHead className="text-xs font-bold text-slate-600">
+              <div className="border border-slate-200 rounded-md overflow-hidden bg-white">
+                <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center gap-2">
+                  <Package className="h-4 w-4 text-slate-700" />
+                  <h4 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">
+                    Items ({selectedOrder.items.length})
+                  </h4>
+                </div>
+                <div className="overflow-x-auto">
+                  <Table className="border-collapse">
+                    <TableHeader>
+                      <TableRow className="bg-slate-50 border-b border-slate-200 hover:bg-transparent">
+                        <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
                           Item
                         </TableHead>
-                        <TableHead className="text-xs font-bold text-slate-600 text-center">
+                        <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200 text-center">
                           Qty
                         </TableHead>
-                        <TableHead className="text-xs font-bold text-slate-600 text-right">
+                        <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200 text-right">
                           Unit Price
                         </TableHead>
-                        <TableHead className="text-xs font-bold text-slate-600 text-right">
+                        <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider text-right">
                           Total
                         </TableHead>
                       </TableRow>
@@ -744,27 +774,30 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
                         return (
                           <TableRow
                             key={index}
-                            className="border-b border-[#E2E8F0] last:border-b-0 hover:bg-[#F8FAFC] transition-colors"
+                            className={cn(
+                              "border-b border-slate-100 last:border-0",
+                              index % 2 === 0 ? "bg-white" : "bg-slate-50/70",
+                            )}
                           >
-                            <TableCell>
-                              <div className="flex flex-col">
-                                <span className="font-medium text-slate-900">
+                            <TableCell className="px-3 py-1.5 border-r border-slate-100">
+                              <div className="flex flex-col gap-0.5">
+                                <span className="text-xs font-medium text-slate-900">
                                   {item.name}
                                 </span>
-                                <span className="text-xs text-slate-500">
+                                <span className="text-[10px] text-slate-400">
                                   {item.description}
                                 </span>
                               </div>
                             </TableCell>
-                            <TableCell className="text-center">
-                              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-[#EEF2FF] text-[#2B3A9F]">
+                            <TableCell className="px-3 py-1.5 text-center border-r border-slate-100">
+                              <span className="text-xs font-medium text-slate-700 tabular-nums">
                                 {item.quantity}
                               </span>
                             </TableCell>
-                            <TableCell className="text-right font-mono text-slate-600">
+                            <TableCell className="px-3 py-1.5 text-right font-mono text-xs text-slate-700 tabular-nums border-r border-slate-100">
                               {formatCurrency(price)} / {getUnitName(item.unit)}
                             </TableCell>
-                            <TableCell className="text-right font-mono font-semibold text-slate-900">
+                            <TableCell className="px-3 py-1.5 text-right font-mono text-xs font-semibold text-slate-900 tabular-nums">
                               {formatCurrency(total)}
                             </TableCell>
                           </TableRow>
@@ -773,12 +806,12 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
                     </TableBody>
                   </Table>
                 </div>
-                <div className="mt-3 flex justify-end">
-                  <div className="bg-[#EEF2FF] rounded-lg px-4 py-2 border border-[#2B3A9F]/20">
-                    <span className="text-sm text-slate-600 mr-2">
-                      Total Amount:
+                <div className="px-4 py-3 border-t border-slate-200 bg-slate-50 flex justify-end">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">
+                      Total Amount
                     </span>
-                    <span className="text-lg font-bold text-[#2B3A9F] font-mono">
+                    <span className="text-sm font-semibold text-slate-900 font-mono tabular-nums">
                       {formatCurrency(calculateTotal(selectedOrder.items))}
                     </span>
                   </div>
@@ -788,22 +821,24 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
               {/* Journal Entries */}
               {selectedOrder.journal_entries &&
                 selectedOrder.journal_entries.length > 0 && (
-                  <div>
-                    <h4 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
-                      <DollarSign className="h-4 w-4 text-[#2B3A9F]" />
-                      Journal Entries
-                    </h4>
-                    <div className="border border-[#E2E8F0] rounded-xl overflow-hidden">
-                      <Table>
-                        <TableHeader className="bg-[#F8FAFC]">
-                          <TableRow className="border-b border-[#E2E8F0]">
-                            <TableHead className="text-xs font-bold text-slate-600">
+                  <div className="border border-slate-200 rounded-md overflow-hidden bg-white">
+                    <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center gap-2">
+                      <DollarSign className="h-4 w-4 text-slate-700" />
+                      <h4 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">
+                        Journal Entries
+                      </h4>
+                    </div>
+                    <div className="overflow-x-auto">
+                      <Table className="border-collapse">
+                        <TableHeader>
+                          <TableRow className="bg-slate-50 border-b border-slate-200 hover:bg-transparent">
+                            <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
                               Account
                             </TableHead>
-                            <TableHead className="text-xs font-bold text-slate-600 text-right text-emerald-600">
+                            <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200 text-right">
                               Debit
                             </TableHead>
-                            <TableHead className="text-xs font-bold text-slate-600 text-right text-rose-600">
+                            <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider text-right">
                               Credit
                             </TableHead>
                           </TableRow>
@@ -812,26 +847,29 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
                           {selectedOrder.journal_entries.map((entry, index) => (
                             <TableRow
                               key={index}
-                              className="border-b border-[#E2E8F0] last:border-b-0"
+                              className={cn(
+                                "border-b border-slate-100 last:border-0",
+                                index % 2 === 0 ? "bg-white" : "bg-slate-50/70",
+                              )}
                             >
-                              <TableCell className="font-medium text-slate-900 capitalize">
+                              <TableCell className="px-3 py-1.5 text-xs font-medium text-slate-900 capitalize border-r border-slate-100">
                                 {(entry.accountTitle || "Unknown").replace(
                                   /-/g,
                                   " ",
                                 )}
                               </TableCell>
-                              <TableCell className="text-right font-mono">
+                              <TableCell className="px-3 py-1.5 text-right font-mono text-xs border-r border-slate-100">
                                 {entry.entryType === "debit" ? (
-                                  <span className="text-emerald-600 font-semibold">
+                                  <span className="text-emerald-700 font-semibold tabular-nums">
                                     {formatCurrency(entry.amount)}
                                   </span>
                                 ) : (
                                   <span className="text-slate-300">—</span>
                                 )}
                               </TableCell>
-                              <TableCell className="text-right font-mono">
+                              <TableCell className="px-3 py-1.5 text-right font-mono text-xs">
                                 {entry.entryType === "credit" ? (
-                                  <span className="text-rose-600 font-semibold">
+                                  <span className="text-rose-700 font-semibold tabular-nums">
                                     {formatCurrency(entry.amount)}
                                   </span>
                                 ) : (
@@ -848,21 +886,23 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
 
               {/* Supporting Documents */}
               {selectedOrder.supporting_documents.length > 0 && (
-                <div>
-                  <h4 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
-                    <FileText className="h-4 w-4 text-[#2B3A9F]" />
-                    Supporting Documents
-                  </h4>
-                  <div className="flex flex-wrap gap-2">
+                <div className="border border-slate-200 rounded-md overflow-hidden bg-white">
+                  <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center gap-2">
+                    <FileText className="h-4 w-4 text-slate-700" />
+                    <h4 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">
+                      Supporting Documents
+                    </h4>
+                  </div>
+                  <div className="p-4 flex flex-wrap gap-2">
                     {selectedOrder.supporting_documents.map((doc, index) => (
                       <a
                         key={index}
                         href={doc}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#EEF2FF] text-[#2B3A9F] text-sm font-medium hover:bg-[#2B3A9F] hover:text-white transition-colors"
+                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-slate-200 bg-white text-slate-700 text-xs hover:border-slate-300 hover:bg-slate-50 transition-all duration-200"
                       >
-                        <FileText className="h-4 w-4" />
+                        <FileText className="h-3.5 w-3.5 text-slate-500" />
                         Document {index + 1}
                       </a>
                     ))}
@@ -872,11 +912,11 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
             </div>
           )}
 
-          <DialogFooter className="border-t border-[#E2E8F0] pt-4 gap-2">
+          <DialogFooter className="px-6 py-4 border-t border-slate-200 bg-white shrink-0 gap-2">
             <Button
               variant="outline"
               onClick={() => setViewDialogOpen(false)}
-              className="border-[#E2E8F0] text-slate-700 hover:bg-[#F8FAFC]"
+              className="border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-all duration-200"
             >
               Close
             </Button>
@@ -888,7 +928,7 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
                     setViewDialogOpen(false);
                     handleActionClick(selectedOrder, "rejected");
                   }}
-                  className="border-rose-200 text-rose-700 hover:bg-rose-50"
+                  className="border-rose-200 text-rose-700 hover:bg-rose-50 hover:border-rose-300 transition-all duration-200"
                 >
                   <X className="h-4 w-4 mr-2" />
                   Reject
@@ -898,7 +938,7 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
                     setViewDialogOpen(false);
                     handleActionClick(selectedOrder, "approved");
                   }}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                  className="bg-emerald-700 hover:bg-emerald-800 text-white transition-all duration-200"
                 >
                   <Check className="h-4 w-4 mr-2" />
                   Approve
@@ -909,11 +949,11 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
         </DialogContent>
       </Dialog>
 
-      {/* Action Confirmation Dialog - Updated styling */}
+      {/* Action Confirmation Dialog */}
       <Dialog open={actionDialogOpen} onOpenChange={setActionDialogOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md border border-slate-200 rounded-md shadow-sm">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-lg">
+            <DialogTitle className="flex items-center gap-2 text-lg font-semibold text-slate-900">
               {actionType === "approved" ? (
                 <CheckCircle className="h-5 w-5 text-emerald-600" />
               ) : (
@@ -921,22 +961,21 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
               )}
               {actionType === "approved" ? "Approve Order" : "Reject Order"}
             </DialogTitle>
-            <DialogDescription className="text-slate-500">
+            <DialogDescription className="text-sm text-slate-500">
               Are you sure you want to{" "}
               {actionType === "approved" ? "approve" : "reject"}{" "}
-              <span className="font-semibold text-slate-900">
+              <span className="font-medium text-slate-900 font-mono tabular-nums">
                 {selectedOrder?.order_number}
               </span>
               ?
             </DialogDescription>
           </DialogHeader>
 
-          {/* Rejection Reason Input */}
           {actionType === "rejected" && (
             <div className="space-y-2 py-2">
               <Label
                 htmlFor="rejectionReason"
-                className="text-sm text-slate-700"
+                className="text-xs font-medium text-slate-700 uppercase tracking-wider"
               >
                 Reason for Rejection <span className="text-rose-500">*</span>
               </Label>
@@ -945,9 +984,9 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
                 placeholder="Enter reason for rejecting this order..."
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
-                className="min-h-[100px] resize-y border-[#E2E8F0]"
+                className="min-h-[100px] resize-y border-slate-200 text-sm focus-visible:ring-1 focus-visible:ring-slate-800"
               />
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-400">
                 This reason will be visible to the requester.
               </p>
             </div>
@@ -960,7 +999,7 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
                 setActionDialogOpen(false);
                 setRejectionReason("");
               }}
-              className="border-[#E2E8F0] text-slate-700"
+              className="border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-all duration-200"
             >
               Cancel
             </Button>
@@ -969,8 +1008,8 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
               disabled={actionType === "rejected" && !rejectionReason.trim()}
               className={
                 actionType === "approved"
-                  ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                  : "bg-rose-600 hover:bg-rose-700 text-white"
+                  ? "bg-emerald-700 hover:bg-emerald-800 text-white transition-all duration-200"
+                  : "bg-rose-700 hover:bg-rose-800 text-white transition-all duration-200"
               }
             >
               {actionType === "approved" ? "Approve" : "Reject"}

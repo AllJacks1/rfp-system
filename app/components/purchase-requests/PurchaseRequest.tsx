@@ -20,29 +20,30 @@ import {
   XCircle,
   Clock,
   Eye,
-  Users,
-  User,
-  Building2,
-  DollarSign,
-  Package,
-  AlertCircle,
-  Building,
-  Contact,
-  Calendar,
-  CreditCard,
-  Car,
-  ShoppingCart,
-  Paperclip,
   ExternalLink,
 } from "lucide-react";
 import { DataTableCard, Column } from "@/app/components/cards/DataTableCard";
-import { Item, PurchaseRequestPageProps, Request } from "@/lib/interfaces";
+import {
+  Item,
+  priorityConfig,
+  PurchaseRequestPageProps,
+  Request,
+} from "@/lib/interfaces";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 export default function PurchaseRequest({
   requests,
@@ -57,29 +58,36 @@ export default function PurchaseRequest({
     rejectionReason?: string,
   ) => {
     const styles: Record<string, string> = {
-      "for review": "bg-amber-100 text-amber-700",
-      approved: "bg-emerald-100 text-emerald-700",
-      rejected: "bg-rose-100 text-rose-700",
+      submitted:
+        "text-[10px] font-medium uppercase tracking-wider border-amber-300 text-amber-700 bg-amber-50",
+      "for review":
+        "text-[10px] font-medium uppercase tracking-wider border-amber-300 text-amber-700 bg-amber-50",
+      approved:
+        "text-[10px] font-medium uppercase tracking-wider border-emerald-300 text-emerald-700 bg-emerald-50",
+      rejected:
+        "text-[10px] font-medium uppercase tracking-wider border-rose-300 text-rose-700 bg-rose-50",
     };
 
     const badge = (
       <Badge
-        className={styles[status] || "bg-slate-100 text-slate-700"}
-        variant="secondary"
+        className={
+          styles[status] ||
+          "text-[10px] font-medium uppercase tracking-wider border-slate-300 text-slate-600"
+        }
+        variant="outline"
       >
-        {status.charAt(0).toUpperCase() + status.slice(1)}
+        {status}
       </Badge>
     );
 
-    // Show tooltip for rejected requests
     if (status === "rejected" && rejectionReason?.trim()) {
       return (
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>{badge}</TooltipTrigger>
             <TooltipContent className="max-w-xs text-left">
-              <p className="font-medium">Rejection Reason:</p>
-              <p className="text-sm text-rose-100">{rejectionReason}</p>
+              <p className="font-medium text-xs">Rejection Reason</p>
+              <p className="text-xs text-slate-300 mt-0.5">{rejectionReason}</p>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
@@ -89,64 +97,106 @@ export default function PurchaseRequest({
     return badge;
   };
 
+  const getPriorityBadge = (priority: keyof typeof priorityConfig) => {
+    const config = priorityConfig[priority];
+    return (
+      <Badge
+        variant="outline"
+        className={`text-[10px] font-medium uppercase tracking-wider border ${config.borderColor} ${config.color} ${config.bgColor}`}
+      >
+        {priority}
+      </Badge>
+    );
+  };
+
   const handleView = (request: Request) => {
     setSelectedRequest(request);
     setViewDialogOpen(true);
   };
 
-  // Stats calculation
   const stats = [
     {
       title: "Total Requests",
       value: requests.length,
       icon: FileText,
-      color: "text-[#2B3A9F]",
-      bgColor: "bg-[#2B3A9F]/10",
+      primary: true,
     },
     {
       title: "Submitted",
-      value: requests.filter((r) => r.status === "submitted").length,
+      value: requests.filter(
+        (r) => r.status === "submitted" || r.status === "for review",
+      ).length,
       icon: Clock,
-      color: "text-amber-600",
-      bgColor: "bg-amber-50",
+      color: "text-amber-700",
+      bgColor: "bg-amber-50 border-amber-200",
     },
     {
       title: "Approved",
       value: requests.filter((r) => r.status === "approved").length,
       icon: CheckCircle,
-      color: "text-emerald-600",
-      bgColor: "bg-emerald-50",
+      color: "text-emerald-700",
+      bgColor: "bg-emerald-50 border-emerald-200",
     },
     {
       title: "Rejected",
       value: requests.filter((r) => r.status === "rejected").length,
       icon: XCircle,
-      color: "text-rose-600",
-      bgColor: "bg-rose-50",
+      color: "text-rose-700",
+      bgColor: "bg-rose-50 border-rose-200",
     },
   ];
 
-  // Define columns for Purchase Requests
   const columns: Column<Request>[] = [
-    { key: "request_number", header: "Request ID", width: "w-[140px]" },
-    { key: "title", header: "Request Title", width: "min-w-[200px]" },
-    { key: "service_category", header: "Purchase Type", width: "w-[180px]" },
+    {
+      key: "request_number",
+      header: "Request ID",
+      width: "w-[140px]",
+      render: (row) => (
+        <span className="font-mono text-xs font-medium text-slate-900 tabular-nums">
+          {row.request_number}
+        </span>
+      ),
+    },
+    {
+      key: "title",
+      header: "Request Title",
+      width: "min-w-[200px]",
+      render: (row) => (
+        <span className="text-xs font-medium text-slate-900 line-clamp-1">
+          {row.title}
+        </span>
+      ),
+    },
+    {
+      key: "service_category",
+      header: "Purchase Type",
+      width: "w-[180px]",
+    },
     {
       key: "requestor",
       header: "Requestor",
-      width: "w-[140px]",
+      width: "w-[160px]",
       render: (row) => (
-        <div className="flex flex-col">
-          <span className="font-medium">{row.requested_by}</span>
-          <span className="text-xs text-slate-500">{row.department}</span>
+        <div className="flex flex-col gap-0.5">
+          <span className="text-xs font-medium text-slate-900 line-clamp-1">
+            {row.requested_by}
+          </span>
+          <span className="text-[10px] text-slate-400">{row.department}</span>
         </div>
       ),
+    },
+
+    {
+      key: "priority",
+      header: "Priority",
+      width: "w-[100px]",
+      render: (row) => getPriorityBadge(row.priority_level),
     },
     {
       key: "status",
       header: "Status",
-      width: "w-[110px]",
-      render: (row) => getStatusBadge(row.status, row.rejection_reason), // ← Updated
+      width: "w-[120px]",
+      render: (row) => getStatusBadge(row.status, row.rejection_reason),
     },
   ];
 
@@ -164,45 +214,79 @@ export default function PurchaseRequest({
     }, 0);
   };
 
-  const formatDate = (date: string) => new Date(date).toLocaleDateString();
-  const formatCurrency = (amount: number) => `₱${amount.toFixed(2)}`;
+  const formatDate = (date: string) =>
+    new Date(date).toLocaleDateString("en-PH", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+
+  const formatCurrency = (amount: number) =>
+    `₱${amount.toLocaleString("en-PH", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`;
 
   return (
-    <div className="min-h-screen p-6 md:p-8 bg-slate-50/50">
-      {/* Header Section */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-slate-900 mb-2">
-          Purchase Requests
-        </h1>
-        <p className="text-slate-500">
-          Manage and track all your purchase requests in one place
-        </p>
-      </div>
-
+    <div className="min-h-screen bg-slate-50 p-6 md:p-8">
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        {stats.map((stat) => (
-          <Card key={stat.title} className="border-0 shadow-sm bg-white">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-slate-500 mb-1">
-                    {stat.title}
-                  </p>
-                  <p className="text-3xl font-bold text-slate-900">
-                    {stat.value}
-                  </p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+        {stats.map((stat) =>
+          stat.primary ? (
+            <Card
+              key={stat.title}
+              className="border border-slate-200 shadow-sm bg-slate-900 text-white rounded-md"
+            >
+              <CardContent className="px-4 py-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-[11px] font-medium uppercase tracking-wide mb-0.5">
+                      {stat.title}
+                    </p>
+
+                    <p
+                      className={`text-xl font-semibold tabular-nums leading-tight ${stat.color}`}
+                    >
+                      {stat.value}
+                    </p>
+                  </div>
+
+                  <div className="p-1.5 bg-slate-800 border border-slate-700 rounded-md">
+                    <FileText className="h-4 w-4 text-slate-300" />
+                  </div>
                 </div>
-                <div className={`p-3 rounded-xl ${stat.bgColor}`}>
-                  <stat.icon className={`h-6 w-6 ${stat.color}`} />
+              </CardContent>
+            </Card>
+          ) : (
+            <Card
+              key={stat.title}
+              className="border border-slate-200 shadow-sm bg-white rounded-md hover:shadow-md hover:border-slate-300 hover:translate-y-[-1px] transition-all duration-200"
+            >
+              <CardContent className="px-4 py-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-[11px] font-medium uppercase tracking-wide mb-0.5">
+                      {stat.title}
+                    </p>
+
+                    <p
+                      className={`text-xl font-semibold tabular-nums leading-tight ${stat.color}`}
+                    >
+                      {stat.value}
+                    </p>
+                  </div>
+
+                  <div className={`p-1.5 rounded-md border ${stat.bgColor}`}>
+                    <stat.icon className={`h-4 w-4 ${stat.color}`} />
+                  </div>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+              </CardContent>
+            </Card>
+          ),
+        )}
       </div>
 
-      {/* Data Table Card - Only View Action */}
+      {/* Data Table */}
       <DataTableCard
         data={requests}
         columns={columns}
@@ -223,10 +307,10 @@ export default function PurchaseRequest({
         filterKey="status"
         filterOptions={filterOptions}
         pagination
-        defaultPageSize={5}
+        defaultPageSize={10}
         headerActions={
           <Button
-            className="bg-[#2B3A9F] hover:bg-[#2B3A9F]/90 text-white shadow-lg shadow-[#2B3A9F]/25 transition-all hover:shadow-xl hover:shadow-[#2B3A9F]/20"
+            className="bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition-all duration-200"
             onClick={() =>
               router.push(`/home/${module}/purchase-requests/create-pr`)
             }
@@ -240,9 +324,9 @@ export default function PurchaseRequest({
             variant="outline"
             size="sm"
             onClick={() => handleView(row)}
-            className="h-8 px-3 text-xs font-medium border-slate-200 text-slate-700 hover:text-[#2B3A9F] hover:border-[#2B3A9F]/30 hover:bg-[#2B3A9F]/5"
+            className="h-7 px-2.5 text-[11px] font-medium border-slate-200 text-slate-700 hover:text-slate-900 hover:border-slate-300 hover:bg-slate-50 transition-all duration-200"
           >
-            <Eye className="h-3.5 w-3.5 mr-1.5" />
+            <Eye className="h-3.5 w-3.5 mr-1" />
             View
           </Button>
         )}
@@ -250,23 +334,26 @@ export default function PurchaseRequest({
 
       {/* View Dialog */}
       <Dialog open={viewDialogOpen} onOpenChange={setViewDialogOpen}>
-        <DialogContent className="sm:max-w-3xl max-h-[90vh] p-0 gap-0 flex flex-col overflow-hidden">
-          {/* Header with gradient accent */}
-          <div className="h-1.5 bg-gradient-to-r from-[#2B3A9F] via-[#3B4DB8] to-[#14B8A6]" />
-
-          <DialogHeader className="px-6 py-5 border-b border-[#E2E8F0] bg-[#F8FAFC] shrink-0">
+        <DialogContent className="sm:max-w-3xl max-h-[85vh] p-0 gap-0 flex flex-col overflow-hidden border border-slate-200 rounded-md shadow-sm">
+          {/* Fixed Header */}
+          <DialogHeader className="px-6 py-4 border-b border-slate-200 bg-white shrink-0">
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1 min-w-0">
-                <DialogTitle className="text-xl font-bold text-slate-900 tracking-tight">
-                  {selectedRequest?.title || "Purchase Request Details"}
+                <DialogTitle className="text-lg font-semibold text-slate-900 tracking-tight truncate">
+                  Purchase Request Details
                 </DialogTitle>
-
-                <DialogDescription className="text-sm text-slate-500 mt-1.5 flex items-center gap-2 flex-wrap">
-                  <span className="font-mono text-[#2B3A9F] font-semibold">
+                <DialogDescription className="text-sm text-slate-500 mt-1 flex items-center gap-2 flex-wrap">
+                  <span className="font-mono text-slate-800 font-medium tabular-nums">
                     {selectedRequest?.request_number}
                   </span>
-                  <span className="text-[#CBD5E1] hidden sm:inline">•</span>
-                  <span>{selectedRequest?.company}</span>
+                  {selectedRequest?.company && (
+                    <>
+                      <span className="text-slate-300 hidden sm:inline">•</span>
+                      <span className="truncate">
+                        {selectedRequest.company}
+                      </span>
+                    </>
+                  )}
                 </DialogDescription>
               </div>
 
@@ -276,285 +363,177 @@ export default function PurchaseRequest({
                     selectedRequest.status,
                     selectedRequest.rejection_reason,
                   )}
-
-                  <Badge
-                    variant={
-                      selectedRequest.priority_level === "high"
-                        ? "destructive"
-                        : selectedRequest.priority_level === "medium"
-                          ? "default"
-                          : "secondary"
-                    }
-                  >
-                    {selectedRequest.priority_level?.toUpperCase()}
-                  </Badge>
+                  {selectedRequest.priority_level && (
+                    <Badge
+                      variant="outline"
+                      className="text-[10px] font-medium uppercase tracking-wider border-slate-300 text-slate-600"
+                    >
+                      {selectedRequest.priority_level}
+                    </Badge>
+                  )}
                 </div>
               )}
             </div>
 
-            {/* Rejection Reason - shown when status is rejected */}
             {selectedRequest?.status === "rejected" &&
               selectedRequest.rejection_reason?.trim() && (
-                <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-4">
-                  <p className="font-medium text-red-700">Rejection Reason:</p>
-                  <p className="mt-1 text-red-600 leading-relaxed">
+                <div className="mt-3 rounded-md border border-rose-200 bg-rose-50 px-3 py-2.5">
+                  <p className="text-[10px] font-medium text-rose-700 uppercase tracking-wider">
+                    Rejection Reason
+                  </p>
+                  <p className="mt-1 text-sm text-rose-700 leading-relaxed">
                     {selectedRequest.rejection_reason}
                   </p>
                 </div>
               )}
           </DialogHeader>
 
+          {/* Scrollable Body */}
           {selectedRequest ? (
-            <>
-              <div className="p-6 space-y-6 overflow-y-auto flex-1">
+            <div className="flex-1 overflow-y-auto min-h-0 bg-gray-100">
+              <div className="space-y-5 p-5">
                 {/* Title & Description */}
-                <div className="bg-[#F8FAFC] p-5 rounded-xl border border-[#E2E8F0] space-y-3">
-                  <h3 className="font-semibold text-slate-900">
+                <div>
+                  <h3 className="text-base font-semibold text-slate-900">
                     {selectedRequest.title}
                   </h3>
-                  <p className="text-slate-600 text-sm leading-relaxed">
-                    {selectedRequest.description}
-                  </p>
-                </div>
-
-                {/* Main Info Grid - 3 columns on large screens */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {/* Request Number */}
-                  <div className="flex items-start gap-3 p-3 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#2B3A9F]/30 transition-colors">
-                    <div className="p-2 rounded-lg bg-[#EEF2FF] text-[#2B3A9F] shrink-0">
-                      <FileText className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-0.5">
-                        Request Number
-                      </p>
-                      <p className="text-sm font-semibold text-slate-900 font-mono truncate">
-                        {selectedRequest.request_number}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Service Category */}
-                  <div className="flex items-start gap-3 p-3 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#2B3A9F]/30 transition-colors">
-                    <div className="p-2 rounded-lg bg-[#EEF2FF] text-[#2B3A9F] shrink-0">
-                      <Package className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-0.5">
-                        Service Category
-                      </p>
-                      <p className="text-sm font-semibold text-slate-900 truncate">
-                        {selectedRequest.service_category}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Priority Level */}
-                  <div className="flex items-start gap-3 p-3 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#2B3A9F]/30 transition-colors">
-                    <div className="p-2 rounded-lg bg-red-50 text-red-600 shrink-0">
-                      <AlertCircle className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-0.5">
-                        Priority
-                      </p>
-                      <p className="text-sm font-semibold text-slate-900 capitalize">
-                        {selectedRequest.priority_level}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Company */}
-                  <div className="flex items-start gap-3 p-3 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#2B3A9F]/30 transition-colors">
-                    <div className="p-2 rounded-lg bg-slate-100 text-slate-600 shrink-0">
-                      <Building className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-0.5">
-                        Company
-                      </p>
-                      <p className="text-sm font-semibold text-slate-900 truncate">
-                        {selectedRequest.company}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Department */}
-                  <div className="flex items-start gap-3 p-3 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#2B3A9F]/30 transition-colors">
-                    <div className="p-2 rounded-lg bg-amber-50 text-amber-600 shrink-0">
-                      <Users className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-0.5">
-                        Department
-                      </p>
-                      <p className="text-sm font-semibold text-slate-900 truncate">
-                        {selectedRequest.department}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Total Amount */}
-                  <div className="flex items-start gap-3 p-3 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#2B3A9F]/30 transition-colors">
-                    <div className="p-2 rounded-lg bg-emerald-50 text-emerald-600 shrink-0">
-                      <DollarSign className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-0.5">
-                        Total Amount
-                      </p>
-                      <p className="text-sm font-semibold text-slate-900 font-mono">
-                        {formatCurrency(calculateTotal(selectedRequest.items))}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Preferred Vendor */}
-                  {selectedRequest.preferred_vendor && (
-                    <div className="flex items-start gap-3 p-3 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#2B3A9F]/30 transition-colors">
-                      <div className="p-2 rounded-lg bg-purple-50 text-purple-600 shrink-0">
-                        <Building2 className="h-4 w-4" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-0.5">
-                          Preferred Vendor
-                        </p>
-                        <p className="text-sm font-semibold text-slate-900 truncate">
-                          {selectedRequest.preferred_vendor}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Contact Person */}
-                  {selectedRequest.contact_person && (
-                    <div className="flex items-start gap-3 p-3 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#2B3A9F]/30 transition-colors">
-                      <div className="p-2 rounded-lg bg-indigo-50 text-indigo-600 shrink-0">
-                        <Contact className="h-4 w-4" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-0.5">
-                          Contact Person
-                        </p>
-                        <p className="text-sm font-semibold text-slate-900 truncate">
-                          {selectedRequest.contact_person}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Requested By */}
-                  <div className="flex items-start gap-3 p-3 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#2B3A9F]/30 transition-colors">
-                    <div className="p-2 rounded-lg bg-blue-50 text-blue-600 shrink-0">
-                      <User className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-0.5">
-                        Requested By
-                      </p>
-                      <p className="text-sm font-semibold text-slate-900 truncate">
-                        {selectedRequest.requested_by}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Required By */}
-                  {selectedRequest.required_by && (
-                    <div className="flex items-start gap-3 p-3 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#2B3A9F]/30 transition-colors">
-                      <div className="p-2 rounded-lg bg-rose-50 text-rose-600 shrink-0">
-                        <Clock className="h-4 w-4" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-0.5">
-                          Required By
-                        </p>
-                        <p className="text-sm font-semibold text-slate-900">
-                          {formatDate(selectedRequest.required_by)}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Preferred Date */}
-                  <div className="flex items-start gap-3 p-3 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#2B3A9F]/30 transition-colors">
-                    <div className="p-2 rounded-lg bg-cyan-50 text-cyan-600 shrink-0">
-                      <Calendar className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-0.5">
-                        Preferred Date
-                      </p>
-                      <p className="text-sm font-semibold text-slate-900">
-                        {formatDate(selectedRequest.preferred_date)}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Expected Completion */}
-                  <div className="flex items-start gap-3 p-3 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#2B3A9F]/30 transition-colors">
-                    <div className="p-2 rounded-lg bg-teal-50 text-teal-600 shrink-0">
-                      <CheckCircle className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-0.5">
-                        Expected Completion
-                      </p>
-                      <p className="text-sm font-semibold text-slate-900">
-                        {formatDate(selectedRequest.expected_completion)}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Payment Method */}
-                  {selectedRequest.payment_method && (
-                    <div className="flex items-start gap-3 p-3 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#2B3A9F]/30 transition-colors">
-                      <div className="p-2 rounded-lg bg-orange-50 text-orange-600 shrink-0">
-                        <CreditCard className="h-4 w-4" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-0.5">
-                          Payment Method
-                        </p>
-                        <p className="text-sm font-semibold text-slate-900 capitalize">
-                          {selectedRequest.payment_method}
-                        </p>
-                      </div>
-                    </div>
+                  {selectedRequest.description && (
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                      {selectedRequest.description}
+                    </p>
                   )}
                 </div>
 
-                {/* Vehicle Section */}
-                {selectedRequest.vehicle && (
-                  <div className="border border-[#E2E8F0] rounded-xl overflow-hidden">
-                    <div className="bg-[#F8FAFC] px-4 py-3 border-b border-[#E2E8F0] flex items-center gap-2">
-                      <Car className="h-4 w-4 text-[#2B3A9F]" />
-                      <h4 className="font-semibold text-slate-900 text-sm">
-                        Vehicle Information
-                      </h4>
-                    </div>
-                    <div className="p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div>
-                        <p className="text-xs text-slate-500 uppercase tracking-wider">
+                {/* Info grid — flat rows */}
+                <div className="rounded-md border border-slate-200 bg-white overflow-hidden">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 divide-y sm:divide-y-0">
+                    {[
+                      {
+                        label: "Request Number",
+                        value: selectedRequest.request_number,
+                        mono: true,
+                      },
+                      {
+                        label: "Category",
+                        value: selectedRequest.service_category || "—",
+                      },
+                      {
+                        label: "Priority",
+                        value: selectedRequest.priority_level || "—",
+                      },
+                      {
+                        label: "Company",
+                        value: selectedRequest.company || "—",
+                      },
+                      {
+                        label: "Department",
+                        value: selectedRequest.department || "—",
+                      },
+                      {
+                        label: "Total Amount",
+                        value: formatCurrency(
+                          calculateTotal(selectedRequest.items),
+                        ),
+                        mono: true,
+                        emphasis: true,
+                      },
+                      {
+                        label: "Requested By",
+                        value: selectedRequest.requested_by || "—",
+                      },
+                      {
+                        label: "Preferred Date",
+                        value: selectedRequest.preferred_date
+                          ? formatDate(selectedRequest.preferred_date)
+                          : "—",
+                      },
+                      {
+                        label: "Required By",
+                        value: selectedRequest.required_by
+                          ? formatDate(selectedRequest.required_by)
+                          : "—",
+                      },
+                      {
+                        label: "Expected Completion",
+                        value: selectedRequest.expected_completion
+                          ? formatDate(selectedRequest.expected_completion)
+                          : "—",
+                      },
+                      {
+                        label: "Payment Method",
+                        value: selectedRequest.payment_method || "—",
+                      },
+                      {
+                        label: "Preferred Vendor",
+                        value: selectedRequest.preferred_vendor || "—",
+                      },
+                      {
+                        label: "Contact Person",
+                        value: selectedRequest.contact_person || "—",
+                      },
+                    ]
+                      .filter(
+                        (item) =>
+                          item.value !== "—" ||
+                          [
+                            "Total Amount",
+                            "Request Number",
+                            "Category",
+                            "Company",
+                          ].includes(item.label),
+                      )
+                      .map((item) => (
+                        <div
+                          key={item.label}
+                          className="px-4 py-3 border-b border-slate-100 last:border-b-0 sm:border-r sm:odd:border-r sm:even:border-r-0 lg:[&:nth-child(3n)]:border-r-0"
+                        >
+                          <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500">
+                            {item.label}
+                          </p>
+                          <p
+                            className={cn(
+                              "mt-0.5 text-sm truncate",
+                              item.emphasis
+                                ? "font-semibold text-slate-900"
+                                : "font-medium text-slate-900",
+                              item.mono && "font-mono tabular-nums",
+                            )}
+                          >
+                            {item.value}
+                          </p>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+
+                {/* Vehicle — compact */}
+                {selectedRequest.vehicle?.plate_number && (
+                  <div>
+                    <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-900">
+                      Vehicle Information
+                    </h4>
+                    <div className="rounded-md border border-slate-200 bg-white grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+                      <div className="px-4 py-3">
+                        <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500">
                           Plate Number
                         </p>
-                        <p className="text-sm font-semibold text-slate-900 font-mono">
+                        <p className="mt-0.5 font-mono text-sm font-medium text-slate-900 tabular-nums uppercase">
                           {selectedRequest.vehicle.plate_number}
                         </p>
                       </div>
-                      <div>
-                        <p className="text-xs text-slate-500 uppercase tracking-wider">
+                      <div className="px-4 py-3">
+                        <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500">
                           Type
                         </p>
-                        <p className="text-sm font-semibold text-slate-900 capitalize">
+                        <p className="mt-0.5 text-sm font-medium text-slate-900 capitalize">
                           {selectedRequest.vehicle.car_type}
                         </p>
                       </div>
-
-                      <div>
-                        <p className="text-xs text-slate-500 uppercase tracking-wider">
+                      <div className="px-4 py-3">
+                        <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500">
                           Owner
                         </p>
-                        <p className="text-sm font-semibold text-slate-900">
+                        <p className="mt-0.5 text-sm font-medium text-slate-900">
                           {selectedRequest.vehicle.owners_first_name}{" "}
                           {selectedRequest.vehicle.owners_last_name}
                         </p>
@@ -563,64 +542,84 @@ export default function PurchaseRequest({
                   </div>
                 )}
 
-                {/* Items Table */}
+                {/* Items Table — Excel style */}
                 {selectedRequest.items && selectedRequest.items.length > 0 && (
-                  <div className="border border-[#E2E8F0] rounded-xl overflow-hidden">
-                    <div className="bg-[#F8FAFC] px-4 py-3 border-b border-[#E2E8F0] flex items-center gap-2">
-                      <ShoppingCart className="h-4 w-4 text-[#2B3A9F]" />
-                      <h4 className="font-semibold text-slate-900 text-sm">
-                        Request Items ({selectedRequest.items.length})
-                      </h4>
-                    </div>
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
-                        <thead className="bg-[#F8FAFC] text-xs uppercase text-slate-500">
-                          <tr>
-                            <th className="px-4 py-2 text-left font-semibold">
+                  <div>
+                    <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-900">
+                      Request Items ({selectedRequest.items.length})
+                    </h4>
+                    <div className="overflow-hidden rounded-md border border-slate-200">
+                      <Table className="border-collapse">
+                        <TableHeader>
+                          <TableRow className="bg-slate-100 border-b border-slate-300 hover:bg-transparent">
+                            <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
                               Item
-                            </th>
-                            <th className="px-4 py-2 text-left font-semibold">
+                            </TableHead>
+                            <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200 hidden md:table-cell">
                               Description
-                            </th>
-                            <th className="px-4 py-2 text-right font-semibold">
+                            </TableHead>
+                            <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200 text-center w-20">
                               Qty
-                            </th>
-                            <th className="px-4 py-2 text-right font-semibold">
+                            </TableHead>
+                            <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200 text-right w-28">
                               Unit Price
-                            </th>
-                            <th className="px-4 py-2 text-right font-semibold">
+                            </TableHead>
+                            <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider text-right w-28">
                               Total
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-[#E2E8F0]">
-                          {selectedRequest.items.map((item, idx) => (
-                            <tr
-                              key={idx}
-                              className="bg-white hover:bg-[#F8FAFC]"
-                            >
-                              <td className="px-4 py-3 font-medium text-slate-900">
-                                {item.name}
-                              </td>
-                              <td className="px-4 py-3 text-slate-600">
-                                {item.description}
-                              </td>
-                              <td className="px-4 py-3 text-right font-mono">
-                                {item.quantity}
-                              </td>
-                              <td className="px-4 py-3 text-right font-mono">
-                                {formatCurrency(Number(item.unitPrice))}
-                              </td>
-                              <td className="px-4 py-3 text-right font-mono font-semibold">
-                                {formatCurrency(
-                                  Number(item.quantity) *
-                                    Number(item.unitPrice),
+                            </TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {selectedRequest.items.map((item, idx) => {
+                            const qty = Number(item.quantity) || 0;
+                            const price = Number(item.unitPrice) || 0;
+                            const total = qty * price;
+                            return (
+                              <TableRow
+                                key={idx}
+                                className={cn(
+                                  "border-b border-slate-100 last:border-0",
+                                  idx % 2 === 0 ? "bg-white" : "bg-slate-50/70",
                                 )}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                              >
+                                <TableCell className="px-3 py-1.5 border-r border-slate-100">
+                                  <span className="text-xs font-medium text-slate-900">
+                                    {item.name}
+                                  </span>
+                                </TableCell>
+                                <TableCell className="px-3 py-1.5 border-r border-slate-100 hidden md:table-cell">
+                                  <span className="text-xs text-slate-600 line-clamp-1">
+                                    {item.description || "—"}
+                                  </span>
+                                </TableCell>
+                                <TableCell className="px-3 py-1.5 text-center border-r border-slate-100">
+                                  <span className="text-xs font-medium text-slate-700 tabular-nums">
+                                    {item.quantity}
+                                  </span>
+                                </TableCell>
+                                <TableCell className="px-3 py-1.5 text-right font-mono text-xs tabular-nums text-slate-600 border-r border-slate-100">
+                                  {formatCurrency(price)}
+                                </TableCell>
+                                <TableCell className="px-3 py-1.5 text-right font-mono text-xs font-semibold tabular-nums text-slate-900">
+                                  {formatCurrency(total)}
+                                </TableCell>
+                              </TableRow>
+                            );
+                          })}
+                        </TableBody>
+                      </Table>
+                    </div>
+                    <div className="mt-2 flex justify-end">
+                      <div className="flex items-center gap-3 rounded-md border border-slate-200 bg-white px-3 py-2">
+                        <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500">
+                          Total Amount
+                        </span>
+                        <span className="text-base font-semibold tabular-nums text-slate-900 font-mono">
+                          {formatCurrency(
+                            calculateTotal(selectedRequest.items),
+                          )}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 )}
@@ -628,14 +627,11 @@ export default function PurchaseRequest({
                 {/* Supporting Documents */}
                 {selectedRequest.supporting_documents &&
                   selectedRequest.supporting_documents.length > 0 && (
-                    <div className="border border-[#E2E8F0] rounded-xl overflow-hidden">
-                      <div className="bg-[#F8FAFC] px-4 py-3 border-b border-[#E2E8F0] flex items-center gap-2">
-                        <Paperclip className="h-4 w-4 text-[#2B3A9F]" />
-                        <h4 className="font-semibold text-slate-900 text-sm">
-                          Supporting Documents
-                        </h4>
-                      </div>
-                      <div className="p-4 flex flex-wrap gap-2">
+                    <div>
+                      <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-900">
+                        Supporting Documents
+                      </h4>
+                      <div className="flex flex-wrap gap-2">
                         {selectedRequest.supporting_documents.map(
                           (doc, idx) => (
                             <a
@@ -643,13 +639,13 @@ export default function PurchaseRequest({
                               href={doc}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#EEF2FF] text-[#2B3A9F] text-sm hover:bg-[#2B3A9F] hover:text-white transition-colors"
+                              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-slate-200 bg-white text-slate-700 text-xs font-medium hover:border-slate-300 hover:bg-slate-50 transition-all duration-200"
                             >
-                              <FileText className="h-3.5 w-3.5" />
-                              <span className="truncate max-w-[200px]">
+                              <FileText className="h-3.5 w-3.5 text-slate-500" />
+                              <span className="truncate max-w-[180px]">
                                 Document {idx + 1}
                               </span>
-                              <ExternalLink className="h-3 w-3" />
+                              <ExternalLink className="h-3 w-3 text-slate-400" />
                             </a>
                           ),
                         )}
@@ -657,22 +653,23 @@ export default function PurchaseRequest({
                     </div>
                   )}
               </div>
-
-              <DialogFooter className="px-6 py-4 border-t border-[#E2E8F0] bg-[#F8FAFC] shrink-0">
-                <Button
-                  variant="outline"
-                  onClick={() => setViewDialogOpen(false)}
-                  className="border-[#E2E8F0] text-slate-700 hover:bg-white hover:text-[#2B3A9F] hover:border-[#2B3A9F]/30 transition-all w-full sm:w-auto"
-                >
-                  Close
-                </Button>
-              </DialogFooter>
-            </>
+            </div>
           ) : (
-            <div className="p-6 flex-1 flex items-center justify-center">
-              <p className="text-slate-500">No request selected</p>
+            <div className="flex-1 flex items-center justify-center p-6 bg-slate-50">
+              <p className="text-sm text-slate-500">No request selected</p>
             </div>
           )}
+
+          {/* Fixed Footer */}
+          <DialogFooter className="px-6 py-3 border-t border-slate-200 bg-white shrink-0">
+            <Button
+              variant="outline"
+              onClick={() => setViewDialogOpen(false)}
+              className="h-9 border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-all duration-200 w-full sm:w-auto"
+            >
+              Close
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
