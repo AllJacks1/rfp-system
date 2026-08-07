@@ -39,13 +39,7 @@ import {
   Printer,
 } from "lucide-react";
 import { DataTableCard, Column } from "@/app/components/cards/DataTableCard";
-import {
-  colors,
-  Item,
-  Order,
-  PurchaseOrderProps,
-  Request,
-} from "@/lib/interfaces";
+import { Item, Order, PurchaseOrderProps, Request } from "@/lib/interfaces";
 import { cn } from "@/lib/utils";
 import { useReactToPrint } from "react-to-print";
 import { PrintPurchaseOrder } from "./PrintPurchaseOrder";
@@ -328,7 +322,7 @@ export default function PurchaseOrder({
           ) : (
             <Card
               key={stat.title}
-              className="border border-slate-200 shadow-sm bg-white rounded-md hover:shadow-md hover:border-slate-300 hover:translate-y-[-1px] transition-all duration-200"
+              className="border border-slate-200 shadow-sm bg-white rounded-md hover:shadow-md hover:border-slate-300 hover:-translate-y-px transition-all duration-200"
             >
               <CardContent className="px-4 py-3">
                 <div className="flex items-center justify-between">
