@@ -1,12 +1,6 @@
 "use client";
+
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -23,7 +17,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -33,8 +26,6 @@ import {
   CreditCard,
   Trash2,
   Pencil,
-  Wallet,
-  X,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -45,9 +36,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import React, { useState, useEffect } from "react";
-import { PaymentMethod, PaymentMethodsDialogProps } from "@/lib/interfaces";
+import {
+  PaymentMethodInterface,
+  PaymentMethodsDialogProps,
+} from "@/lib/interfaces";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 export default function PaymentMethodsDialog({
   open,
@@ -57,21 +52,18 @@ export default function PaymentMethodsDialog({
 }: PaymentMethodsDialogProps) {
   const supabase = createClient();
   const [searchQuery, setSearchQuery] = useState("");
-  const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>(
-    initialPaymentMethods,
-  );
+  const [paymentMethods, setPaymentMethods] = useState<
+    PaymentMethodInterface[]
+  >(initialPaymentMethods);
   const [formOpen, setFormOpen] = useState(false);
-  const [editingMethod, setEditingMethod] = useState<PaymentMethod | null>(
-    null,
-  );
+  const [editingMethod, setEditingMethod] =
+    useState<PaymentMethodInterface | null>(null);
 
-  // Sync with external paymentMethods prop
   useEffect(() => {
     setPaymentMethods(initialPaymentMethods);
   }, [initialPaymentMethods]);
 
-  // Form state - only name, no ID input
-  const [formData, setFormData] = useState<Partial<PaymentMethod>>({
+  const [formData, setFormData] = useState<Partial<PaymentMethodInterface>>({
     name: "",
   });
 
@@ -81,13 +73,14 @@ export default function PaymentMethodsDialog({
       m.payment_method_id.includes(searchQuery),
   );
 
-  const updatePaymentMethods = (newPaymentMethods: PaymentMethod[]) => {
+  const updatePaymentMethods = (
+    newPaymentMethods: PaymentMethodInterface[],
+  ) => {
     setPaymentMethods(newPaymentMethods);
     onPaymentMethodsChange?.(newPaymentMethods);
   };
 
   const handleRemove = async (payment_method_id: string) => {
-    // Find payment method details before deletion for the toast message
     const methodToDelete = paymentMethods.find(
       (m) => m.payment_method_id === payment_method_id,
     );
@@ -119,7 +112,7 @@ export default function PaymentMethodsDialog({
     });
   };
 
-  const handleOpenForm = (method?: PaymentMethod) => {
+  const handleOpenForm = (method?: PaymentMethodInterface) => {
     if (method) {
       setEditingMethod(method);
       setFormData({ name: method.name });
@@ -189,7 +182,6 @@ export default function PaymentMethodsDialog({
 
     updatePaymentMethods(newMethods);
 
-    // Show different message if name was changed
     const nameChanged = previousName !== name;
     toast.success("Payment method updated successfully", {
       description: nameChanged
@@ -215,138 +207,149 @@ export default function PaymentMethodsDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-[700px] lg:max-w-[800px] w-full max-h-[90vh] overflow-y-auto p-6 border-t-4 border-t-rose-600">
-          <DialogHeader className="space-y-2">
-            <DialogTitle className="text-2xl flex items-center gap-2 text-rose-600">
-              <div className="p-2 rounded-lg bg-rose-50">
-                <CreditCard className="w-6 h-6 text-rose-600" />
+        <DialogContent className="sm:max-w-175 lg:max-w-200 w-full max-h-[90vh] p-0 gap-0 flex flex-col overflow-hidden border border-slate-200 rounded-md shadow-sm">
+          <DialogHeader className="px-6 py-5 border-b border-slate-200 bg-white shrink-0">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-md bg-slate-100 border border-slate-200">
+                <CreditCard className="h-5 w-5 text-slate-700" />
               </div>
-              Payment Methods
-            </DialogTitle>
-            <DialogDescription className="text-slate-500">
-              Manage payment methods for transactions.
-            </DialogDescription>
+              <div>
+                <DialogTitle className="text-xl font-semibold text-slate-900 tracking-tight">
+                  Payment Methods
+                </DialogTitle>
+                <DialogDescription className="text-sm text-slate-500 mt-0.5">
+                  Manage payment methods for transactions
+                </DialogDescription>
+              </div>
+            </div>
           </DialogHeader>
 
-          <div className="space-y-6 mt-6">
+          <div className="p-6 space-y-4 overflow-y-auto flex-1 bg-slate-50">
             {/* Header Actions */}
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center justify-between gap-3">
               <div className="relative flex-1 max-w-sm">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-rose-600" />
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
                 <Input
                   placeholder="Search payment methods..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 border-slate-200 focus:border-rose-600 focus:ring-rose-600/20"
+                  className="pl-8 h-8 text-xs bg-white border-slate-200 focus-visible:ring-1 focus-visible:ring-slate-800 focus-visible:border-slate-800"
                 />
               </div>
               <Button
-                className="bg-rose-600 hover:bg-rose-700 text-white"
+                className="h-8 bg-slate-900 hover:bg-slate-800 text-white text-xs shadow-sm transition-all duration-200"
                 onClick={() => handleOpenForm()}
               >
-                <Plus className="w-4 h-4 mr-2" />
-                Add Payment Method
+                <Plus className="h-3.5 w-3.5 mr-1.5" />
+                Add Method
               </Button>
             </div>
 
             {/* Payment Methods Table */}
-            <Card className="border-slate-200 shadow-sm">
-              <CardHeader className="bg-slate-50/50 border-b border-slate-100">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="text-lg flex items-center gap-2 text-slate-900">
-                      Payment Methods
-                      <Badge className="bg-rose-100 text-rose-700 border-rose-200 hover:bg-rose-200">
-                        {paymentMethods.length}
-                      </Badge>
-                    </CardTitle>
-                    <CardDescription className="text-slate-500 mt-1">
-                      Available payment options for transactions
-                    </CardDescription>
-                  </div>
+            <div className="border border-slate-200 rounded-md overflow-hidden bg-white">
+              {/* <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <h4 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">
+                    Payment Methods
+                  </h4>
+                  <Badge
+                    variant="outline"
+                    className="text-[10px] font-medium uppercase tracking-wider border-slate-300 text-slate-600 bg-white"
+                  >
+                    {paymentMethods.length}
+                  </Badge>
                 </div>
-              </CardHeader>
+                <p className="text-xs text-slate-400">
+                  Available payment options for transactions
+                </p>
+              </div> */}
 
-              <CardContent className="p-0">
-                <Table>
+              <div className="overflow-x-auto">
+                <Table className="border-collapse">
                   <TableHeader>
-                    <TableRow className="bg-slate-50/50 hover:bg-slate-50/50">
-                      <TableHead className="text-rose-600 font-semibold">
+                    <TableRow className="bg-slate-100 border-b border-slate-300 hover:bg-transparent">
+                      {/* <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
                         Method ID
-                      </TableHead>
-                      <TableHead className="text-rose-600 font-semibold">
+                      </TableHead> */}
+                      <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
                         Method Name
                       </TableHead>
-                      <TableHead className="w-[100px] text-rose-600 font-semibold">
+                      <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider w-20 text-center">
                         Actions
                       </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {filteredMethods.length === 0 ? (
-                      <TableRow>
-                        <TableCell
-                          colSpan={3}
-                          className="text-center text-slate-400 py-12"
-                        >
-                          <div className="flex flex-col items-center gap-2">
-                            <CreditCard className="w-8 h-8 text-slate-300" />
-                            <p>No payment methods found</p>
+                      <TableRow className="hover:bg-transparent">
+                        <TableCell colSpan={3} className="h-32 text-center">
+                          <div className="flex flex-col items-center gap-2 text-slate-400">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 bg-slate-50">
+                              <CreditCard className="h-4 w-4 text-slate-400" />
+                            </div>
+                            <p className="text-sm font-medium text-slate-600">
+                              No payment methods found
+                            </p>
+                            <p className="text-xs text-slate-400">
+                              Try adjusting your search
+                            </p>
                           </div>
                         </TableCell>
                       </TableRow>
                     ) : (
-                      filteredMethods.map((method) => (
+                      filteredMethods.map((method, idx) => (
                         <TableRow
                           key={method.payment_method_id}
-                          className="hover:bg-rose-50/50 transition-colors"
+                          className={cn(
+                            "border-b border-slate-100 last:border-0 transition-colors",
+                            idx % 2 === 0 ? "bg-white" : "bg-slate-50/70",
+                            "hover:bg-slate-100/80",
+                          )}
                         >
-                          <TableCell>
-                            <span className="font-mono font-medium text-rose-600">
+                          {/* <TableCell className="px-3 py-1.5 border-r border-slate-100">
+                            <span className="font-mono text-xs font-medium text-slate-900 tabular-nums">
                               {method.payment_method_id}
                             </span>
+                          </TableCell> */}
+                          <TableCell className="px-3 py-1.5 border-r border-slate-100">
+                            <span className="text-xs font-medium text-slate-900">
+                              {method.name}
+                            </span>
                           </TableCell>
-                          <TableCell>
-                            <div className="flex items-center gap-3">
-                              <div className="w-8 h-8 rounded-lg bg-rose-100 flex items-center justify-center text-rose-600">
-                                <Wallet className="w-4 h-4" />
-                              </div>
-                              <span className="font-medium text-slate-900">
-                                {method.name}
-                              </span>
-                            </div>
-                          </TableCell>
-                          <TableCell>
+                          <TableCell className="px-3 py-1.5 text-center">
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  className="hover:bg-rose-100 hover:text-rose-600"
+                                  className="h-7 w-7 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
                                 >
-                                  <MoreHorizontal className="w-4 h-4" />
+                                  <MoreHorizontal className="h-3.5 w-3.5" />
                                 </Button>
                               </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-40">
-                                <DropdownMenuLabel className="text-xs text-slate-500">
+                              <DropdownMenuContent
+                                align="end"
+                                className="w-36 border-slate-200 shadow-sm"
+                              >
+                                <DropdownMenuLabel className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
                                   Actions
                                 </DropdownMenuLabel>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem
-                                  className="text-slate-700 cursor-pointer hover:bg-rose-50 hover:text-rose-600"
+                                  className="text-xs text-slate-700 cursor-pointer focus:bg-slate-50 focus:text-slate-900"
                                   onClick={() => handleOpenForm(method)}
                                 >
-                                  <Pencil className="w-4 h-4 mr-2 text-rose-600" />
-                                  Edit Method
+                                  <Pencil className="h-3.5 w-3.5 mr-2 text-slate-500" />
+                                  Edit
                                 </DropdownMenuItem>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem
-                                  className="text-red-600 cursor-pointer hover:bg-red-50 hover:text-red-700"
+                                  className="text-xs text-rose-700 cursor-pointer focus:bg-rose-50 focus:text-rose-800"
                                   onClick={() =>
                                     handleRemove(method.payment_method_id)
                                   }
                                 >
-                                  <Trash2 className="w-4 h-4 mr-2" />
+                                  <Trash2 className="h-3.5 w-3.5 mr-2" />
                                   Remove
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
@@ -357,36 +360,46 @@ export default function PaymentMethodsDialog({
                     )}
                   </TableBody>
                 </Table>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
 
-      {/* Add/Edit Payment Method Form Dialog - Only Name Input */}
+      {/* Add/Edit Payment Method Form Dialog */}
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
-        <DialogContent className="sm:max-w-[400px] p-6 border-t-4 border-t-rose-600">
-          <DialogHeader className="space-y-2">
-            <DialogTitle className="text-xl flex items-center gap-2 text-rose-600">
-              <div className="p-2 rounded-lg bg-rose-50">
+        <DialogContent className="sm:max-w-120 border border-slate-200 rounded-md shadow-sm p-0 gap-0">
+          <DialogHeader className="px-6 py-5 border-b border-slate-200 bg-white rounded-t-sm">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-md bg-slate-100 border border-slate-200">
                 {editingMethod ? (
-                  <Pencil className="w-5 h-5 text-rose-600" />
+                  <Pencil className="h-4 w-4 text-slate-700" />
                 ) : (
-                  <Plus className="w-5 h-5 text-rose-600" />
+                  <Plus className="h-4 w-4 text-slate-700" />
                 )}
               </div>
-              {editingMethod ? "Edit Payment Method" : "Add Payment Method"}
-            </DialogTitle>
-            <DialogDescription className="text-slate-500">
-              {editingMethod
-                ? "Update the payment method name."
-                : "Enter a name for the new payment method."}
-            </DialogDescription>
+              <div>
+                <DialogTitle className="text-lg font-semibold text-slate-900">
+                  {editingMethod ? "Edit Payment Method" : "Add Payment Method"}
+                </DialogTitle>
+                <DialogDescription className="text-sm text-slate-500 mt-0.5">
+                  {editingMethod
+                    ? "Update the payment method name"
+                    : "Enter a name for the new payment method"}
+                </DialogDescription>
+              </div>
+            </div>
           </DialogHeader>
 
-          <form onSubmit={handleSubmit} className="space-y-4 mt-4">
-            <div className="space-y-2">
-              <Label htmlFor="name" className="text-slate-700">
+          <form
+            onSubmit={handleSubmit}
+            className="p-6 space-y-4 bg-gray-100 rounded-b-sm"
+          >
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="name"
+                className="text-xs font-medium text-slate-700 uppercase tracking-wider"
+              >
                 Method Name
               </Label>
               <Input
@@ -394,34 +407,33 @@ export default function PaymentMethodsDialog({
                 placeholder="e.g., Credit Card, Cash, Bank Transfer"
                 value={formData.name}
                 onChange={(e) => setFormData({ name: e.target.value })}
-                className="border-slate-200 focus:border-rose-600 focus:ring-rose-600/20"
+                className="h-9 bg-white border-slate-200 text-sm focus-visible:ring-1 focus-visible:ring-slate-800 focus-visible:border-slate-800"
                 required
                 autoFocus
               />
             </div>
 
-            <DialogFooter className="gap-2 mt-6">
+            <DialogFooter className="gap-2 pt-2 -mb-6.5 -mx-6.5">
               <Button
                 type="button"
                 variant="outline"
                 onClick={handleCloseForm}
-                className="border-slate-200 hover:bg-slate-50"
+                className="h-9 border-slate-200 text-slate-700 hover:bg-white hover:border-slate-300 transition-all duration-200"
               >
-                <X className="w-4 h-4 mr-2" />
                 Cancel
               </Button>
               <Button
                 type="submit"
-                className="bg-rose-600 hover:bg-rose-700 text-white"
+                className="h-9 bg-slate-900 hover:bg-slate-800 text-white transition-all duration-200"
               >
                 {editingMethod ? (
                   <>
-                    <Pencil className="w-4 h-4 mr-2" />
+                    <Pencil className="h-3.5 w-3.5 mr-1.5" />
                     Update Method
                   </>
                 ) : (
                   <>
-                    <Plus className="w-4 h-4 mr-2" />
+                    <Plus className="h-3.5 w-3.5 mr-1.5" />
                     Add Method
                   </>
                 )}

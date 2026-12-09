@@ -1,12 +1,6 @@
 "use client";
+
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -33,8 +27,6 @@ import {
   Car,
   Trash2,
   Pencil,
-  User,
-  X,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -48,6 +40,7 @@ import React, { useState, useEffect } from "react";
 import { AssetVehiclesDialogProps, Vehicle } from "@/lib/interfaces";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 export default function AssetVehiclesDialog({
   open,
@@ -61,12 +54,10 @@ export default function AssetVehiclesDialog({
   const [formOpen, setFormOpen] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
 
-  // Sync with external vehicles prop
   useEffect(() => {
     setVehicles(initialVehicles);
   }, [initialVehicles]);
 
-  // Form state
   const [formData, setFormData] = useState<Partial<Vehicle>>({
     plate_number: "",
     car_type: "",
@@ -88,7 +79,6 @@ export default function AssetVehiclesDialog({
   };
 
   const handleRemove = async (vehicle_id: string) => {
-    // Find vehicle details before deletion for the toast message
     const vehicleToDelete = vehicles.find((v) => v.vehicle_id === vehicle_id);
     const vehicleIdentifier =
       vehicleToDelete?.plate_number || vehicleToDelete?.car_type || "Vehicle";
@@ -214,7 +204,6 @@ export default function AssetVehiclesDialog({
 
     updateVehicles(newVehicles);
 
-    // Check what changed for detailed message
     const plateChanged = previousPlate !== plate_number;
     const typeChanged = previousType !== car_type;
 
@@ -254,19 +243,6 @@ export default function AssetVehiclesDialog({
     handleCloseForm();
   };
 
-  const getTypeColor = (car_type: string) => {
-    switch (car_type) {
-      case "Company":
-        return "bg-amber-100 text-amber-700 border-amber-200";
-      case "Partner":
-        return "bg-blue-100 text-blue-700 border-blue-200";
-      case "Rental":
-        return "bg-purple-100 text-purple-700 border-purple-200";
-      default:
-        return "bg-slate-100 text-slate-700";
-    }
-  };
-
   const getOwnerFullName = (vehicle: Vehicle) => {
     return `${vehicle.owners_first_name} ${vehicle.owners_last_name}`.trim();
   };
@@ -274,160 +250,169 @@ export default function AssetVehiclesDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-[900px] lg:max-w-[1000px] w-full max-h-[90vh] overflow-y-auto p-6 border-t-4 border-t-amber-600">
-          <DialogHeader className="space-y-2">
-            <DialogTitle className="text-2xl flex items-center gap-2 text-amber-600">
-              <div className="p-2 rounded-lg bg-amber-50">
-                <Car className="w-6 h-6 text-amber-600" />
+        <DialogContent className="sm:max-w-225 lg:max-w-250 w-full max-h-[90vh] p-0 gap-0 flex flex-col overflow-hidden border border-slate-200 rounded-md shadow-sm">
+          <DialogHeader className="px-6 py-5 border-b border-slate-200 bg-white shrink-0">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-md bg-slate-100 border border-slate-200">
+                <Car className="h-5 w-5 text-slate-700" />
               </div>
-              Asset Vehicles
-            </DialogTitle>
-            <DialogDescription className="text-slate-500">
-              Track and manage company or partner vehicles registered as assets.
-            </DialogDescription>
+              <div>
+                <DialogTitle className="text-xl font-semibold text-slate-900 tracking-tight">
+                  Asset Vehicles
+                </DialogTitle>
+                <DialogDescription className="text-sm text-slate-500 mt-0.5">
+                  Track and manage company or partner vehicles registered as
+                  assets
+                </DialogDescription>
+              </div>
+            </div>
           </DialogHeader>
 
-          <div className="space-y-6 mt-6">
+          <div className="p-6 space-y-4 overflow-y-auto flex-1 bg-slate-50">
             {/* Header Actions */}
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center justify-between gap-3">
               <div className="relative flex-1 max-w-sm">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-amber-600" />
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
                 <Input
                   placeholder="Search vehicles..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 border-slate-200 focus:border-amber-600 focus:ring-amber-600/20"
+                  className="pl-8 h-8 text-xs bg-white border-slate-200 focus-visible:ring-1 focus-visible:ring-slate-800 focus-visible:border-slate-800"
                 />
               </div>
               <Button
-                className="bg-amber-600 hover:bg-amber-700 text-white"
+                className="h-8 bg-slate-900 hover:bg-slate-800 text-white text-xs shadow-sm transition-all duration-200"
                 onClick={() => handleOpenForm()}
               >
-                <Plus className="w-4 h-4 mr-2" />
+                <Plus className="h-3.5 w-3.5 mr-1.5" />
                 Add Vehicle
               </Button>
             </div>
 
             {/* Vehicles Table */}
-            <Card className="border-slate-200 shadow-sm">
-              <CardHeader className="bg-slate-50/50 border-b border-slate-100">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="text-lg flex items-center gap-2 text-slate-900">
-                      Vehicle Assets
-                      <Badge className="bg-amber-100 text-amber-700 border-amber-200 hover:bg-amber-200">
-                        {vehicles.length}
-                      </Badge>
-                    </CardTitle>
-                    <CardDescription className="text-slate-500 mt-1">
-                      Company, partner, and rental vehicles
-                    </CardDescription>
-                  </div>
+            <div className="border border-slate-200 rounded-md overflow-hidden bg-white">
+              {/* <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <h4 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">
+                    Vehicle Assets
+                  </h4>
+                  <Badge
+                    variant="outline"
+                    className="text-[10px] font-medium uppercase tracking-wider border-slate-300 text-slate-600 bg-white"
+                  >
+                    {vehicles.length}
+                  </Badge>
                 </div>
-              </CardHeader>
+                <p className="text-xs text-slate-400">
+                  Company, partner, and rental vehicles
+                </p>
+              </div> */}
 
-              <CardContent className="p-0">
-                <Table>
+              <div className="overflow-x-auto">
+                <Table className="border-collapse">
                   <TableHeader>
-                    <TableRow className="bg-slate-50/50 hover:bg-slate-50/50">
-                      <TableHead className="text-amber-600 font-semibold">
+                    <TableRow className="bg-slate-100 border-b border-slate-300 hover:bg-transparent">
+                      {/* <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
                         Vehicle ID
-                      </TableHead>
-                      <TableHead className="text-amber-600 font-semibold">
+                      </TableHead> */}
+                      <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
                         Plate Number
                       </TableHead>
-                      <TableHead className="text-amber-600 font-semibold">
-                        Car Type
+                      <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
+                        Type
                       </TableHead>
-                      <TableHead className="text-amber-600 font-semibold">
+                      <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
                         Owner
                       </TableHead>
-                      <TableHead className="w-[100px] text-amber-600 font-semibold">
+                      <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider w-20 text-center">
                         Actions
                       </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {filteredVehicles.length === 0 ? (
-                      <TableRow>
-                        <TableCell
-                          colSpan={5}
-                          className="text-center text-slate-400 py-12"
-                        >
-                          <div className="flex flex-col items-center gap-2">
-                            <Car className="w-8 h-8 text-slate-300" />
-                            <p>No vehicles found</p>
+                      <TableRow className="hover:bg-transparent">
+                        <TableCell colSpan={5} className="h-32 text-center">
+                          <div className="flex flex-col items-center gap-2 text-slate-400">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 bg-slate-50">
+                              <Car className="h-4 w-4 text-slate-400" />
+                            </div>
+                            <p className="text-sm font-medium text-slate-600">
+                              No vehicles found
+                            </p>
+                            <p className="text-xs text-slate-400">
+                              Try adjusting your search
+                            </p>
                           </div>
                         </TableCell>
                       </TableRow>
                     ) : (
-                      filteredVehicles.map((vehicle) => (
+                      filteredVehicles.map((vehicle, idx) => (
                         <TableRow
                           key={vehicle.vehicle_id}
-                          className="hover:bg-amber-50/50 transition-colors"
+                          className={cn(
+                            "border-b border-slate-100 last:border-0 transition-colors",
+                            idx % 2 === 0 ? "bg-white" : "bg-slate-50/70",
+                            "hover:bg-slate-100/80",
+                          )}
                         >
-                          <TableCell>
-                            <span className="font-mono font-medium text-amber-600">
+                          {/* <TableCell className="px-3 py-1.5 border-r border-slate-100">
+                            <span className="font-mono text-xs font-medium text-slate-900 tabular-nums">
                               {vehicle.vehicle_id}
                             </span>
-                          </TableCell>
-                          <TableCell>
-                            <Badge
-                              variant="outline"
-                              className="font-mono text-amber-600 border-amber-300"
-                            >
+                          </TableCell> */}
+                          <TableCell className="px-3 py-1.5 border-r border-slate-100">
+                            <span className="font-mono text-xs font-medium text-slate-900 tabular-nums uppercase">
                               {vehicle.plate_number}
-                            </Badge>
+                            </span>
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="px-3 py-1.5 border-r border-slate-100">
                             <Badge
                               variant="outline"
-                              className={getTypeColor(vehicle.car_type)}
+                              className="text-[10px] font-medium uppercase tracking-wider border-slate-300 text-slate-600 bg-slate-50"
                             >
                               {vehicle.car_type}
                             </Badge>
                           </TableCell>
-                          <TableCell>
-                            <div className="flex items-center gap-2">
-                              <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600">
-                                <User className="w-4 h-4" />
-                              </div>
-                              <span className="text-slate-900">
-                                {getOwnerFullName(vehicle)}
-                              </span>
-                            </div>
+                          <TableCell className="px-3 py-1.5 border-r border-slate-100">
+                            <span className="text-xs font-medium text-slate-900">
+                              {getOwnerFullName(vehicle)}
+                            </span>
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="px-3 py-1.5 text-center">
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  className="hover:bg-amber-100 hover:text-amber-600"
+                                  className="h-7 w-7 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
                                 >
-                                  <MoreHorizontal className="w-4 h-4" />
+                                  <MoreHorizontal className="h-3.5 w-3.5" />
                                 </Button>
                               </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-40">
-                                <DropdownMenuLabel className="text-xs text-slate-500">
+                              <DropdownMenuContent
+                                align="end"
+                                className="w-36 border-slate-200 shadow-sm"
+                              >
+                                <DropdownMenuLabel className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
                                   Actions
                                 </DropdownMenuLabel>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem
-                                  className="text-slate-700 cursor-pointer hover:bg-amber-50 hover:text-amber-600"
+                                  className="text-xs text-slate-700 cursor-pointer focus:bg-slate-50 focus:text-slate-900"
                                   onClick={() => handleOpenForm(vehicle)}
                                 >
-                                  <Pencil className="w-4 h-4 mr-2 text-amber-600" />
-                                  Edit Vehicle
+                                  <Pencil className="h-3.5 w-3.5 mr-2 text-slate-500" />
+                                  Edit
                                 </DropdownMenuItem>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem
-                                  className="text-red-600 cursor-pointer hover:bg-red-50 hover:text-red-700"
+                                  className="text-xs text-rose-700 cursor-pointer focus:bg-rose-50 focus:text-rose-800"
                                   onClick={() =>
                                     handleRemove(vehicle.vehicle_id)
                                   }
                                 >
-                                  <Trash2 className="w-4 h-4 mr-2" />
+                                  <Trash2 className="h-3.5 w-3.5 mr-2" />
                                   Remove
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
@@ -438,36 +423,46 @@ export default function AssetVehiclesDialog({
                     )}
                   </TableBody>
                 </Table>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
 
       {/* Add/Edit Vehicle Form Dialog */}
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
-        <DialogContent className="sm:max-w-[500px] p-6 border-t-4 border-t-amber-600">
-          <DialogHeader className="space-y-2">
-            <DialogTitle className="text-xl flex items-center gap-2 text-amber-600">
-              <div className="p-2 rounded-lg bg-amber-50">
+        <DialogContent className="sm:max-w-120 border border-slate-200 rounded-md shadow-sm p-0 gap-0">
+          <DialogHeader className="px-6 py-5 border-b border-slate-200 bg-white rounded-t-sm">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-md bg-slate-100 border border-slate-200">
                 {editingVehicle ? (
-                  <Pencil className="w-5 h-5 text-amber-600" />
+                  <Pencil className="h-4 w-4 text-slate-700" />
                 ) : (
-                  <Plus className="w-5 h-5 text-amber-600" />
+                  <Plus className="h-4 w-4 text-slate-700" />
                 )}
               </div>
-              {editingVehicle ? "Edit Vehicle" : "Add New Vehicle"}
-            </DialogTitle>
-            <DialogDescription className="text-slate-500">
-              {editingVehicle
-                ? "Update the vehicle details below."
-                : "Fill in the details to register a new vehicle."}
-            </DialogDescription>
+              <div>
+                <DialogTitle className="text-lg font-semibold text-slate-900">
+                  {editingVehicle ? "Edit Vehicle" : "Add New Vehicle"}
+                </DialogTitle>
+                <DialogDescription className="text-sm text-slate-500 mt-0.5">
+                  {editingVehicle
+                    ? "Update the vehicle details below"
+                    : "Fill in the details to register a new vehicle"}
+                </DialogDescription>
+              </div>
+            </div>
           </DialogHeader>
 
-          <form onSubmit={handleSubmit} className="space-y-4 mt-4">
-            <div className="space-y-2">
-              <Label htmlFor="plate_number" className="text-slate-700">
+          <form
+            onSubmit={handleSubmit}
+            className="p-6 space-y-4 bg-gray-100 rounded-b-sm"
+          >
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="plate_number"
+                className="text-xs font-medium text-slate-700 uppercase tracking-wider"
+              >
                 Plate Number
               </Label>
               <Input
@@ -480,13 +475,16 @@ export default function AssetVehiclesDialog({
                     plate_number: e.target.value,
                   }))
                 }
-                className="border-slate-200 focus:border-amber-600 focus:ring-amber-600/20 font-mono uppercase"
+                className="h-9 bg-white border-slate-200 text-sm font-mono uppercase focus-visible:ring-1 focus-visible:ring-slate-800 focus-visible:border-slate-800"
                 required
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="car_type" className="text-slate-700">
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="car_type"
+                className="text-xs font-medium text-slate-700 uppercase tracking-wider"
+              >
                 Car Type
               </Label>
               <Input
@@ -499,15 +497,18 @@ export default function AssetVehiclesDialog({
                     car_type: e.target.value,
                   }))
                 }
-                className="border-slate-200 focus:border-amber-600 focus:ring-amber-600/20"
+                className="h-9 bg-white border-slate-200 text-sm focus-visible:ring-1 focus-visible:ring-slate-800 focus-visible:border-slate-800"
                 required
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="owners_first_name" className="text-slate-700">
-                  Owner's First Name
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label
+                  htmlFor="owners_first_name"
+                  className="text-xs font-medium text-slate-700 uppercase tracking-wider"
+                >
+                  First Name
                 </Label>
                 <Input
                   id="owners_first_name"
@@ -519,14 +520,17 @@ export default function AssetVehiclesDialog({
                       owners_first_name: e.target.value,
                     }))
                   }
-                  className="border-slate-200 focus:border-amber-600 focus:ring-amber-600/20"
+                  className="h-9 bg-white border-slate-200 text-sm focus-visible:ring-1 focus-visible:ring-slate-800 focus-visible:border-slate-800"
                   required
                 />
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="owners_last_name" className="text-slate-700">
-                  Owner's Last Name
+              <div className="space-y-1.5">
+                <Label
+                  htmlFor="owners_last_name"
+                  className="text-xs font-medium text-slate-700 uppercase tracking-wider"
+                >
+                  Last Name
                 </Label>
                 <Input
                   id="owners_last_name"
@@ -538,34 +542,33 @@ export default function AssetVehiclesDialog({
                       owners_last_name: e.target.value,
                     }))
                   }
-                  className="border-slate-200 focus:border-amber-600 focus:ring-amber-600/20"
+                  className="h-9 bg-white border-slate-200 text-sm focus-visible:ring-1 focus-visible:ring-slate-800 focus-visible:border-slate-800"
                   required
                 />
               </div>
             </div>
 
-            <DialogFooter className="gap-2 mt-6">
+            <DialogFooter className="gap-2 pt-2 -mb-6.5 -mx-6.5">
               <Button
                 type="button"
                 variant="outline"
                 onClick={handleCloseForm}
-                className="border-slate-200 hover:bg-slate-50"
+                className="h-9 border-slate-200 text-slate-700 hover:bg-white hover:border-slate-300 transition-all duration-200"
               >
-                <X className="w-4 h-4 mr-2" />
                 Cancel
               </Button>
               <Button
                 type="submit"
-                className="bg-amber-600 hover:bg-amber-700 text-white"
+                className="h-9 bg-slate-900 hover:bg-slate-800 text-white transition-all duration-200"
               >
                 {editingVehicle ? (
                   <>
-                    <Pencil className="w-4 h-4 mr-2" />
+                    <Pencil className="h-3.5 w-3.5 mr-1.5" />
                     Update Vehicle
                   </>
                 ) : (
                   <>
-                    <Plus className="w-4 h-4 mr-2" />
+                    <Plus className="h-3.5 w-3.5 mr-1.5" />
                     Add Vehicle
                   </>
                 )}

@@ -21,6 +21,8 @@ import {
   BarChart3,
   XCircle,
   LucideIcon,
+  ChevronRight,
+  Clock,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -75,9 +77,6 @@ interface ModuleConfig {
   title: string;
   href: string;
   icon: LucideIcon;
-  color: string;
-  bgColor: string;
-  borderColor: string;
   description: string;
 }
 
@@ -89,6 +88,7 @@ interface ModuleStats {
 }
 
 // --- Static Configuration ---
+// Corporate: removed per-module colors. One system.
 
 const MODULES: ModuleConfig[] = [
   {
@@ -96,9 +96,6 @@ const MODULES: ModuleConfig[] = [
     title: "Requests for Payment",
     href: "/home/finance/request-for-payment",
     icon: CreditCard,
-    color: "text-cyan-600",
-    bgColor: "bg-cyan-50",
-    borderColor: "border-cyan-500",
     description: "Payment approvals and processing",
   },
   {
@@ -106,9 +103,6 @@ const MODULES: ModuleConfig[] = [
     title: "Liquidation",
     href: "/home/finance/liquidation",
     icon: Receipt,
-    color: "text-rose-600",
-    bgColor: "bg-rose-50",
-    borderColor: "border-rose-500",
     description: "Expense reimbursements pending",
   },
   {
@@ -116,9 +110,6 @@ const MODULES: ModuleConfig[] = [
     title: "Service Orders",
     href: "/home/finance/service-orders",
     icon: CheckCircle2,
-    color: "text-amber-600",
-    bgColor: "bg-amber-50",
-    borderColor: "border-amber-500",
     description: "Ongoing service agreements",
   },
   {
@@ -126,9 +117,6 @@ const MODULES: ModuleConfig[] = [
     title: "Purchase Orders",
     href: "/home/finance/purchase-orders",
     icon: ClipboardList,
-    color: "text-emerald-600",
-    bgColor: "bg-emerald-50",
-    borderColor: "border-emerald-500",
     description: "Active orders awaiting delivery",
   },
   {
@@ -136,9 +124,6 @@ const MODULES: ModuleConfig[] = [
     title: "Service Requests",
     href: "/home/finance/service-requests",
     icon: FileText,
-    color: "text-violet-600",
-    bgColor: "bg-violet-50",
-    borderColor: "border-violet-500",
     description: "Service approvals and scheduling",
   },
   {
@@ -146,14 +131,11 @@ const MODULES: ModuleConfig[] = [
     title: "Purchase Requests",
     href: "/home/finance/purchase-requests",
     icon: ShoppingCart,
-    color: "text-[#2B3A9F]",
-    bgColor: "bg-[#2B3A9F]/10",
-    borderColor: "border-[#2B3A9F]",
     description: "Pending approvals and new requests",
   },
 ];
 
-// --- Helpers ---
+// --- Helpers (unchanged logic) ---
 
 function getModuleStats(summary: ModuleSummary, key: ModuleKey): ModuleStats {
   return {
@@ -206,26 +188,25 @@ function StatCard({
 }) {
   if (variant === "primary") {
     return (
-      <Card className="border-0 shadow-sm bg-gradient-to-br from-[#2B3A9F] to-[#1e2a6f] text-white overflow-hidden relative">
-        <div className="absolute top-0 right-0 p-8 opacity-10">
-          <Icon className="h-24 w-24" />
-        </div>
-        <CardContent className="p-6 relative z-10">
+      <Card className="border border-slate-200 shadow-sm bg-slate-900 text-white rounded-md overflow-hidden">
+        <CardContent className="p-4">
           <div className="flex justify-between items-start">
-            <div>
-              <p className="text-blue-100 text-sm font-medium mb-1">{title}</p>
-              <p className="text-4xl font-bold">{value}</p>
+            <div className="space-y-1">
+              <p className="text-slate-400 text-xs font-medium uppercase tracking-wider">
+                {title}
+              </p>
+              <p className="text-3xl font-semibold tabular-nums">{value}</p>
               {badge && (
                 <Badge
                   variant="secondary"
-                  className="bg-white/20 text-white border-0 mt-3"
+                  className="bg-slate-700 text-slate-200 border-0 mt-2 text-xs font-normal"
                 >
                   {badge}
                 </Badge>
               )}
             </div>
-            <div className="p-3 bg-white/20 rounded-xl backdrop-blur-sm">
-              <Icon className="h-6 w-6 text-white" />
+            <div className="p-2.5 bg-slate-800 rounded-md border border-slate-700">
+              <Icon className="h-5 w-5 text-slate-300" />
             </div>
           </div>
         </CardContent>
@@ -235,18 +216,28 @@ function StatCard({
 
   const isPositive = title.includes("Approved");
   return (
-    <Card className="border-0 shadow-sm bg-white">
-      <CardContent className="p-6">
+    <Card className="border border-slate-200 shadow-sm bg-white rounded-md">
+      <CardContent className="p-4">
         <div className="flex justify-between items-start">
-          <div>
-            <p className="text-slate-500 text-sm font-medium mb-1">{title}</p>
-            <p className="text-4xl font-bold text-slate-900">{value}</p>
+          <div className="space-y-1">
+            <p className="text-slate-500 text-xs font-medium uppercase tracking-wider">
+              {title}
+            </p>
+            <p className="text-3xl font-semibold text-slate-900 tabular-nums">
+              {value}
+            </p>
           </div>
           <div
-            className={`p-3 rounded-xl ${isPositive ? "bg-emerald-50" : "bg-rose-50"}`}
+            className={`p-2.5 rounded-md border ${
+              isPositive
+                ? "bg-emerald-50 border-emerald-200"
+                : "bg-rose-50 border-rose-200"
+            }`}
           >
             <Icon
-              className={`h-6 w-6 ${isPositive ? "text-emerald-600" : "text-rose-600"}`}
+              className={`h-5 w-5 ${
+                isPositive ? "text-emerald-700" : "text-rose-700"
+              }`}
             />
           </div>
         </div>
@@ -263,72 +254,65 @@ function ModuleCard({
   stats: ModuleStats;
 }) {
   const approvedPct = calcApprovalRate(stats);
-  const pendingPct =
-    stats.total > 0 ? Math.round((stats.pending / stats.total) * 100) : 0;
-  const rejectedPct =
-    stats.total > 0 ? Math.round((stats.rejected / stats.total) * 100) : 0;
 
   return (
-    <Link href={config.href} className="group">
-      <Card className="h-full border-0 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 transition-all duration-300 bg-white overflow-hidden">
-        <div
-          className={`h-1 w-full ${config.borderColor} opacity-0 group-hover:opacity-100 transition-opacity`}
-        />
+    <Link href={config.href} className="group block">
+      <Card className="h-full border border-slate-200 shadow-sm hover:shadow-md hover:border-slate-300 transition-all duration-200 bg-white rounded-md group-hover:translate-y-[-1px]">
         <CardContent className="p-5">
-          <div
-            className={`p-3 rounded-xl ${config.bgColor} w-fit mb-4 transition-transform group-hover:scale-110 duration-300`}
-          >
-            <config.icon className={`h-5 w-5 ${config.color}`} />
+          <div className="flex items-start justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-slate-100 rounded-md border border-slate-200">
+                <config.icon className="h-4 w-4 text-slate-700" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-slate-900 text-sm leading-tight group-hover:text-blue-900 transition-colors">
+                  {config.title}
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {config.description}
+                </p>
+              </div>
+            </div>
+            <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-slate-500 transition-colors" />
           </div>
 
-          <h3 className="font-semibold text-slate-900 mb-1 group-hover:text-[#2B3A9F] transition-colors text-lg">
-            {config.title}
-          </h3>
-          <p className="text-sm text-slate-500 mb-4 line-clamp-1">
-            {config.description}
-          </p>
-
-          <div className="flex items-baseline gap-1 mb-4">
-            <span className="text-3xl font-bold text-slate-900">
-              {stats.total}
-            </span>
-            <span className="text-sm text-slate-400">total</span>
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex justify-between text-xs font-medium">
-              <span className="text-slate-500">{stats.pending} pending</span>
-              <span className="text-emerald-600">{approvedPct}% approved</span>
+          <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-100">
+            <div>
+              <p className="text-xs text-slate-500 mb-0.5">Total</p>
+              <p className="text-lg font-semibold text-slate-900 tabular-nums">
+                {stats.total}
+              </p>
             </div>
-            <div className="flex gap-1 h-2 rounded-full overflow-hidden bg-slate-100">
-              <div
-                className="bg-emerald-500 transition-all duration-500"
-                style={{ width: `${approvedPct}%` }}
-              />
-              <div
-                className="bg-amber-400 transition-all duration-500"
-                style={{ width: `${pendingPct}%` }}
-              />
-              <div
-                className="bg-rose-400 transition-all duration-500"
-                style={{ width: `${rejectedPct}%` }}
-              />
+            <div>
+              <p className="text-xs text-slate-500 mb-0.5">Pending</p>
+              <p className="text-lg font-semibold text-amber-700 tabular-nums">
+                {stats.pending}
+              </p>
             </div>
-            <div className="flex justify-between text-[10px] text-slate-400 pt-1">
-              <span className="flex items-center gap-1">
-                <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />{" "}
-                Approved
-              </span>
-              <span className="flex items-center gap-1">
-                <div className="w-1.5 h-1.5 rounded-full bg-amber-400" />{" "}
-                Pending
-              </span>
-              <span className="flex items-center gap-1">
-                <div className="w-1.5 h-1.5 rounded-full bg-rose-400" />{" "}
-                Rejected
-              </span>
+            <div>
+              <p className="text-xs text-slate-500 mb-0.5">Approved</p>
+              <p className="text-lg font-semibold text-emerald-700 tabular-nums">
+                {stats.approved}
+              </p>
             </div>
           </div>
+
+          {stats.total > 0 && (
+            <div className="mt-4">
+              <div className="flex justify-between text-[11px] text-slate-500 mb-1.5">
+                <span>Approval rate</span>
+                <span className="font-medium text-slate-700">
+                  {approvedPct}%
+                </span>
+              </div>
+              <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-slate-700 rounded-full transition-all duration-500"
+                  style={{ width: `${approvedPct}%` }}
+                />
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
     </Link>
@@ -336,42 +320,53 @@ function ModuleCard({
 }
 
 function ActivityRow({ activity }: { activity: RecentActivity }) {
-  const statusColors: Record<string, string> = {
-    approved: "bg-emerald-500",
-    rejected: "bg-rose-500",
-    pending: "bg-amber-500",
+  const statusMeta: Record<string, { dot: string; label: string }> = {
+    approved: { dot: "bg-emerald-600", label: "text-emerald-700" },
+    rejected: { dot: "bg-rose-600", label: "text-rose-700" },
+    pending: { dot: "bg-amber-500", label: "text-amber-700" },
+  };
+
+  const meta = statusMeta[activity.status] || {
+    dot: "bg-slate-400",
+    label: "text-slate-600",
   };
 
   const initials = activity.user
     .split(" ")
     .map((n) => n[0])
     .join("")
-    .toUpperCase();
+    .toUpperCase()
+    .slice(0, 2);
 
   return (
-    <div className="flex items-start gap-3 p-3 rounded-xl hover:bg-slate-50 transition-colors group cursor-pointer">
-      <div className="mt-1">
-        <div
-          className={`w-2.5 h-2.5 rounded-full ring-2 ring-white ${statusColors[activity.status] || "bg-slate-400"}`}
-        />
-      </div>
-      <div className="flex-1 min-w-0">
-        <div className="flex justify-between items-start mb-1">
-          <p className="text-sm font-semibold text-slate-900 group-hover:text-[#2B3A9F] transition-colors">
-            {activity.id}
-          </p>
-          <span className="text-xs text-slate-400 font-medium">
-            {getRelativeTime(activity.created_at)}
-          </span>
-        </div>
-        <p className="text-xs text-slate-500 mb-2 font-medium">
-          {activity.type}
-        </p>
-        <div className="flex items-center gap-1.5">
-          <div className="w-5 h-5 rounded-full bg-slate-200 flex items-center justify-center text-[10px] font-semibold text-slate-600">
-            {initials}
+    <div className="flex items-center gap-3 py-2 border-b border-slate-100 last:border-0 hover:bg-slate-50/50 transition-colors">
+      <div className={`w-2 h-2 rounded-full ${meta.dot} shrink-0`} />
+
+      <div className="flex-1 min-w-0 grid grid-cols-[1fr_auto] gap-4 items-center">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 mb-0.5">
+            <p className="text-sm font-medium text-slate-900 truncate">
+              {activity.id}
+            </p>
+            <span
+              className={`text-[10px] font-medium uppercase tracking-wider ${meta.label}`}
+            >
+              {activity.status}
+            </span>
           </div>
-          <span className="text-xs text-slate-600">{activity.user}</span>
+          <p className="text-xs text-slate-500">{activity.type}</p>
+        </div>
+
+        <div className="text-right shrink-0">
+          <p className="text-xs text-slate-400 font-medium">
+            {getRelativeTime(activity.created_at)}
+          </p>
+          <div className="flex items-center justify-end gap-1.5 mt-1">
+            <div className="w-4 h-4 rounded-full bg-slate-200 flex items-center justify-center text-[9px] font-bold text-slate-600">
+              {initials}
+            </div>
+            <span className="text-[11px] text-slate-500">{activity.user}</span>
+          </div>
         </div>
       </div>
     </div>
@@ -384,7 +379,6 @@ export default function Dashboard({
   moduleSummary,
   recentActivities,
 }: DashboardProps) {
-  // Calculate totals from flat moduleSummary
   const totals = MODULES.reduce(
     (acc, mod) => {
       const stats = getModuleStats(moduleSummary, mod.key);
@@ -407,28 +401,13 @@ export default function Dashboard({
       : 0;
 
   return (
-    <div className="min-h-screen bg-slate-50/50 p-6 md:p-8">
-      {/* Header */}
-      <div className="flex items-center gap-4 mb-8">
-        <div className="p-3 bg-[#2B3A9F]/10 rounded-2xl">
-          <BarChart3 className="h-8 w-8 text-[#2B3A9F]" />
-        </div>
-        <div>
-          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
-            Dashboard
-          </h1>
-          <p className="text-slate-500 mt-1">
-            Overview of all financial operations and pending approvals
-          </p>
-        </div>
-      </div>
-
+    <div className="min-h-screen bg-slate-50 p-6 md:p-8">
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-4">
         <StatCard
           title="Pending Approvals"
           value={totals.pending}
-          icon={Wallet}
+          icon={Clock}
           variant="primary"
           badge={`${approvalRate}% approval rate`}
         />
@@ -458,37 +437,31 @@ export default function Dashboard({
         </div>
 
         {/* Sidebar */}
-        <Card className="border-0 shadow-sm bg-white h-fit">
-          <CardHeader className="pb-4">
+        <Card className="border border-slate-200 shadow-sm bg-white rounded-md h-fit">
+          <CardHeader className="pb-0 border-b border-slate-100">
             <div className="flex justify-between items-center">
               <div>
-                <CardTitle className="text-lg font-semibold text-slate-900">
+                <CardTitle className="text-sm font-semibold text-slate-900 uppercase tracking-wider">
                   Recent Activity
                 </CardTitle>
                 <CardDescription className="text-xs mt-0.5">
-                  Latest transactions
+                  Latest transactions across modules
                 </CardDescription>
               </div>
               <Badge
-                variant="secondary"
-                className="bg-[#2B3A9F]/10 text-[#2B3A9F] border-0 font-medium"
+                variant="outline"
+                className="text-[10px] font-medium uppercase tracking-wider border-slate-300 text-slate-600"
               >
                 Live
               </Badge>
             </div>
           </CardHeader>
-          <CardContent>
-            <div className="space-y-1">
+          <CardContent className="p-4 pt-0">
+            <div>
               {recentActivities.map((activity, idx) => (
                 <ActivityRow key={idx} activity={activity} />
               ))}
             </div>
-            {/* <Button
-              variant="ghost"
-              className="w-full mt-4 text-[#2B3A9F] hover:bg-[#2B3A9F]/5 font-medium"
-            >
-              View All Activity
-            </Button> */}
           </CardContent>
         </Card>
       </div>

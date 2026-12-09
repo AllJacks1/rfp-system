@@ -121,11 +121,12 @@ export default function Authentication() {
         permissions: userPermissions,
       };
 
-      if (rememberMe) {
+     // if (rememberMe) {
         localStorage.setItem("userCache", JSON.stringify(cacheData));
-      } else {
-        sessionStorage.setItem("userCache", JSON.stringify(cacheData));
-      }
+        //console.log("User data cached in localStorage", cacheData);
+      // } else {
+      //   sessionStorage.setItem("userCache", JSON.stringify(cacheData));
+      // }
 
       // 6️⃣ Show success toast and redirect
       toast.success("Welcome back!", {

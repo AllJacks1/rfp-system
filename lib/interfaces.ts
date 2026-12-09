@@ -35,12 +35,6 @@ export interface SelectedRequest {
   description: string;
 }
 
-export interface InfoItemProps {
-  label: string;
-  value: React.ReactNode;
-  className?: string;
-}
-
 export interface User {
   id: string;
   username?: string;
@@ -200,15 +194,13 @@ export interface FinanceSettingsProps {
   vehicles: Vehicle[];
   vendors: Vendor[];
   banks: Bank[];
-  methods: PaymentMethod[];
+  methods: PaymentMethodInterface[];
 }
 
 export interface FinanceCardProps {
   title: string;
   description: string;
   icon: React.ElementType;
-  color: string;
-  bgColor: string;
   count?: string;
   onClick?: () => void;
 }
@@ -278,7 +270,7 @@ export interface BanksDialogProps {
   onBanksChange?: (banks: Bank[]) => void;
 }
 
-export interface PaymentMethod {
+export interface PaymentMethodInterface {
   payment_method_id: string;
   name: string;
 }
@@ -286,8 +278,8 @@ export interface PaymentMethod {
 export interface PaymentMethodsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  paymentMethods: PaymentMethod[];
-  onPaymentMethodsChange?: (paymentMethods: PaymentMethod[]) => void;
+  paymentMethods: PaymentMethodInterface[];
+  onPaymentMethodsChange?: (paymentMethods: PaymentMethodInterface[]) => void;
 }
 
 // Permission Types
@@ -328,7 +320,6 @@ export interface RolePermissionsDialogProps {
   userName: string;
   onPermissionsChange?: (permissions: PermissionPage[]) => void;
 }
-
 
 export interface ServiceItem {
   id: number;
@@ -372,7 +363,8 @@ export interface Request {
   status: string;
   requested_by: string;
   prepared_at?: string;
-  created_on?: string;
+  created_at?: string;
+  rejection_reason?: string;
 }
 
 export interface Item {
@@ -441,6 +433,7 @@ export interface Order {
   journal_entries?: JournalEntry[];
   approved_by?: string;
   approved_on?: string;
+  rejection_reason?: string;
 }
 
 export interface ReviewOrderProps {
@@ -513,21 +506,24 @@ export const statusConfig: Record<
     icon: AlertCircle,
     label: "Submitted",
   },
-  for_review: { // ← ADD THIS (snake_case version)
+  for_review: {
+    // ← ADD THIS (snake_case version)
     color: "text-[#8B5CF6]", // Purple for "needs attention"
     bgColor: "bg-[#EDE9FE]",
     borderColor: "border-[#C4B5FD]",
     icon: AlertCircle,
     label: "For Review",
   },
-  "for review": { // ← ADD THIS (space version, if your data has it this way)
+  "for review": {
+    // ← ADD THIS (space version, if your data has it this way)
     color: "text-[#8B5CF6]",
     bgColor: "bg-[#EDE9FE]",
     borderColor: "border-[#C4B5FD]",
     icon: AlertCircle,
     label: "For Review",
   },
-  forReview: { // ← ADD THIS (camelCase version, just in case)
+  forReview: {
+    // ← ADD THIS (camelCase version, just in case)
     color: "text-[#8B5CF6]",
     bgColor: "bg-[#EDE9FE]",
     borderColor: "border-[#C4B5FD]",
@@ -605,8 +601,10 @@ export interface PurchaseRequestPageProps {
 export interface RequestForPaymentProps {
   orders: Order[];
   rfps: RequestForPaymentInterface[];
+  rfpExportData?: any[];
   onApprove?: (id: string) => Promise<void> | void;
   onReject?: (id: string) => Promise<void> | void;
+  onCancel?: (id: string) => Promise<void> | void;
   module: string;
 }
 
@@ -649,6 +647,8 @@ export interface RequestForPaymentInterface {
 
   rfp_number: string;
 
+  description: string;
+
   payable_to: string;
   payment_method: string;
 
@@ -668,6 +668,15 @@ export interface RequestForPaymentInterface {
   total_payable: string;
 
   line_items: RFPLineItem[];
+  supporting_documents?: string[];
+
+  vehicle?: {
+    car_type: string;
+    plate_number: string;
+    owners_first_name: string;
+    owners_last_name: string;
+  } | null;
+  journal_entries?: JEnt[];
 }
 
 export interface LiquidationPageProps {
@@ -698,6 +707,12 @@ export type LiquidationEntry = {
   amount: number;
 };
 
+type JEnt = {
+  amount: number;
+  entryType: "debit" | "credit";
+  accountTitle: string;
+};
+
 export type LiquidationInterface = {
   id: string;
   created_at: string;
@@ -715,6 +730,18 @@ export type LiquidationInterface = {
   status: string;
   approved_date: string | null;
   approved_by: string | null;
+  supporting_documents?: string[];
+  vehicle?: {
+    plate_number: string;
+    car_type: string;
+    owners_first_name: string;
+    owners_last_name: string;
+  } | null;
+  journal_entries: {
+    amount: number;
+    entryType: "debit" | "credit";
+    accountTitle: string;
+  };
 };
 
 export interface CreateUserPayload {
@@ -782,3 +809,143 @@ export interface HomePageClientProps {
   moduleSummary: ModuleSummary;
   recentActivities: RecentActivity[];
 }
+export interface Booking {
+  id: string;
+  reference: string;
+  requester: string;
+  department: string;
+  vehicleType: string;
+  vehicleId: string;
+  destination: string;
+  purpose: string;
+  startDate: string;
+  endDate: string;
+  passengers: number;
+  status: "pending" | "approved" | "rejected";
+  requestedAt: string;
+  approver?: string;
+  approvedAt?: string;
+  rejectionReason?: string;
+}
+
+export interface StatCardProps {
+  title: string;
+  value: number;
+  icon: React.ReactNode;
+  trend?: string;
+  variant: "default" | "pending" | "approved" | "rejected";
+}
+
+export type ComputationMode = "with-driver" | "without-driver";
+export type VehicleCategory =
+  | "compact"
+  | "sedan"
+  | "mpv"
+  | "suv"
+  | "pickup"
+  | "wagon"
+  | "van";
+export type Timeframe = "8h" | "12h" | "24h";
+export type Classification = "primo" | "budget-mile" | "premium";
+export type FuelSetup = "all-in" | "renter";
+export type TripType = "round-trip" | "pickup-dropoff" | "airport-transfer";
+export type EventType = "regular" | "holiday";
+export type ClientType = "individual" | "corporate";
+export type Coverage = "davao" | "region" | "mindanao";
+export type DrivingTerm = "long-term-parking" | "back-forth";
+export type FuelType = "diesel" | "gasoline";
+
+export type PaymentMethod = [];
+
+export interface BaseFormState {
+  vehicleCategory: VehicleCategory | "";
+  timeframe: Timeframe | "";
+  classification: Classification | "";
+  startDate: string;
+  endDate: string;
+  additionalHours: number;
+  distance: number;
+
+  /** Flat security deposit amount (₱), shown as separate line item */
+  deposit: string;
+
+  /** Percentage applied to the main subtotal */
+  discountPercent: string;
+
+  /** If card, add 3.5% terminal fee */
+  paymentMethod: ("cash" | "card")[];
+
+  beyondOperatingHours: boolean;
+  includeDepositInTerminalFee: boolean;
+  reservationFee: string;
+  cdw: boolean;
+  deliveryFee?: string | null;
+  pickupFee?: string | null;
+  subtotal: string;
+  overallTotal: string;
+}
+
+export interface WithDriverForm extends BaseFormState {
+  fuelSetup: FuelSetup | "";
+  tripType: TripType | "";
+  eventType: EventType | "";
+  clientType: ClientType | "";
+  coverage: Coverage | "";
+  drivingTerm: DrivingTerm | "";
+  accommodationFee: number;
+  mealFee: number;
+  fuelType: FuelType | "";
+  fuelPrice: number;
+}
+
+export interface QuotationLineItem {
+  label: string;
+  value: number;
+  isDeduction?: boolean;
+  isHighlight?: boolean;
+  isSubtotal?: boolean;
+  isTotal?: boolean;
+  note?: string;
+  icon?: React.ReactNode;
+}
+
+export interface QuotationResult {
+  lineItems: QuotationLineItem[];
+  operationalDetails: { label: string; value: string }[];
+  mode: ComputationMode;
+}
+
+export type QuotationInsert = {
+  quotation_type: string;
+  vehicle_category: string;
+  timeframe: string;
+  classification: string;
+  start_date?: string;
+  end_date?: string;
+  cdw: boolean;
+  beyond_operating_hours: boolean;
+  additional_hours?: string;
+  excess_mileage?: string;
+  deposit?: string;
+  discount?: string;
+  payment_method: string;
+  fuel_setup?: string;
+  trip_type?: string;
+  event_type?: string;
+  client_type?: string;
+  coverage_area?: string;
+  driving_term?: string;
+  accommodation_fee?: string;
+  meal_fee?: string;
+  fuel_type?: string;
+  fuel_price?: string;
+  quoted_by?: string | null;
+  rental_rate: string;
+  carwash_fee: string;
+  delivery_fee: string;
+  pickup_fee: string;
+  night_differential: string;
+  reservation_fee: string;
+  subtotal: string;
+  overall_total: string;
+};

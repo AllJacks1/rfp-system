@@ -1,8 +1,8 @@
 "use client";
+
 import {
   Card,
   CardContent,
-  CardHeader,
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
@@ -28,8 +28,7 @@ interface SettingsCardProps {
   description: string;
   icon: React.ElementType;
   href?: string;
-  color: string;
-  bgColor: string;
+  count?: string;
   onClick?: () => void;
 }
 
@@ -52,66 +51,68 @@ const Settings = ({
   const settingsCategories: SettingsCardProps[] = [
     {
       title: "User Account Settings",
-      description: "Manage your user accounts",
+      description: "Manage user accounts, access, and profiles",
       icon: User,
-      color: "text-[#2B3A9F]",
-      bgColor: "bg-[#2B3A9F]/10",
+      count: users?.length != null ? String(users.length) : undefined,
       onClick: () => setAccountDialogOpen(true),
     },
     {
       title: "Company Settings",
-      description: "Configure company information",
+      description: "Configure company information and details",
       icon: Building2,
-      color: "text-[#2B3A9F]",
-      bgColor: "bg-[#2B3A9F]/10",
+      count: companies?.length != null ? String(companies.length) : undefined,
       onClick: () => setCompanyDialogOpen(true),
     },
     {
       title: "Branch Settings",
-      description: "Manage office locations",
+      description: "Manage office locations and branches",
       icon: MapPin,
-      color: "text-[#2B3A9F]",
-      bgColor: "bg-[#2B3A9F]/10",
+      count: branches?.length != null ? String(branches.length) : undefined,
       onClick: () => setBranchDialogOpen(true),
     },
     {
       title: "Department Settings",
-      description: "Organize your departments",
+      description: "Organize departments and structure",
       icon: Users,
-      color: "text-[#2B3A9F]",
-      bgColor: "bg-[#2B3A9F]/10",
+      count: department?.length != null ? String(department.length) : undefined,
       onClick: () => setDepartmentDialogOpen(true),
     },
     {
       title: "Roles Settings",
-      description: "Define the roles of your employees",
+      description: "Define employee roles and permissions",
       icon: ShieldCheck,
-      color: "text-[#2B3A9F]",
-      bgColor: "bg-[#2B3A9F]/10",
+      count: roles?.length != null ? String(roles.length) : undefined,
       onClick: () => setRolesDialogOpen(true),
     },
   ];
 
   const SettingsCard = ({ category }: { category: SettingsCardProps }) => {
-    const cardContent = (
-      <Card className="h-full border-0 shadow-sm hover:shadow-lg hover:shadow-[#2B3A9F]/5 transition-all duration-300 cursor-pointer border-l-4 border-l-transparent hover:border-l-[#2B3A9F]">
-        <CardHeader className="pb-3">
-          <div className="flex items-start justify-between">
-            <div
-              className={`p-3 rounded-xl ${category.bgColor} transition-transform group-hover:scale-110 duration-300`}
-            >
-              <category.icon className={`h-6 w-6 ${category.color}`} />
+    const content = (
+      <Card className="h-full border border-slate-200 shadow-sm bg-white rounded-md hover:shadow-md hover:border-slate-300 hover:translate-y-[-1px] transition-all duration-200 cursor-pointer">
+        <CardContent className="p-4">
+          <div className="flex items-start gap-3">
+            <div className="p-2 rounded-md bg-slate-100 border border-slate-200 shrink-0">
+              <category.icon className="h-4 w-4 text-slate-700" />
             </div>
-            <ChevronRight className="h-5 w-5 text-slate-300 group-hover:text-[#2B3A9F] group-hover:translate-x-1 transition-all" />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <CardTitle className="text-sm font-semibold text-slate-900 group-hover:text-slate-700 transition-colors duration-200 truncate">
+                  {category.title}
+                </CardTitle>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {category.count && (
+                    <span className="text-[10px] font-medium uppercase tracking-wider px-1.5 py-0.5 border border-slate-200 text-slate-600 rounded-md bg-slate-50">
+                      {category.count}
+                    </span>
+                  )}
+                  <ChevronRight className="h-3.5 w-3.5 text-slate-300 group-hover:text-slate-500 transition-colors duration-200" />
+                </div>
+              </div>
+              <CardDescription className="text-xs text-slate-500 leading-snug line-clamp-2">
+                {category.description}
+              </CardDescription>
+            </div>
           </div>
-        </CardHeader>
-        <CardContent className="pt-0">
-          <CardTitle className="text-lg font-semibold text-slate-900 mb-2 group-hover:text-[#2B3A9F] transition-colors">
-            {category.title}
-          </CardTitle>
-          <CardDescription className="text-slate-500 leading-relaxed">
-            {category.description}
-          </CardDescription>
         </CardContent>
       </Card>
     );
@@ -119,29 +120,75 @@ const Settings = ({
     if (category.onClick) {
       return (
         <button onClick={category.onClick} className="group text-left w-full">
-          {cardContent}
+          {content}
         </button>
       );
     }
 
     return (
       <Link href={category.href!} className="group">
-        {cardContent}
+        {content}
       </Link>
     );
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6 md:p-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-slate-900 mb-2">Settings</h1>
-        <p className="text-slate-500 max-w-2xl">
-          Configure system preferences, manage organizational structure, and
-          customize your experience
-        </p>
-      </div>
+    <div className="min-h-screen bg-slate-50 p-4 md:p-6">
+      {/* Optional summary counts */}
+      {/* <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
+        <Card className="border border-slate-200 shadow-sm bg-white rounded-md">
+          <CardContent className="p-3">
+            <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500 mb-0.5">
+              Users
+            </p>
+            <p className="text-xl font-semibold text-slate-900 tabular-nums">
+              {users?.length ?? 0}
+            </p>
+          </CardContent>
+        </Card>
+        <Card className="border border-slate-200 shadow-sm bg-white rounded-md">
+          <CardContent className="p-3">
+            <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500 mb-0.5">
+              Companies
+            </p>
+            <p className="text-xl font-semibold text-slate-900 tabular-nums">
+              {companies?.length ?? 0}
+            </p>
+          </CardContent>
+        </Card>
+        <Card className="border border-slate-200 shadow-sm bg-white rounded-md">
+          <CardContent className="p-3">
+            <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500 mb-0.5">
+              Branches
+            </p>
+            <p className="text-xl font-semibold text-slate-900 tabular-nums">
+              {branches?.length ?? 0}
+            </p>
+          </CardContent>
+        </Card>
+        <Card className="border border-slate-200 shadow-sm bg-white rounded-md">
+          <CardContent className="p-3">
+            <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500 mb-0.5">
+              Departments
+            </p>
+            <p className="text-xl font-semibold text-slate-900 tabular-nums">
+              {department?.length ?? 0}
+            </p>
+          </CardContent>
+        </Card>
+        <Card className="border border-slate-200 shadow-sm bg-white rounded-md">
+          <CardContent className="p-3">
+            <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500 mb-0.5">
+              Roles
+            </p>
+            <p className="text-xl font-semibold text-slate-900 tabular-nums">
+              {roles?.length ?? 0}
+            </p>
+          </CardContent>
+        </Card>
+      </div> */}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {settingsCategories.map((category) => (
           <SettingsCard key={category.title} category={category} />
         ))}

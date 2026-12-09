@@ -20,6 +20,19 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import {
   Building2,
   Calendar,
   User,
@@ -42,6 +55,9 @@ import {
   TrendingUp,
   TrendingDown,
   ExternalLink,
+  Check,
+  ChevronsUpDown,
+  Loader2,
 } from "lucide-react";
 import Link from "next/link";
 import { Label } from "@/components/ui/label";
@@ -61,6 +77,7 @@ import {
   RequestDetailsPageProps,
   statusConfig,
 } from "@/lib/interfaces";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 // Helper to calculate total from items
@@ -157,6 +174,9 @@ export default function RequestDetailsPage({
   const [accountTitle, setAccountTitle] = useState("");
   const [amount, setAmount] = useState("");
   const [entryType, setEntryType] = useState<"debit" | "credit">("debit");
+  const [open, setOpen] = useState(false);
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleAddRow = () => {
     if (!accountTitle || !amount) return;
@@ -201,18 +221,24 @@ export default function RequestDetailsPage({
   async function handleCreateServiceOrder() {
     if (!request?.id) return;
 
+    setIsSubmitting(true);
+
     if (entries.length === 0 || totalDebits !== totalCredits) {
-      console.warn("Entries must exist and be balanced");
+      toast.warning(
+        "Cannot submit: Journal entries must exist and be perfectly balanced.",
+      );
       return;
     }
 
-    const storedUser = localStorage.getItem("userProfile");
+    const storedUser = localStorage.getItem("userCache");
     const user = storedUser ? JSON.parse(storedUser) : null;
 
-    if (!user?.user_id) {
-      console.error("User not authenticated");
+    if (!user?.profile.user_id) {
+      toast.error("User session expired. Please log in again.");
       return;
     }
+
+    const toastId = toast.loading("Creating service order...");
 
     try {
       const supabase = createClient();
@@ -227,7 +253,7 @@ export default function RequestDetailsPage({
         .from("service_orders")
         .insert({
           service_request_id: request.id,
-          order_prepared_by: user.user_id,
+          order_prepared_by: user.profile.user_id,
           journal_entries: journalEntriesPayload,
           status: "for approval",
         })
@@ -236,12 +262,24 @@ export default function RequestDetailsPage({
 
       if (error) throw error;
 
-      console.log("Service Order created:", data);
+      toast.success(
+        "Service order created successfully and sent for approval!",
+        { id: toastId },
+      );
+
+      window.location.href = `/home/finance/service-orders`;
 
       // optional UI reset
       setEntries([]);
-    } catch (err) {
+      setIsSubmitting(false);
+    } catch (err: unknown) {
       console.error("Service Order Creation failed:", err);
+
+      // Safely extract a message if it's a standard Error object
+      const errorMessage =
+        err instanceof Error ? err.message : "An unexpected error occurred.";
+
+      toast.error(errorMessage, { id: toastId });
     }
   }
 
@@ -502,7 +540,8 @@ export default function RequestDetailsPage({
                               </span>
                             </TableCell>
                             <TableCell className="text-right font-mono text-[#64748B]">
-                              {formatCurrency(item.unitPrice)} / {getUnitName(item.unit)}
+                              {formatCurrency(item.unitPrice)} /{" "}
+                              {getUnitName(item.unit)}
                             </TableCell>
                             <TableCell className="text-right font-mono font-bold text-[#2B3A9F]">
                               {formatCurrency(total)}
@@ -606,27 +645,29 @@ export default function RequestDetailsPage({
             </Card>
 
             {/* Vendor Info */}
-            <Card className="border-[#E2E8F0] shadow-sm">
-              <CardHeader className="pb-4">
-                <CardTitle className="text-base text-[#1E293B] flex items-center gap-2">
-                  <Building2 className="h-4 w-4 text-[#14B8A6]" />
-                  Vendor Information
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <DetailItem
-                  label="Preferred Vendor"
-                  value={request.preferred_vendor}
-                  icon={Building2}
-                  highlight
-                />
-                <DetailItem
-                  label="Contact Person"
-                  value={request.contact_person}
-                  icon={User}
-                />
-              </CardContent>
-            </Card>
+            {(request.preferred_vendor || request.contact_person) && (
+              <Card className="border-[#E2E8F0] shadow-sm">
+                <CardHeader className="pb-4">
+                  <CardTitle className="text-base text-[#1E293B] flex items-center gap-2">
+                    <Building2 className="h-4 w-4 text-[#14B8A6]" />
+                    Vendor Information
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <DetailItem
+                    label="Preferred Vendor"
+                    value={request.preferred_vendor}
+                    icon={Building2}
+                    highlight
+                  />
+                  <DetailItem
+                    label="Contact Person"
+                    value={request.contact_person}
+                    icon={User}
+                  />
+                </CardContent>
+              </Card>
+            )}
 
             {/* Payment Info */}
             <Card className="border-[#E2E8F0] shadow-sm bg-gradient-to-b from-white to-[#F8FAFC]">
@@ -694,27 +735,75 @@ export default function RequestDetailsPage({
                     <Building2 className="h-4 w-4 text-[#2B3A9F]" />
                     Account Title
                   </Label>
-                  <Select value={accountTitle} onValueChange={setAccountTitle}>
-                    <SelectTrigger className="w-full bg-white border-[#E2E8F0] focus:ring-[#2B3A9F] focus:border-[#2B3A9F] h-11">
-                      <SelectValue placeholder="Select account..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {accounts.map((account) => (
-                        <SelectItem
-                          key={account.account_id}
-                          value={account.name}
-                        >
-                          <span className="text-[#64748B]">
-                            {account.account_type}
+
+                  <Popover open={open} onOpenChange={setOpen}>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        role="combobox"
+                        aria-expanded={open}
+                        className="w-full bg-white border-[#E2E8F0] focus:ring-[#2B3A9F] focus:border-[#2B3A9F] h-11 justify-between font-normal text-left"
+                      >
+                        {accountTitle ? (
+                          <span className="truncate">
+                            {
+                              accounts.find((acc) => acc.name === accountTitle)
+                                ?.name
+                            }
                           </span>
-                          <span className="mx-2 text-[#CBD5E1]">•</span>
-                          <span className="font-medium text-[#1E293B]">
-                            {account.name}
+                        ) : (
+                          <span className="text-muted-foreground">
+                            Select account...
                           </span>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                        )}
+                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                      </Button>
+                    </PopoverTrigger>
+
+                    <PopoverContent
+                      className="w-[var(--radix-popover-trigger-width)] p-0"
+                      align="start"
+                    >
+                      <Command>
+                        <CommandInput
+                          placeholder="Search account title..."
+                          className="h-11"
+                        />
+                        <CommandList className="max-h-[300px]">
+                          <CommandEmpty>No account found.</CommandEmpty>
+                          <CommandGroup>
+                            {accounts.map((account) => (
+                              <CommandItem
+                                key={account.account_id}
+                                value={`${account.account_type} ${account.name}`}
+                                onSelect={() => {
+                                  setAccountTitle(account.name);
+                                  setOpen(false);
+                                }}
+                              >
+                                <Check
+                                  className={`mr-2 h-4 w-4 ${
+                                    accountTitle === account.name
+                                      ? "opacity-100"
+                                      : "opacity-0"
+                                  }`}
+                                />
+                                <div className="flex items-center w-full">
+                                  <span className="text-[#64748B] w-20 shrink-0">
+                                    {account.account_type}
+                                  </span>
+                                  <span className="mx-2 text-[#CBD5E1]">•</span>
+                                  <span className="font-medium text-[#1E293B] truncate">
+                                    {account.name}
+                                  </span>
+                                </div>
+                              </CommandItem>
+                            ))}
+                          </CommandGroup>
+                        </CommandList>
+                      </Command>
+                    </PopoverContent>
+                  </Popover>
                 </div>
 
                 <div className="space-y-2.5">
@@ -1005,7 +1094,7 @@ export default function RequestDetailsPage({
           <div className="flex justify-end gap-3 pt-4">
             <Button
               onClick={handleCreateServiceOrder}
-              disabled={!isBalanced || entries.length === 0}
+              disabled={!isBalanced || entries.length === 0 || isSubmitting}
               className={cn(
                 "px-8 h-12 text-base font-semibold shadow-lg transition-all",
                 isBalanced && entries.length > 0
@@ -1013,8 +1102,17 @@ export default function RequestDetailsPage({
                   : "bg-[#CBD5E1] text-[#64748B] cursor-not-allowed",
               )}
             >
-              <Save className="h-5 w-5 mr-2" />
-              Submit as Service Order
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Submitting...
+                </>
+              ) : (
+                <>
+                  <Save className="h-5 w-5 mr-2" />
+                  Submit as Service Order
+                </>
+              )}
             </Button>
           </div>
         </div>

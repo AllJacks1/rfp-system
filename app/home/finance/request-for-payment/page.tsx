@@ -2,6 +2,7 @@ import RequestForPayment from "@/app/components/request-for-payment/RequestForPa
 import { Order } from "@/lib/interfaces";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import { stringify } from "querystring";
 
 async function getServiceOrders(supabase: any): Promise<Order[]> {
   const { data, error } = await supabase
@@ -279,17 +280,17 @@ async function getOrders(supabase: any): Promise<Order[]> {
   return merged;
 }
 
-async function getRPFs(supabase: any) {
-  const { data, error } = await supabase
-    .from("requests_for_payment")
-    .select("*")
-    .order("rfp_number", { ascending: true });
-  if (error) {
-    console.error("Error fetching RFPs:", error);
-    return [];
-  }
-  return data || [];
-}
+// async function getRPFs(supabase: any) {
+//   const { data, error } = await supabase
+//     .from("requests_for_payment")
+//     .select("*")
+//     .order("rfp_number", { ascending: true });
+//   if (error) {
+//     console.error("Error fetching RFPs:", error);
+//     return [];
+//   }
+//   return data || [];
+// }
 
 async function approveRFP(id: string) {
   "use server";
@@ -339,19 +340,170 @@ async function rejectRFP(id: string) {
   revalidatePath("/request-for-payment");
 }
 
+async function cancelRFP(id: string) {
+  "use server";
+
+  const supabase = await createClient();
+
+  const { error } = await supabase
+    .from("requests_for_payment")
+    .update({
+      status: "cancelled",
+    })
+    .eq("id", id);
+
+  if (error) {
+    console.error("Error canceling RFP:", error);
+    throw new Error("Failed to cancel RFP");
+  }
+
+  revalidatePath("/request-for-payment");
+}
+
+export async function getRFPsWithOrderDetails(supabase: any) {
+  // 1. Fetch RFPs
+  const { data: rfps, error: rfpError } = await supabase.from(
+    "requests_for_payment",
+  ).select(`
+      *,
+      created_at
+    `);
+
+  if (rfpError) throw rfpError;
+  if (!rfps?.length) return [];
+
+  const orderNumbers = rfps.map((r: any) => r.order_number).filter(Boolean);
+
+  // 2. Fetch Service Orders
+  const { data: serviceOrders, error: serviceError } = await supabase
+    .from("service_orders")
+    .select(
+      `
+      order_number,
+      service_request:service_request_id (
+        id,
+        description,
+        vehicle:vehicles (
+          plate_number,
+          car_type,
+          owners_first_name,
+          owners_last_name
+        ),
+        company:companies(name)
+      ),
+      journal_entries
+    `,
+    )
+    .in("order_number", orderNumbers);
+
+  if (serviceError) throw serviceError;
+
+  // 3. Fetch Purchase Orders
+  const { data: purchaseOrders, error: purchaseError } = await supabase
+    .from("purchase_orders")
+    .select(
+      `
+      order_number,
+      purchase_request:purchase_request_id (
+        id,
+        description,
+        vehicle:vehicles (
+          plate_number,
+          car_type,
+          owners_first_name,
+          owners_last_name
+        ),
+        company:companies(name)
+      ),
+      journal_entries
+    `,
+    )
+    .in("order_number", orderNumbers);
+
+  if (purchaseError) throw purchaseError;
+
+  // 4. Create lookup maps
+  const serviceMap = new Map(
+    (serviceOrders ?? []).map((o: any) => [o.order_number, o]),
+  );
+
+  const purchaseMap = new Map(
+    (purchaseOrders ?? []).map((o: any) => [o.order_number, o]),
+  );
+
+  // 5. Merge everything
+  const merged = rfps.map((rfp: any) => {
+    const serviceOrder = serviceMap.get(rfp.order_number) as any;
+    const purchaseOrder = purchaseMap.get(rfp.order_number) as any;
+
+    const base = {
+      ...rfp,
+      order_type: null,
+      description: null,
+      vehicle: null,
+      journal_entries: [],
+    };
+
+    if (serviceOrder) {
+      return {
+        ...base,
+        order_type: "service",
+        description: serviceOrder.service_request?.description ?? null,
+        vehicle: serviceOrder.service_request?.vehicle ?? null,
+        journal_entries: serviceOrder.journal_entries ?? [],
+        company: serviceOrder.service_request?.company?.name ?? null,
+      };
+    }
+
+    if (purchaseOrder) {
+      return {
+        ...base,
+        order_type: "purchase",
+        description: purchaseOrder.purchase_request?.description ?? null,
+        vehicle: purchaseOrder.purchase_request?.vehicle ?? null,
+        journal_entries: purchaseOrder.journal_entries ?? [],
+        company: purchaseOrder.purchase_request?.company?.name ?? null, 
+      };
+    }
+
+    return base;
+  });
+
+  // 6. Sorting (unchanged logic)
+  merged.sort((a: any, b: any) => {
+    const parseRFP = (num: string) => {
+      const match = num?.match(/(\d{8})-(\d+)/);
+      if (match) {
+        return parseInt(match[1]) * 10000 + parseInt(match[2]);
+      }
+      return 0;
+    };
+
+    return parseRFP(a.rfp_number) - parseRFP(b.rfp_number);
+  });
+
+  return merged;
+}
+
 export default async function RequestForPaymentPage() {
   const supabase = await createClient();
 
   const orders = await getOrders(supabase);
-  const rfps = await getRPFs(supabase);
+  //const rfps = await getRPFs(supabase);
+
+  const rfpExportData = await getRFPsWithOrderDetails(supabase);
+
+  //console.log("RFP Export Data:", rfpExportData);
 
   return (
     <div>
       <RequestForPayment
         orders={orders}
-        rfps={rfps}
+        rfps={rfpExportData}
+        rfpExportData={rfpExportData}
         onApprove={approveRFP}
         onReject={rejectRFP}
+        onCancel={cancelRFP}
         module="finance"
       />
     </div>

@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -21,7 +20,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { CardDescription } from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -38,7 +36,6 @@ import {
   Eye,
   KeyRound,
   Pencil,
-  X,
   Mail,
   Phone,
   Calendar,
@@ -67,6 +64,7 @@ import {
 } from "@/lib/interfaces";
 import RolePermissionsDialog from "./PermissionsDialog";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 export default function UserAccountDialog({
   open,
@@ -91,12 +89,10 @@ export default function UserAccountDialog({
     null,
   );
 
-  // Role Permissions Dialog State
   const [permissionsDialogOpen, setPermissionsDialogOpen] = useState(false);
   const [selectedUserForPermissions, setSelectedUserForPermissions] =
     useState<FlattendUser | null>(null);
 
-  // Form state - using string for all inputs to avoid null issues
   const [formData, setFormData] = useState({
     first_name: "",
     last_name: "",
@@ -116,23 +112,19 @@ export default function UserAccountDialog({
     confirm_password: "",
   });
 
-  // Password visibility states
   const [showPassword, setShowPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // Cascading options state
   const [availableBranches, setAvailableBranches] = useState<Branch[]>([]);
   const [availableDepartments, setAvailableDepartments] = useState<
     Department[]
   >([]);
 
-  // Sync accounts when users prop changes
   useEffect(() => {
     setAccounts(users);
   }, [users]);
 
-  // Filter accounts
   const filteredAccounts = (accounts || []).filter(
     (a) =>
       a.first_name
@@ -154,7 +146,6 @@ export default function UserAccountDialog({
         .includes(searchQuery.toLowerCase()),
   );
 
-  // Update cascading dropdowns when company changes
   useEffect(() => {
     if (formData.company_id) {
       const companyId = parseInt(formData.company_id);
@@ -162,7 +153,6 @@ export default function UserAccountDialog({
         (b) => b.company?.company_id.toString() === companyId.toString(),
       );
       setAvailableBranches(filteredBranches);
-      // Reset branch and department if company changes
       if (
         !editingAccount ||
         editingAccount.company_id.toString() !== companyId.toString()
@@ -176,7 +166,6 @@ export default function UserAccountDialog({
     }
   }, [formData.company_id, editingAccount, branches]);
 
-  // Update departments when branch changes
   useEffect(() => {
     if (formData.branch_id) {
       const branchId = parseInt(formData.branch_id);
@@ -184,7 +173,6 @@ export default function UserAccountDialog({
         (d) => d.branch_id?.toString() === branchId.toString(),
       );
       setAvailableDepartments(filteredDepartments);
-      // Reset department if branch changes (and not editing)
       if (
         !editingAccount ||
         editingAccount.branch_id?.toString() !== branchId.toString()
@@ -196,7 +184,6 @@ export default function UserAccountDialog({
     }
   }, [formData.branch_id, editingAccount, departments]);
 
-  // Handlers
   const handleViewDetails = (account: FlattendUser) => {
     setViewingAccount(account);
     setDetailsOpen(true);
@@ -228,7 +215,6 @@ export default function UserAccountDialog({
         new_password: "",
         confirm_password: "",
       });
-      // Pre-populate cascading options
       setAvailableBranches(
         branches.filter((b) => b.company?.company_id === account.company_id),
       );
@@ -294,7 +280,6 @@ export default function UserAccountDialog({
 
     try {
       if (!editingAccount) {
-        // Validate password for new account
         if (!formData.password) {
           toast.warning("Password required", {
             description: "Please enter a password to create the account.",
@@ -326,12 +311,10 @@ export default function UserAccountDialog({
           });
         }
 
-        // OPTIONAL: refresh page data
         window.location.reload();
       } else {
         if (!onEdit || !editingAccount) return;
 
-        // Validate password if provided
         if (formData.new_password || formData.confirm_password) {
           if (formData.new_password !== formData.confirm_password) {
             toast.warning("Passwords do not match", {
@@ -344,11 +327,9 @@ export default function UserAccountDialog({
 
         await onEdit({
           user_id: editingAccount.user_id,
-
           email: formData.email,
           password: formData.new_password || "",
           username: formData.email,
-
           first_name: formData.first_name,
           middle_name: formData.middle_name,
           last_name: formData.last_name,
@@ -356,7 +337,6 @@ export default function UserAccountDialog({
           address: formData.address,
           birthday: formData.birthday,
           sex: formData.sex,
-
           company_id: formData.company_id,
           branch_id: formData.branch_id,
           department_id: formData.department_id,
@@ -368,7 +348,6 @@ export default function UserAccountDialog({
           description: `${formData.first_name} ${formData.last_name}'s information has been updated.`,
         });
 
-        // OPTIONAL refresh
         window.location.reload();
       }
 
@@ -386,7 +365,6 @@ export default function UserAccountDialog({
     setAccounts((prev) => prev.filter((a) => a.user_id !== user_id));
   };
 
-  // Helpers
   const getFullName = (account: FlattendUser) => {
     const middle = account.middle_name ? ` ${account.middle_name}` : "";
     return `${account.first_name}${middle} ${account.last_name}`;
@@ -397,183 +375,180 @@ export default function UserAccountDialog({
   };
 
   const formatDate = (dateString: string | null) => {
-    if (!dateString) return "Not provided";
+    if (!dateString) return "—";
     return new Date(dateString).toLocaleDateString("en-US", {
       year: "numeric",
-      month: "long",
+      month: "short",
       day: "numeric",
     });
   };
 
   return (
     <>
+      {/* Main Accounts Dialog */}
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-[850px] lg:max-w-[1000px] w-full max-h-[90vh] overflow-y-auto p-6 border-t-4 border-t-[#2B3A9F]">
-          <DialogHeader className="space-y-2">
-            <DialogTitle className="text-2xl flex items-center gap-2 text-[#2B3A9F]">
-              <div className="p-2 rounded-lg bg-[#2B3A9F]/10">
-                <UserCog className="w-6 h-6 text-[#2B3A9F]" />
+        <DialogContent className="sm:max-w-[900px] lg:max-w-[1000px] w-full max-h-[90vh] p-0 gap-0 flex flex-col overflow-hidden border border-slate-200 rounded-md shadow-sm">
+          <DialogHeader className="px-6 py-5 border-b border-slate-200 bg-white shrink-0">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-md bg-slate-100 border border-slate-200">
+                <UserCog className="h-5 w-5 text-slate-700" />
               </div>
-              User Accounts
-            </DialogTitle>
-            <DialogDescription className="text-slate-500">
-              Manage team members and their organizational assignments
-            </DialogDescription>
+              <div>
+                <DialogTitle className="text-xl font-semibold text-slate-900 tracking-tight">
+                  User Accounts
+                </DialogTitle>
+                <DialogDescription className="text-sm text-slate-500 mt-0.5">
+                  Manage team members and their organizational assignments
+                </DialogDescription>
+              </div>
+            </div>
           </DialogHeader>
 
-          <div className="space-y-6 mt-6">
-            {/* Header Actions */}
-            <div className="flex items-center justify-between gap-4">
+          <div className="p-6 space-y-4 overflow-y-auto flex-1 bg-gray-100 min-h-0">
+            <div className="flex items-center justify-between gap-3">
               <div className="relative flex-1 max-w-sm">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#2B3A9F]" />
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
                 <Input
                   placeholder="Search accounts..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 border-slate-200 focus:border-[#2B3A9F] focus:ring-[#2B3A9F]/20"
+                  className="pl-8 h-8 text-xs bg-white border-slate-200 focus-visible:ring-1 focus-visible:ring-slate-800 focus-visible:border-slate-800"
                 />
               </div>
               <Button
-                className="bg-[#2B3A9F] hover:bg-[#2B3A9F]/90 text-white"
+                className="h-8 bg-slate-900 hover:bg-slate-800 text-white text-xs shadow-sm transition-all duration-200"
                 onClick={() => handleOpenForm()}
               >
-                <Plus className="w-4 h-4 mr-2" />
+                <Plus className="h-3.5 w-3.5 mr-1.5" />
                 Create Account
               </Button>
             </div>
 
-            {/* Accounts Table */}
-            <Card className="border-slate-200 shadow-sm">
-              <CardHeader className="bg-slate-50/50 border-b border-slate-100">
-                <CardTitle className="text-lg flex items-center gap-2 text-slate-900">
-                  Active Accounts
-                  <Badge className="bg-[#2B3A9F]/10 text-[#2B3A9F] border-[#2B3A9F]/20 hover:bg-[#2B3A9F]/20">
-                    {(accounts || []).length}
-                  </Badge>
-                </CardTitle>
-                <CardDescription className="text-slate-500 mt-1">
-                  Team members with their organizational assignments
-                </CardDescription>
-              </CardHeader>
-
-              <CardContent className="p-0">
-                <Table>
+            <div className="border border-slate-200 rounded-md overflow-hidden bg-white">
+              <div className="overflow-x-auto">
+                <Table className="border-collapse">
                   <TableHeader>
-                    <TableRow className="bg-slate-50/50 hover:bg-slate-50/50">
-                      <TableHead className="text-[#2B3A9F] font-semibold">
+                    <TableRow className="bg-slate-100 border-b border-slate-300 hover:bg-transparent">
+                      <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
                         User
                       </TableHead>
-                      <TableHead className="text-[#2B3A9F] font-semibold">
+                      <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
                         Role
                       </TableHead>
-                      <TableHead className="text-[#2B3A9F] font-semibold">
+                      <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider border-r border-slate-200">
                         Department
                       </TableHead>
-                      <TableHead className="w-[100px] text-[#2B3A9F] font-semibold">
+                      <TableHead className="h-8 px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider w-20 text-center">
                         Actions
                       </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {filteredAccounts.length === 0 ? (
-                      <TableRow>
-                        <TableCell
-                          colSpan={4}
-                          className="text-center text-slate-400 py-12"
-                        >
-                          <div className="flex flex-col items-center gap-2">
-                            <UserCog className="w-8 h-8 text-slate-300" />
-                            <p>No accounts found</p>
+                      <TableRow className="hover:bg-transparent">
+                        <TableCell colSpan={4} className="h-32 text-center">
+                          <div className="flex flex-col items-center gap-2 text-slate-400">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 bg-slate-50">
+                              <UserCog className="h-4 w-4 text-slate-400" />
+                            </div>
+                            <p className="text-sm font-medium text-slate-600">
+                              No accounts found
+                            </p>
+                            <p className="text-xs text-slate-400">
+                              Try adjusting your search
+                            </p>
                           </div>
                         </TableCell>
                       </TableRow>
                     ) : (
-                      filteredAccounts.map((account) => (
+                      filteredAccounts.map((account, idx) => (
                         <TableRow
                           key={account.user_id}
-                          className="hover:bg-[#2B3A9F]/5 transition-colors"
+                          className={cn(
+                            "border-b border-slate-100 last:border-0 transition-colors",
+                            idx % 2 === 0 ? "bg-white" : "bg-slate-50/70",
+                            "hover:bg-slate-100/80",
+                          )}
                         >
-                          <TableCell>
-                            <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 rounded-full bg-[#2B3A9F]/10 flex items-center justify-center text-[#2B3A9F] font-semibold text-sm">
+                          <TableCell className="px-3 py-1.5 border-r border-slate-100">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <div className="h-7 w-7 rounded-md bg-slate-100 border border-slate-200 flex items-center justify-center text-[10px] font-semibold text-slate-700 shrink-0">
                                 {getNameInitials(account)}
                               </div>
-                              <div className="flex flex-col">
-                                <span className="font-medium text-slate-900">
+                              <div className="min-w-0">
+                                <p className="text-xs font-medium text-slate-900 truncate">
                                   {getFullName(account)}
-                                </span>
-                                <span className="text-sm text-slate-500">
-                                  {account.email || "No email"}
-                                </span>
+                                </p>
+                                <p className="text-[10px] text-slate-500 truncate">
+                                  {account.email || "—"}
+                                </p>
                               </div>
                             </div>
                           </TableCell>
-                          <TableCell>
-                            <div className="flex flex-col">
-                              <span className="font-medium text-slate-900">
-                                {account.role_name}
-                              </span>
-                              <span className="text-sm text-slate-500">
-                                {account.designation_name}
-                              </span>
-                            </div>
+                          <TableCell className="px-3 py-1.5 border-r border-slate-100">
+                            <p className="text-xs font-medium text-slate-900">
+                              {account.role_name}
+                            </p>
+                            <p className="text-[10px] text-slate-500">
+                              {account.designation_name}
+                            </p>
                           </TableCell>
-                          <TableCell>
-                            <div className="flex flex-col gap-1">
-                              <Badge className="bg-[#2B3A9F]/10 text-[#2B3A9F] border-[#2B3A9F]/20 hover:bg-[#2B3A9F]/20 w-fit">
-                                {account.department_name}
-                              </Badge>
-                              <span className="text-xs text-slate-500">
-                                {account.branch_location} •{" "}
-                                {account.company_name}
-                              </span>
-                            </div>
+                          <TableCell className="px-3 py-1.5 border-r border-slate-100">
+                            <p className="text-xs font-medium text-slate-900">
+                              {account.department_name}
+                            </p>
+                            <p className="text-[10px] text-slate-500 truncate">
+                              {account.branch_location} • {account.company_name}
+                            </p>
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="px-3 py-1.5 text-center">
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  className="hover:bg-[#2B3A9F]/10 hover:text-[#2B3A9F]"
+                                  className="h-7 w-7 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
                                 >
-                                  <MoreHorizontal className="w-4 h-4" />
+                                  <MoreHorizontal className="h-3.5 w-3.5" />
                                 </Button>
                               </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-48">
-                                <DropdownMenuLabel className="text-xs text-slate-500">
+                              <DropdownMenuContent
+                                align="end"
+                                className="w-48 border-slate-200 shadow-sm"
+                              >
+                                <DropdownMenuLabel className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
                                   Actions
                                 </DropdownMenuLabel>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem
                                   onClick={() => handleViewDetails(account)}
-                                  className="text-slate-700 cursor-pointer hover:bg-[#2B3A9F]/5 hover:text-[#2B3A9F]"
+                                  className="text-xs text-slate-700 cursor-pointer focus:bg-slate-50 focus:text-slate-900"
                                 >
-                                  <Eye className="w-4 h-4 mr-2 text-[#2B3A9F]" />
+                                  <Eye className="h-3.5 w-3.5 mr-2 text-slate-500" />
                                   View Details
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                   onClick={() => handleOpenForm(account)}
-                                  className="text-slate-700 cursor-pointer hover:bg-[#2B3A9F]/5 hover:text-[#2B3A9F]"
+                                  className="text-xs text-slate-700 cursor-pointer focus:bg-slate-50 focus:text-slate-900"
                                 >
-                                  <Pencil className="w-4 h-4 mr-2 text-[#2B3A9F]" />
+                                  <Pencil className="h-3.5 w-3.5 mr-2 text-slate-500" />
                                   Edit Account
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                   onClick={() => handleOpenPermissions(account)}
-                                  className="text-slate-700 cursor-pointer hover:bg-[#2B3A9F]/5 hover:text-[#2B3A9F]"
+                                  className="text-xs text-slate-700 cursor-pointer focus:bg-slate-50 focus:text-slate-900"
                                 >
-                                  <KeyRound className="w-4 h-4 mr-2 text-[#2B3A9F]" />
-                                  Page and Section Access
+                                  <KeyRound className="h-3.5 w-3.5 mr-2 text-slate-500" />
+                                  Page & Section Access
                                 </DropdownMenuItem>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem
-                                  className="text-red-600 cursor-pointer hover:bg-red-50 hover:text-red-700"
+                                  className="text-xs text-rose-700 cursor-pointer focus:bg-rose-50 focus:text-rose-800"
                                   onClick={() =>
                                     handleDeactivate(account.user_id)
                                   }
                                 >
-                                  <UserX className="w-4 h-4 mr-2" />
+                                  <UserX className="h-3.5 w-3.5 mr-2" />
                                   Deactivate
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
@@ -584,215 +559,161 @@ export default function UserAccountDialog({
                     )}
                   </TableBody>
                 </Table>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
 
       {/* View Details Dialog */}
       <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
-        <DialogContent
-          className="w-[95vw] max-w-[95vw] sm:max-w-[600px] lg:max-w-[800px] xl:max-w-[900px] p-0 overflow-hidden max-h-[90vh] overflow-y-auto"
-          showCloseButton={false}
-        >
+        <DialogContent className="sm:max-w-[640px] max-h-[85vh] p-0 gap-0 flex flex-col overflow-hidden border border-slate-200 rounded-md shadow-sm">
           {viewingAccount && (
             <>
-              {/* Header with avatar */}
-              <div className="bg-gradient-to-br from-[#2B3A9F] to-[#1e2870] p-4 sm:p-6 lg:p-8 text-white">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-center gap-3 sm:gap-4 lg:gap-6 min-w-0">
-                    <div className="w-14 h-14 sm:w-20 sm:h-20 lg:w-24 lg:h-24 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-xl sm:text-2xl lg:text-3xl font-bold border-2 border-white/30 shrink-0">
-                      {getNameInitials(viewingAccount)}
+              <DialogHeader className="px-6 py-4 border-b border-slate-200 bg-white shrink-0">
+                <div className="flex items-center gap-3">
+                  <div className="h-10 w-10 rounded-md bg-slate-100 border border-slate-200 flex items-center justify-center text-sm font-semibold text-slate-700 shrink-0">
+                    {getNameInitials(viewingAccount)}
+                  </div>
+                  <div className="min-w-0">
+                    <DialogTitle className="text-lg font-semibold text-slate-900 tracking-tight truncate">
+                      {getFullName(viewingAccount)}
+                    </DialogTitle>
+                    <DialogDescription className="text-sm text-slate-500 mt-0.5 flex items-center gap-1.5">
+                      <Briefcase className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate">
+                        {viewingAccount.role_name}
+                      </span>
+                    </DialogDescription>
+                  </div>
+                </div>
+              </DialogHeader>
+
+              <div className="flex-1 overflow-y-auto min-h-0 bg-gray-100 p-5 space-y-5">
+                {/* Org info */}
+                <div>
+                  <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-900">
+                    Organizational Information
+                  </h4>
+                  <div className="rounded-md border border-slate-200 bg-white overflow-hidden">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+                      {[
+                        {
+                          label: "Role",
+                          value: viewingAccount.role_name,
+                        },
+                        {
+                          label: "Designation",
+                          value: viewingAccount.designation_name,
+                        },
+                        {
+                          label: "Company",
+                          value: viewingAccount.company_name,
+                        },
+                        {
+                          label: "Branch",
+                          value: viewingAccount.branch_location,
+                        },
+                        {
+                          label: "Department",
+                          value: viewingAccount.department_name,
+                        },
+                      ].map((item) => (
+                        <div key={item.label} className="px-4 py-3">
+                          <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500">
+                            {item.label}
+                          </p>
+                          <p className="mt-0.5 text-sm font-medium text-slate-900 truncate">
+                            {item.value || "—"}
+                          </p>
+                        </div>
+                      ))}
                     </div>
-                    <div className="min-w-0">
-                      <h2 className="text-lg sm:text-2xl lg:text-3xl font-bold truncate">
-                        {getFullName(viewingAccount)}
-                      </h2>
-                      <p className="text-white/80 flex items-center gap-2 mt-1 text-sm sm:text-base lg:text-lg">
-                        <Briefcase className="w-3.5 h-3.5 sm:w-4 sm:h-4 lg:w-5 lg:h-5 shrink-0" />
-                        <span className="truncate">
-                          {viewingAccount.role_name}
-                        </span>
+                  </div>
+                </div>
+
+                {/* Contact */}
+                <div>
+                  <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-900">
+                    Contact Information
+                  </h4>
+                  <div className="rounded-md border border-slate-200 bg-white grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+                    <div className="px-4 py-3">
+                      <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500">
+                        Email
+                      </p>
+                      <p className="mt-0.5 text-sm font-medium text-slate-900 truncate">
+                        {viewingAccount.email || "—"}
+                      </p>
+                    </div>
+                    <div className="px-4 py-3">
+                      <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500">
+                        Mobile
+                      </p>
+                      <p className="mt-0.5 text-sm font-medium text-slate-900 truncate">
+                        {viewingAccount.mobile_number || "—"}
                       </p>
                     </div>
                   </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => setDetailsOpen(false)}
-                    className="text-white/80 hover:text-white hover:bg-white/10 shrink-0"
-                  >
-                    <X className="w-5 h-5 lg:w-6 lg:h-6" />
-                  </Button>
-                </div>
-              </div>
-
-              {/* Details Content */}
-              <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 lg:space-y-8">
-                {/* Organizational Information - 2 columns on large screens */}
-                <div className="space-y-3 sm:space-y-4">
-                  <h3 className="text-xs sm:text-sm lg:text-base font-semibold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                    <Building className="w-4 h-4 lg:w-5 lg:h-5 text-[#2B3A9F]" />
-                    Organizational Information
-                  </h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-2 sm:gap-3 lg:gap-4">
-                    {[
-                      {
-                        icon: Briefcase,
-                        label: "Role",
-                        value: viewingAccount.role_name,
-                      },
-                      {
-                        icon: UserCog,
-                        label: "Designation",
-                        value: viewingAccount.designation_name,
-                      },
-                      {
-                        icon: Building2,
-                        label: "Company",
-                        value: viewingAccount.company_name,
-                      },
-                      {
-                        icon: MapPin,
-                        label: "Branch",
-                        value: viewingAccount.branch_location,
-                      },
-                      {
-                        icon: Building,
-                        label: "Department",
-                        value: viewingAccount.department_name,
-                      },
-                    ].map((item, idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-center gap-3 p-2.5 sm:p-3 lg:p-4 bg-slate-50 rounded-lg"
-                      >
-                        <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 rounded-full bg-[#2B3A9F]/10 flex items-center justify-center shrink-0">
-                          <item.icon className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-[#2B3A9F]" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-xs lg:text-sm text-slate-500">
-                            {item.label}
-                          </p>
-                          <p className="font-medium text-slate-900 text-sm sm:text-base lg:text-lg truncate">
-                            {item.value}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
                 </div>
 
-                {/* Contact & Personal Info - Side by side on large screens */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
-                  {/* Contact Information */}
-                  <div className="space-y-3 sm:space-y-4">
-                    <h3 className="text-xs sm:text-sm lg:text-base font-semibold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                      <Mail className="w-4 h-4 lg:w-5 lg:h-5 text-[#2B3A9F]" />
-                      Contact Information
-                    </h3>
-                    <div className="space-y-2 sm:space-y-3">
-                      <div className="flex items-center gap-3 p-2.5 sm:p-3 lg:p-4 bg-slate-50 rounded-lg">
-                        <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 rounded-full bg-[#2B3A9F]/10 flex items-center justify-center shrink-0">
-                          <Mail className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-[#2B3A9F]" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-xs lg:text-sm text-slate-500">
-                            Email
-                          </p>
-                          <p className="font-medium text-slate-900 text-sm sm:text-base lg:text-lg truncate">
-                            {viewingAccount.email || "Not provided"}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3 p-2.5 sm:p-3 lg:p-4 bg-slate-50 rounded-lg">
-                        <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 rounded-full bg-[#2B3A9F]/10 flex items-center justify-center shrink-0">
-                          <Phone className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-[#2B3A9F]" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-xs lg:text-sm text-slate-500">
-                            Mobile
-                          </p>
-                          <p className="font-medium text-slate-900 text-sm sm:text-base lg:text-lg truncate">
-                            {viewingAccount.mobile_number || "Not provided"}
-                          </p>
-                        </div>
-                      </div>
+                {/* Personal */}
+                <div>
+                  <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-900">
+                    Personal Information
+                  </h4>
+                  <div className="rounded-md border border-slate-200 bg-white grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+                    <div className="px-4 py-3">
+                      <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500">
+                        Sex
+                      </p>
+                      <p className="mt-0.5 text-sm font-medium text-slate-900">
+                        {viewingAccount.sex || "—"}
+                      </p>
                     </div>
-                  </div>
-
-                  {/* Personal Information */}
-                  <div className="space-y-3 sm:space-y-4">
-                    <h3 className="text-xs sm:text-sm lg:text-base font-semibold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                      <User className="w-4 h-4 lg:w-5 lg:h-5 text-[#2B3A9F]" />
-                      Personal Information
-                    </h3>
-                    <div className="grid grid-cols-2 gap-2 sm:gap-3">
-                      <div className="flex items-center gap-3 p-2.5 sm:p-3 lg:p-4 bg-slate-50 rounded-lg">
-                        <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 rounded-full bg-[#2B3A9F]/100 flex items-center justify-center shrink-0">
-                          <User className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-[#2B3A9F]" />
-                        </div>
-                        <div>
-                          <p className="text-xs lg:text-sm text-slate-500">
-                            Sex
-                          </p>
-                          <p className="font-medium text-slate-900 text-sm sm:text-base lg:text-lg">
-                            {viewingAccount.sex || "Not provided"}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3 p-2.5 sm:p-3 lg:p-4 bg-slate-50 rounded-lg">
-                        <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 rounded-full bg-[#2B3A9F]/10 flex items-center justify-center shrink-0">
-                          <Calendar className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-[#2B3A9F]" />
-                        </div>
-                        <div>
-                          <p className="text-xs lg:text-sm text-slate-500">
-                            Birthday
-                          </p>
-                          <p className="font-medium text-slate-900 text-sm sm:text-base lg:text-lg">
-                            {formatDate(viewingAccount.birthday)}
-                          </p>
-                        </div>
-                      </div>
+                    <div className="px-4 py-3">
+                      <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500">
+                        Birthday
+                      </p>
+                      <p className="mt-0.5 text-sm font-medium text-slate-900">
+                        {formatDate(viewingAccount.birthday)}
+                      </p>
                     </div>
                   </div>
                 </div>
 
-                {/* Address Information */}
-                <div className="space-y-3 sm:space-y-4">
-                  <h3 className="text-xs sm:text-sm lg:text-base font-semibold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                    <MapPin className="w-4 h-4 lg:w-5 lg:h-5 text-[#2B3A9F]" />
+                {/* Address */}
+                <div>
+                  <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-900">
                     Address
-                  </h3>
-                  <div className="p-3 sm:p-4 lg:p-5 bg-slate-50 rounded-lg">
-                    <p className="font-medium text-slate-900 text-sm sm:text-base lg:text-lg break-words">
-                      {viewingAccount.address || "Not provided"}
+                  </h4>
+                  <div className="rounded-md border border-slate-200 bg-white px-4 py-3">
+                    <p className="text-sm font-medium text-slate-900 break-words">
+                      {viewingAccount.address || "—"}
                     </p>
                   </div>
                 </div>
-
-                {/* Footer Actions */}
-                <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 lg:gap-4 pt-4 lg:pt-6 border-t border-slate-100 sticky bottom-0 bg-white pb-2">
-                  <Button
-                    variant="outline"
-                    onClick={() => setDetailsOpen(false)}
-                    className="flex-1 border-slate-200 hover:bg-slate-50 h-10 sm:h-11 lg:h-12 text-sm sm:text-base"
-                  >
-                    Close
-                  </Button>
-                  <Button
-                    className="flex-1 bg-[#2B3A9F] hover:bg-[#2B3A9F]/90 text-white h-10 sm:h-11 lg:h-12 text-sm sm:text-base"
-                    onClick={() => {
-                      setDetailsOpen(false);
-                      handleOpenForm(viewingAccount);
-                    }}
-                  >
-                    <Pencil className="w-4 h-4 mr-2" />
-                    Edit Account
-                  </Button>
-                </div>
               </div>
+
+              <DialogFooter className="px-6 py-3 border-t border-slate-200 bg-white shrink-0 gap-2 mb-1">
+                <Button
+                  variant="outline"
+                  onClick={() => setDetailsOpen(false)}
+                  className="h-9 border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300"
+                >
+                  Close
+                </Button>
+                <Button
+                  className="h-9 bg-slate-900 hover:bg-slate-800 text-white"
+                  onClick={() => {
+                    setDetailsOpen(false);
+                    handleOpenForm(viewingAccount);
+                  }}
+                >
+                  <Pencil className="h-3.5 w-3.5 mr-1.5" />
+                  Edit Account
+                </Button>
+              </DialogFooter>
             </>
           )}
         </DialogContent>
@@ -800,146 +721,160 @@ export default function UserAccountDialog({
 
       {/* Create/Edit Form Dialog */}
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
-        <DialogContent className="sm:max-w-[700px] w-full max-h-[90vh] overflow-y-auto p-0">
-          <div className="p-6 border-b border-slate-100 bg-slate-50/50">
-            <DialogHeader>
-              <DialogTitle className="text-xl flex items-center gap-2 text-[#2B3A9F]">
-                <div className="p-2 rounded-lg bg-[#2B3A9F]/10">
-                  {editingAccount ? (
-                    <Pencil className="w-5 h-5 text-[#2B3A9F]" />
-                  ) : (
-                    <Plus className="w-5 h-5 text-[#2B3A9F]" />
-                  )}
-                </div>
-                {editingAccount ? "Edit Account" : "Create New Account"}
-              </DialogTitle>
-              <DialogDescription className="text-slate-500">
-                {editingAccount
-                  ? "Update the user account details and organizational assignments."
-                  : "Fill in the details to create a new team member account."}
-              </DialogDescription>
-            </DialogHeader>
-          </div>
-
-          <form onSubmit={handleSubmit} className="p-6 space-y-6">
-            {/* Personal Information Section */}
-            <div className="space-y-4">
-              <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wider flex items-center gap-2 border-b border-slate-100 pb-2">
-                <User className="w-4 h-4 text-[#2B3A9F]" />
-                Personal Information
-              </h3>
-
-              <div className="grid grid-cols-3 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="first_name" className="text-slate-700">
-                    First Name <span className="text-red-500">*</span>
-                  </Label>
-                  <Input
-                    id="first_name"
-                    placeholder="John"
-                    value={formData.first_name}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        first_name: e.target.value,
-                      }))
-                    }
-                    className="border-slate-200 focus:border-[#2B3A9F] focus:ring-[#2B3A9F]/20"
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="middle_name" className="text-slate-700">
-                    Middle Name
-                  </Label>
-                  <Input
-                    id="middle_name"
-                    placeholder="Michael"
-                    value={formData.middle_name}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        middle_name: e.target.value,
-                      }))
-                    }
-                    className="border-slate-200 focus:border-[#2B3A9F] focus:ring-[#2B3A9F]/20"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="last_name" className="text-slate-700">
-                    Last Name <span className="text-red-500">*</span>
-                  </Label>
-                  <Input
-                    id="last_name"
-                    placeholder="Doe"
-                    value={formData.last_name}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        last_name: e.target.value,
-                      }))
-                    }
-                    className="border-slate-200 focus:border-[#2B3A9F] focus:ring-[#2B3A9F]/20"
-                    required
-                  />
-                </div>
+        <DialogContent className="sm:max-w-160 max-h-[90vh] p-0 gap-0 flex flex-col overflow-hidden border border-slate-200 rounded-md shadow-sm">
+          <DialogHeader className="px-6 py-5 border-b border-slate-200 bg-white shrink-0">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-md bg-slate-100 border border-slate-200">
+                {editingAccount ? (
+                  <Pencil className="h-4 w-4 text-slate-700" />
+                ) : (
+                  <Plus className="h-4 w-4 text-slate-700" />
+                )}
               </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="sex" className="text-slate-700">
-                    Sex
-                  </Label>
-                  <Select
-                    value={formData.sex}
-                    onValueChange={(value) =>
-                      setFormData((prev) => ({ ...prev, sex: value }))
-                    }
-                  >
-                    <SelectTrigger className="border-slate-200 focus:border-[#2B3A9F] focus:ring-[#2B3A9F]/20">
-                      <SelectValue placeholder="Select sex" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Male">Male</SelectItem>
-                      <SelectItem value="Female">Female</SelectItem>
-                      <SelectItem value="Other">Other</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="birthday" className="text-slate-700">
-                    Birthday
-                  </Label>
-                  <Input
-                    id="birthday"
-                    type="date"
-                    value={formData.birthday}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        birthday: e.target.value,
-                      }))
-                    }
-                    className="border-slate-200 focus:border-[#2B3A9F] focus:ring-[#2B3A9F]/20"
-                  />
-                </div>
+              <div>
+                <DialogTitle className="text-lg font-semibold text-slate-900">
+                  {editingAccount ? "Edit Account" : "Create New Account"}
+                </DialogTitle>
+                <DialogDescription className="text-sm text-slate-500 mt-0.5">
+                  {editingAccount
+                    ? "Update account details and assignments"
+                    : "Fill in the details to create a new team member"}
+                </DialogDescription>
               </div>
             </div>
+          </DialogHeader>
 
-            {/* Contact Information Section */}
-            <div className="space-y-4">
-              <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wider flex items-center gap-2 border-b border-slate-100 pb-2">
-                <Mail className="w-4 h-4 text-[#2B3A9F]" />
-                Contact Information
-              </h3>
+          <form
+            onSubmit={handleSubmit}
+            className="flex-1 overflow-y-auto overflow-x-hidden min-h-0 bg-gray-100"
+          >
+            <div className="p-5 space-y-5">
+              {/* Personal */}
+              <div className="space-y-3">
+                <h3 className="text-xs font-semibold text-slate-900 uppercase tracking-wider border-b border-slate-200 pb-1.5">
+                  Personal Information
+                </h3>
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="first_name"
+                      className="text-xs font-medium text-slate-700 uppercase tracking-wider"
+                    >
+                      First Name <span className="text-rose-500">*</span>
+                    </Label>
+                    <Input
+                      id="first_name"
+                      placeholder="John"
+                      value={formData.first_name}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          first_name: e.target.value,
+                        }))
+                      }
+                      className="h-9 bg-white border-slate-200 text-sm focus-visible:ring-1 focus-visible:ring-slate-800 focus-visible:border-slate-800"
+                      required
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="middle_name"
+                      className="text-xs font-medium text-slate-700 uppercase tracking-wider"
+                    >
+                      Middle Name
+                    </Label>
+                    <Input
+                      id="middle_name"
+                      placeholder="Michael"
+                      value={formData.middle_name}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          middle_name: e.target.value,
+                        }))
+                      }
+                      className="h-9 bg-white border-slate-200 text-sm focus-visible:ring-1 focus-visible:ring-slate-800 focus-visible:border-slate-800"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="last_name"
+                      className="text-xs font-medium text-slate-700 uppercase tracking-wider"
+                    >
+                      Last Name <span className="text-rose-500">*</span>
+                    </Label>
+                    <Input
+                      id="last_name"
+                      placeholder="Doe"
+                      value={formData.last_name}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          last_name: e.target.value,
+                        }))
+                      }
+                      className="h-9 bg-white border-slate-200 text-sm focus-visible:ring-1 focus-visible:ring-slate-800 focus-visible:border-slate-800"
+                      required
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-medium text-slate-700 uppercase tracking-wider">
+                      Sex
+                    </Label>
+                    <Select
+                      value={formData.sex}
+                      onValueChange={(value) =>
+                        setFormData((prev) => ({ ...prev, sex: value }))
+                      }
+                    >
+                      <SelectTrigger className="h-9 bg-white border-slate-200 text-sm focus:ring-1 focus:ring-slate-800">
+                        <SelectValue placeholder="Select sex" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Male">Male</SelectItem>
+                        <SelectItem value="Female">Female</SelectItem>
+                        <SelectItem value="Other">Other</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="birthday"
+                      className="text-xs font-medium text-slate-700 uppercase tracking-wider"
+                    >
+                      Birthday
+                    </Label>
+                    <Input
+                      id="birthday"
+                      type="date"
+                      value={formData.birthday}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          birthday: e.target.value,
+                        }))
+                      }
+                      className="h-9 bg-white border-slate-200 text-sm focus-visible:ring-1 focus-visible:ring-slate-800 focus-visible:border-slate-800"
+                    />
+                  </div>
+                </div>
+              </div>
 
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="email" className="text-slate-700">
-                    Email Address <span className="text-red-500">*</span>
-                  </Label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              {/* Contact */}
+              <div className="space-y-3">
+                <h3 className="text-xs font-semibold text-slate-900 uppercase tracking-wider border-b border-slate-200 pb-1.5">
+                  Contact Information
+                </h3>
+                <div className="space-y-3">
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="email"
+                      className="text-xs font-medium text-slate-700 uppercase tracking-wider"
+                    >
+                      Email Address <span className="text-rose-500">*</span>
+                    </Label>
                     <Input
                       id="email"
                       type="email"
@@ -951,18 +886,17 @@ export default function UserAccountDialog({
                           email: e.target.value,
                         }))
                       }
-                      className="pl-10 border-slate-200 focus:border-[#2B3A9F] focus:ring-[#2B3A9F]/20"
+                      className="h-9 bg-white border-slate-200 text-sm focus-visible:ring-1 focus-visible:ring-slate-800 focus-visible:border-slate-800"
                       required
                     />
                   </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="mobile_number" className="text-slate-700">
-                    Mobile Number
-                  </Label>
-                  <div className="relative">
-                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="mobile_number"
+                      className="text-xs font-medium text-slate-700 uppercase tracking-wider"
+                    >
+                      Mobile Number
+                    </Label>
                     <Input
                       id="mobile_number"
                       placeholder="09123456789"
@@ -973,17 +907,16 @@ export default function UserAccountDialog({
                           mobile_number: e.target.value,
                         }))
                       }
-                      className="pl-10 border-slate-200 focus:border-[#2B3A9F] focus:ring-[#2B3A9F]/20"
+                      className="h-9 bg-white border-slate-200 text-sm focus-visible:ring-1 focus-visible:ring-slate-800 focus-visible:border-slate-800"
                     />
                   </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="address" className="text-slate-700">
-                    Address
-                  </Label>
-                  <div className="relative">
-                    <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="address"
+                      className="text-xs font-medium text-slate-700 uppercase tracking-wider"
+                    >
+                      Address
+                    </Label>
                     <Input
                       id="address"
                       placeholder="Davao City, Philippines"
@@ -994,315 +927,309 @@ export default function UserAccountDialog({
                           address: e.target.value,
                         }))
                       }
-                      className="pl-10 border-slate-200 focus:border-[#2B3A9F] focus:ring-[#2B3A9F]/20"
+                      className="h-9 bg-white border-slate-200 text-sm focus-visible:ring-1 focus-visible:ring-slate-800 focus-visible:border-slate-800"
                     />
                   </div>
                 </div>
               </div>
-            </div>
 
-            {/* Password Section - Different for Create vs Edit */}
-            <div className="space-y-4">
-              <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wider flex items-center gap-2 border-b border-slate-100 pb-2">
-                <Lock className="w-4 h-4 text-[#2B3A9F]" />
-                {editingAccount ? "Change Password (Optional)" : "Set Password"}
-              </h3>
+              {/* Password */}
+              <div className="space-y-3">
+                <h3 className="text-xs font-semibold text-slate-900 uppercase tracking-wider border-b border-slate-200 pb-1.5">
+                  {editingAccount
+                    ? "Change Password (Optional)"
+                    : "Set Password"}
+                </h3>
+                {!editingAccount ? (
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="password"
+                      className="text-xs font-medium text-slate-700 uppercase tracking-wider"
+                    >
+                      Password <span className="text-rose-500">*</span>
+                    </Label>
+                    <div className="relative">
+                      <Input
+                        id="password"
+                        type={showPassword ? "text" : "password"}
+                        placeholder="Enter password"
+                        value={formData.password}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            password: e.target.value,
+                          }))
+                        }
+                        className="h-9 pr-9 bg-white border-slate-200 text-sm focus-visible:ring-1 focus-visible:ring-slate-800 focus-visible:border-slate-800"
+                        required={!editingAccount}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    <div className="space-y-1.5">
+                      <Label
+                        htmlFor="new_password"
+                        className="text-xs font-medium text-slate-700 uppercase tracking-wider"
+                      >
+                        New Password
+                      </Label>
+                      <div className="relative">
+                        <Input
+                          id="new_password"
+                          type={showNewPassword ? "text" : "password"}
+                          placeholder="Leave blank to keep current"
+                          value={formData.new_password}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              new_password: e.target.value,
+                            }))
+                          }
+                          className="h-9 pr-9 bg-white border-slate-200 text-sm focus-visible:ring-1 focus-visible:ring-slate-800 focus-visible:border-slate-800"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowNewPassword(!showNewPassword)}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label
+                        htmlFor="confirm_password"
+                        className="text-xs font-medium text-slate-700 uppercase tracking-wider"
+                      >
+                        Confirm New Password
+                      </Label>
+                      <div className="relative">
+                        <Input
+                          id="confirm_password"
+                          type={showConfirmPassword ? "text" : "password"}
+                          placeholder="Confirm new password"
+                          value={formData.confirm_password}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              confirm_password: e.target.value,
+                            }))
+                          }
+                          className="h-9 pr-9 bg-white border-slate-200 text-sm focus-visible:ring-1 focus-visible:ring-slate-800 focus-visible:border-slate-800"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setShowConfirmPassword(!showConfirmPassword)
+                          }
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
 
-              {!editingAccount ? (
-                // Create Mode: Single required password field
-                <div className="space-y-2">
-                  <Label htmlFor="password" className="text-slate-700">
-                    Password <span className="text-red-500">*</span>
-                  </Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                    <Input
-                      id="password"
-                      type={showPassword ? "text" : "password"}
-                      placeholder="Enter password"
-                      value={formData.password}
-                      onChange={(e) =>
+              {/* Organizational */}
+              <div className="space-y-3">
+                <h3 className="text-xs font-semibold text-slate-900 uppercase tracking-wider border-b border-slate-200 pb-1.5">
+                  Organizational Assignment
+                </h3>
+                <div className="space-y-3">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-medium text-slate-700 uppercase tracking-wider">
+                      Company <span className="text-rose-500">*</span>
+                    </Label>
+                    <Select
+                      value={formData.company_id}
+                      onValueChange={(value) =>
                         setFormData((prev) => ({
                           ...prev,
-                          password: e.target.value,
+                          company_id: value,
+                          branch_id: "",
+                          department_id: "",
                         }))
                       }
-                      className="pl-10 pr-10 border-slate-200 focus:border-[#2B3A9F] focus:ring-[#2B3A9F]/20"
-                      required={!editingAccount}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                     >
-                      <Eye className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                // Edit Mode: New password and confirm password (optional)
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="new_password" className="text-slate-700">
-                      New Password
-                    </Label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                      <Input
-                        id="new_password"
-                        type={showNewPassword ? "text" : "password"}
-                        placeholder="Leave blank to keep current password"
-                        value={formData.new_password}
-                        onChange={(e) =>
-                          setFormData((prev) => ({
-                            ...prev,
-                            new_password: e.target.value,
-                          }))
-                        }
-                        className="pl-10 pr-10 border-slate-200 focus:border-[#2B3A9F] focus:ring-[#2B3A9F]/20"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowNewPassword(!showNewPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                      >
-                        <Eye className="w-4 h-4" />
-                      </button>
-                    </div>
+                      <SelectTrigger className="h-9 bg-white border-slate-200 text-sm focus:ring-1 focus:ring-slate-800">
+                        <SelectValue placeholder="Select a company" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(companies || []).map((company) => (
+                          <SelectItem
+                            key={company.company_id}
+                            value={company.company_id.toString()}
+                          >
+                            {company.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
 
-                  <div className="space-y-2">
-                    <Label
-                      htmlFor="confirm_password"
-                      className="text-slate-700"
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-medium text-slate-700 uppercase tracking-wider">
+                      Branch <span className="text-rose-500">*</span>
+                    </Label>
+                    <Select
+                      value={formData.branch_id}
+                      onValueChange={(value) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          branch_id: value,
+                          department_id: "",
+                        }))
+                      }
+                      disabled={
+                        !formData.company_id || availableBranches.length === 0
+                      }
                     >
-                      Confirm New Password
-                    </Label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                      <Input
-                        id="confirm_password"
-                        type={showConfirmPassword ? "text" : "password"}
-                        placeholder="Confirm new password"
-                        value={formData.confirm_password}
-                        onChange={(e) =>
-                          setFormData((prev) => ({
-                            ...prev,
-                            confirm_password: e.target.value,
-                          }))
-                        }
-                        className="pl-10 pr-10 border-slate-200 focus:border-[#2B3A9F] focus:ring-[#2B3A9F]/20"
-                      />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setShowConfirmPassword(!showConfirmPassword)
-                        }
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                      >
-                        <Eye className="w-4 h-4" />
-                      </button>
-                    </div>
+                      <SelectTrigger className="h-9 bg-white border-slate-200 text-sm focus:ring-1 focus:ring-slate-800">
+                        <SelectValue
+                          placeholder={
+                            !formData.company_id
+                              ? "Select a company first"
+                              : availableBranches.length === 0
+                                ? "No branches available"
+                                : "Select a branch"
+                          }
+                        />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {availableBranches.map((branch) => (
+                          <SelectItem
+                            key={branch.branch_id}
+                            value={branch.branch_id.toString()}
+                          >
+                            {branch.location}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
-                </div>
-              )}
-            </div>
 
-            {/* Organizational Assignment Section */}
-            <div className="space-y-4">
-              <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wider flex items-center gap-2 border-b border-slate-100 pb-2">
-                <Building className="w-4 h-4 text-[#2B3A9F]" />
-                Organizational Assignment
-              </h3>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-medium text-slate-700 uppercase tracking-wider">
+                      Department <span className="text-rose-500">*</span>
+                    </Label>
+                    <Select
+                      value={formData.department_id}
+                      onValueChange={(value) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          department_id: value,
+                        }))
+                      }
+                      disabled={
+                        !formData.branch_id || availableDepartments.length === 0
+                      }
+                    >
+                      <SelectTrigger className="h-9 bg-white border-slate-200 text-sm focus:ring-1 focus:ring-slate-800">
+                        <SelectValue
+                          placeholder={
+                            !formData.branch_id
+                              ? "Select a branch first"
+                              : availableDepartments.length === 0
+                                ? "No departments available"
+                                : "Select a department"
+                          }
+                        />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {availableDepartments.map((dept) => (
+                          <SelectItem
+                            key={dept.department_id}
+                            value={dept.department_id.toString()}
+                          >
+                            {dept.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
 
-              <div className="space-y-4">
-                {/* Company Selection */}
-                <div className="space-y-2">
-                  <Label htmlFor="company" className="text-slate-700">
-                    Company <span className="text-red-500">*</span>
-                  </Label>
-                  <Select
-                    value={formData.company_id}
-                    onValueChange={(value) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        company_id: value,
-                        branch_id: "",
-                        department_id: "",
-                      }))
-                    }
-                  >
-                    <SelectTrigger className="border-slate-200 focus:border-[#2B3A9F] focus:ring-[#2B3A9F]/20">
-                      <SelectValue placeholder="Select a company" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {(companies || []).map((company) => (
-                        <SelectItem
-                          key={company.company_id}
-                          value={company.company_id.toString()}
-                        >
-                          {company.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-medium text-slate-700 uppercase tracking-wider">
+                      Designation <span className="text-rose-500">*</span>
+                    </Label>
+                    <Select
+                      value={formData.designation_id}
+                      onValueChange={(value) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          designation_id: value,
+                        }))
+                      }
+                    >
+                      <SelectTrigger className="h-9 bg-white border-slate-200 text-sm focus:ring-1 focus:ring-slate-800">
+                        <SelectValue placeholder="Select a designation" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(designations || []).map((desig) => (
+                          <SelectItem
+                            key={desig.designation_id}
+                            value={desig.designation_id.toString()}
+                          >
+                            {desig.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
 
-                {/* Branch Selection (Cascading) */}
-                <div className="space-y-2">
-                  <Label htmlFor="branch" className="text-slate-700">
-                    Branch <span className="text-red-500">*</span>
-                  </Label>
-                  <Select
-                    value={formData.branch_id}
-                    onValueChange={(value) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        branch_id: value,
-                        department_id: "",
-                      }))
-                    }
-                    disabled={
-                      !formData.company_id || availableBranches.length === 0
-                    }
-                  >
-                    <SelectTrigger className="border-slate-200 focus:border-[#2B3A9F] focus:ring-[#2B3A9F]/20">
-                      <SelectValue
-                        placeholder={
-                          !formData.company_id
-                            ? "Select a company first"
-                            : availableBranches.length === 0
-                              ? "No branches available"
-                              : "Select a branch"
-                        }
-                      />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {availableBranches.map((branch) => (
-                        <SelectItem
-                          key={branch.branch_id}
-                          value={branch.branch_id.toString()}
-                        >
-                          {branch.location}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Department Selection (Cascading) */}
-                <div className="space-y-2">
-                  <Label htmlFor="department" className="text-slate-700">
-                    Department <span className="text-red-500">*</span>
-                  </Label>
-                  <Select
-                    value={formData.department_id}
-                    onValueChange={(value) =>
-                      setFormData((prev) => ({ ...prev, department_id: value }))
-                    }
-                    disabled={
-                      !formData.branch_id || availableDepartments.length === 0
-                    }
-                  >
-                    <SelectTrigger className="border-slate-200 focus:border-[#2B3A9F] focus:ring-[#2B3A9F]/20">
-                      <SelectValue
-                        placeholder={
-                          !formData.branch_id
-                            ? "Select a branch first"
-                            : availableDepartments.length === 0
-                              ? "No departments available"
-                              : "Select a department"
-                        }
-                      />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {availableDepartments.map((dept) => (
-                        <SelectItem
-                          key={dept.department_id}
-                          value={dept.department_id.toString()}
-                        >
-                          {dept.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Designation Selection */}
-                <div className="space-y-2">
-                  <Label htmlFor="designation" className="text-slate-700">
-                    Designation <span className="text-red-500">*</span>
-                  </Label>
-                  <Select
-                    value={formData.designation_id}
-                    onValueChange={(value) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        designation_id: value,
-                      }))
-                    }
-                  >
-                    <SelectTrigger className="border-slate-200 focus:border-[#2B3A9F] focus:ring-[#2B3A9F]/20">
-                      <SelectValue placeholder="Select a designation" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {(designations || []).map((desig) => (
-                        <SelectItem
-                          key={desig.designation_id}
-                          value={desig.designation_id.toString()}
-                        >
-                          {desig.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Role Selection */}
-                <div className="space-y-2">
-                  <Label htmlFor="role" className="text-slate-700">
-                    Role <span className="text-red-500">*</span>
-                  </Label>
-                  <Select
-                    value={formData.role_id}
-                    onValueChange={(value) =>
-                      setFormData((prev) => ({ ...prev, role_id: value }))
-                    }
-                  >
-                    <SelectTrigger className="border-slate-200 focus:border-[#2B3A9F] focus:ring-[#2B3A9F]/20">
-                      <SelectValue placeholder="Select a role" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {(roles || []).map((role) => (
-                        <SelectItem
-                          key={role.role_id}
-                          value={role.role_id.toString()}
-                        >
-                          {role.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-medium text-slate-700 uppercase tracking-wider">
+                      Role <span className="text-rose-500">*</span>
+                    </Label>
+                    <Select
+                      value={formData.role_id}
+                      onValueChange={(value) =>
+                        setFormData((prev) => ({ ...prev, role_id: value }))
+                      }
+                    >
+                      <SelectTrigger className="h-9 bg-white border-slate-200 text-sm focus:ring-1 focus:ring-slate-800">
+                        <SelectValue placeholder="Select a role" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(roles || []).map((role) => (
+                          <SelectItem
+                            key={role.role_id}
+                            value={role.role_id.toString()}
+                          >
+                            {role.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
               </div>
             </div>
 
-            {/* Form Actions */}
-            <DialogFooter className="gap-2 pt-4 border-t border-slate-100">
+            <DialogFooter className="sticky bottom-0 px-6 py-3 border-t border-slate-200 bg-white gap-2">
               <Button
                 type="button"
                 variant="outline"
                 onClick={handleCloseForm}
-                className="border-slate-200 hover:bg-slate-50"
+                className="h-9 bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300"
               >
-                <X className="w-4 h-4 mr-2" />
                 Cancel
               </Button>
               <Button
                 type="submit"
-                className="bg-[#2B3A9F] hover:bg-[#2B3A9F]/90 text-white"
+                className="h-9 bg-slate-900 hover:bg-slate-800 text-white"
               >
-                <Save className="w-4 h-4 mr-2" />
+                <Save className="h-3.5 w-3.5 mr-1.5" />
                 {editingAccount ? "Update Account" : "Create Account"}
               </Button>
             </DialogFooter>
@@ -1310,7 +1237,6 @@ export default function UserAccountDialog({
         </DialogContent>
       </Dialog>
 
-      {/* Role Permissions Dialog - Integrated Here */}
       <RolePermissionsDialog
         open={permissionsDialogOpen}
         onOpenChange={setPermissionsDialogOpen}
@@ -1326,7 +1252,6 @@ export default function UserAccountDialog({
             selectedUserForPermissions?.user_id,
             permissions,
           );
-          // Here you can save permissions to your backend
         }}
       />
     </>
