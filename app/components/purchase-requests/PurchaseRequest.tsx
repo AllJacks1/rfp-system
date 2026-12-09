@@ -23,7 +23,10 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { DataTableCard, Column } from "@/app/components/cards/DataTableCard";
-import { requestExportColumns } from "@/lib/excel/recordColumns";
+import {
+  requestExportColumns,
+  recordAttachments,
+} from "@/lib/excel/recordColumns";
 import {
   Item,
   priorityConfig,
@@ -294,6 +297,7 @@ export default function PurchaseRequest({
           fileName: "Purchase_Requests",
           sheetName: "Purchase Requests",
           columns: requestExportColumns,
+          attachments: recordAttachments,
         }}
         columns={columns}
         keyExtractor={(row) => row.id}

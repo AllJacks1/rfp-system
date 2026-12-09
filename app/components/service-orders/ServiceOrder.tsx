@@ -31,7 +31,10 @@ import {
   Printer,
 } from "lucide-react";
 import { DataTableCard, Column } from "@/app/components/cards/DataTableCard";
-import { orderExportColumns } from "@/lib/excel/recordColumns";
+import {
+  orderExportColumns,
+  recordAttachments,
+} from "@/lib/excel/recordColumns";
 import {
   Table,
   TableBody,
@@ -378,6 +381,7 @@ export default function ServiceOrder({
           fileName: "Service_Orders",
           sheetName: "Service Orders",
           columns: orderExportColumns,
+          attachments: recordAttachments,
         }}
         columns={columns}
         keyExtractor={(row) => row.id}

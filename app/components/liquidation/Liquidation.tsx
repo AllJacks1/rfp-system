@@ -32,7 +32,10 @@ import {
   Car,
 } from "lucide-react";
 import { DataTableCard, Column } from "@/app/components/cards/DataTableCard";
-import { liquidationExportColumns } from "@/lib/excel/recordColumns";
+import {
+  liquidationExportColumns,
+  recordAttachments,
+} from "@/lib/excel/recordColumns";
 import {
   Table,
   TableBody,
@@ -463,6 +466,7 @@ export default function Liquidation({
           fileName: "Liquidations",
           sheetName: "Liquidations",
           columns: liquidationExportColumns,
+          attachments: recordAttachments,
         }}
         columns={columns}
         keyExtractor={(row) => row.id}
