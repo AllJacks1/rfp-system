@@ -25,6 +25,7 @@ import {
   Clock,
 } from "lucide-react";
 import Link from "next/link";
+import ExportAllRecordsButton from "./ExportAllRecordsButton";
 
 // --- Your Existing Interfaces (preserve these) ---
 
@@ -402,6 +403,10 @@ export default function Dashboard({
 
   return (
     <div className="min-h-screen bg-slate-50 p-6 md:p-8">
+      <div className="flex justify-end mb-4">
+        <ExportAllRecordsButton />
+      </div>
+
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-4">
         <StatCard

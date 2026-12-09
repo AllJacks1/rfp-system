@@ -1,6 +1,7 @@
 import RequestForPayment from "@/app/components/request-for-payment/RequestForPayment";
 import { Order } from "@/lib/interfaces";
 import { createClient } from "@/lib/supabase/server";
+import { getRFPsWithOrderDetails } from "@/lib/data/records";
 import { revalidatePath } from "next/cache";
 import { stringify } from "querystring";
 
@@ -358,131 +359,6 @@ async function cancelRFP(id: string) {
   }
 
   revalidatePath("/request-for-payment");
-}
-
-export async function getRFPsWithOrderDetails(supabase: any) {
-  // 1. Fetch RFPs
-  const { data: rfps, error: rfpError } = await supabase.from(
-    "requests_for_payment",
-  ).select(`
-      *,
-      created_at
-    `);
-
-  if (rfpError) throw rfpError;
-  if (!rfps?.length) return [];
-
-  const orderNumbers = rfps.map((r: any) => r.order_number).filter(Boolean);
-
-  // 2. Fetch Service Orders
-  const { data: serviceOrders, error: serviceError } = await supabase
-    .from("service_orders")
-    .select(
-      `
-      order_number,
-      service_request:service_request_id (
-        id,
-        description,
-        vehicle:vehicles (
-          plate_number,
-          car_type,
-          owners_first_name,
-          owners_last_name
-        ),
-        company:companies(name)
-      ),
-      journal_entries
-    `,
-    )
-    .in("order_number", orderNumbers);
-
-  if (serviceError) throw serviceError;
-
-  // 3. Fetch Purchase Orders
-  const { data: purchaseOrders, error: purchaseError } = await supabase
-    .from("purchase_orders")
-    .select(
-      `
-      order_number,
-      purchase_request:purchase_request_id (
-        id,
-        description,
-        vehicle:vehicles (
-          plate_number,
-          car_type,
-          owners_first_name,
-          owners_last_name
-        ),
-        company:companies(name)
-      ),
-      journal_entries
-    `,
-    )
-    .in("order_number", orderNumbers);
-
-  if (purchaseError) throw purchaseError;
-
-  // 4. Create lookup maps
-  const serviceMap = new Map(
-    (serviceOrders ?? []).map((o: any) => [o.order_number, o]),
-  );
-
-  const purchaseMap = new Map(
-    (purchaseOrders ?? []).map((o: any) => [o.order_number, o]),
-  );
-
-  // 5. Merge everything
-  const merged = rfps.map((rfp: any) => {
-    const serviceOrder = serviceMap.get(rfp.order_number) as any;
-    const purchaseOrder = purchaseMap.get(rfp.order_number) as any;
-
-    const base = {
-      ...rfp,
-      order_type: null,
-      description: null,
-      vehicle: null,
-      journal_entries: [],
-    };
-
-    if (serviceOrder) {
-      return {
-        ...base,
-        order_type: "service",
-        description: serviceOrder.service_request?.description ?? null,
-        vehicle: serviceOrder.service_request?.vehicle ?? null,
-        journal_entries: serviceOrder.journal_entries ?? [],
-        company: serviceOrder.service_request?.company?.name ?? null,
-      };
-    }
-
-    if (purchaseOrder) {
-      return {
-        ...base,
-        order_type: "purchase",
-        description: purchaseOrder.purchase_request?.description ?? null,
-        vehicle: purchaseOrder.purchase_request?.vehicle ?? null,
-        journal_entries: purchaseOrder.journal_entries ?? [],
-        company: purchaseOrder.purchase_request?.company?.name ?? null, 
-      };
-    }
-
-    return base;
-  });
-
-  // 6. Sorting (unchanged logic)
-  merged.sort((a: any, b: any) => {
-    const parseRFP = (num: string) => {
-      const match = num?.match(/(\d{8})-(\d+)/);
-      if (match) {
-        return parseInt(match[1]) * 10000 + parseInt(match[2]);
-      }
-      return 0;
-    };
-
-    return parseRFP(a.rfp_number) - parseRFP(b.rfp_number);
-  });
-
-  return merged;
 }
 
 export default async function RequestForPaymentPage() {

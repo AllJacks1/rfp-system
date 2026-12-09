@@ -3,6 +3,7 @@ import type {
   LiquidationInterface,
   Order,
   Request,
+  RequestForPaymentInterface,
 } from "@/lib/interfaces";
 import {
   CURRENCY_FORMAT,
@@ -159,3 +160,65 @@ export const liquidationExportColumns: ExcelColumn<LiquidationInterface>[] = [
     width: 14,
   },
 ];
+
+export const rfpExportColumns: ExcelColumn<RequestForPaymentInterface>[] = [
+  { header: "RFP #", value: (r) => r.rfp_number, width: 20 },
+  { header: "Order #", value: (r) => r.order_number, width: 20 },
+  {
+    header: "Date Created",
+    value: (r) => toDate(r.created_at),
+    numFmt: DATE_FORMAT,
+    width: 14,
+  },
+  {
+    header: "Request Date",
+    value: (r) => toDate(r.request_date),
+    numFmt: DATE_FORMAT,
+    width: 14,
+  },
+  {
+    header: "Due Date",
+    value: (r) => toDate(r.due_date),
+    numFmt: DATE_FORMAT,
+    width: 14,
+  },
+  { header: "Description", value: (r) => r.description, width: 50 },
+  { header: "Requested By", value: (r) => r.requested_by, width: 22 },
+  { header: "Department", value: (r) => r.department, width: 22 },
+  { header: "Payable To", value: (r) => r.payable_to, width: 24 },
+  { header: "Contact Number", value: (r) => r.contact_number, width: 18 },
+  { header: "Payment Method", value: (r) => r.payment_method, width: 18 },
+  { header: "Vehicle", value: (r) => vehicleLabel(r.vehicle), width: 24 },
+  { header: "Vehicle Owner", value: (r) => vehicleOwner(r.vehicle), width: 24 },
+  {
+    header: "Line Items",
+    value: (r) =>
+      (r.line_items ?? [])
+        .map((li) =>
+          [li.invoice_number, li.particulars, `${li.qty} x ${li.price}`]
+            .filter(Boolean)
+            .join(" · "),
+        )
+        .join("\n"),
+    width: 50,
+  },
+  {
+    header: "Total Payable",
+    value: (r) => toNumber(r.total_payable),
+    numFmt: CURRENCY_FORMAT,
+    width: 16,
+  },
+  { header: "Status", value: (r) => r.status, width: 14 },
+  { header: "Approved By", value: (r) => r.approved_by ?? "", width: 22 },
+  {
+    header: "Approved Date",
+    value: (r) => toDate(r.approved_date),
+    numFmt: DATE_FORMAT,
+    width: 14,
+  },
+];
+
+/** Attachment links stored on any record type. */
+export const recordAttachments = (r: {
+  supporting_documents?: string[] | null;
+}): string[] => r.supporting_documents ?? [];

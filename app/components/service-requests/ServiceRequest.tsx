@@ -30,7 +30,10 @@ import {
   ClipboardList,
 } from "lucide-react";
 import { DataTableCard, Column } from "@/app/components/cards/DataTableCard";
-import { requestExportColumns } from "@/lib/excel/recordColumns";
+import {
+  requestExportColumns,
+  recordAttachments,
+} from "@/lib/excel/recordColumns";
 import {
   priorityConfig,
   Request,
@@ -269,6 +272,7 @@ export default function ServiceRequest({
           fileName: "Service_Requests",
           sheetName: "Service Requests",
           columns: requestExportColumns,
+          attachments: recordAttachments,
         }}
         columns={columns}
         keyExtractor={(row) => row.id}

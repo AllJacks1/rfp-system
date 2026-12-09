@@ -28,7 +28,10 @@ import {
   CreditCard,
 } from "lucide-react";
 import { DataTableCard, Column } from "@/app/components/cards/DataTableCard";
-import { requestExportColumns } from "@/lib/excel/recordColumns";
+import {
+  requestExportColumns,
+  recordAttachments,
+} from "@/lib/excel/recordColumns";
 import {
   Table,
   TableBody,
@@ -408,6 +411,7 @@ export default function ReviewRequest({ requests }: ReviewRequestProps) {
           fileName: "Requests",
           sheetName: "Requests",
           columns: requestExportColumns,
+          attachments: recordAttachments,
         }}
         columns={columns}
         keyExtractor={(row) => row.id}
