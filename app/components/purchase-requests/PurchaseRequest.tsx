@@ -23,6 +23,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { DataTableCard, Column } from "@/app/components/cards/DataTableCard";
+import { requestExportColumns } from "@/lib/excel/recordColumns";
 import {
   Item,
   priorityConfig,
@@ -289,6 +290,11 @@ export default function PurchaseRequest({
       {/* Data Table */}
       <DataTableCard
         data={requests}
+        exportOptions={{
+          fileName: "Purchase_Requests",
+          sheetName: "Purchase Requests",
+          columns: requestExportColumns,
+        }}
         columns={columns}
         keyExtractor={(row) => row.id}
         title="All Purchase Requests"

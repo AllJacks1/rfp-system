@@ -30,6 +30,7 @@ import {
   CreditCard,
 } from "lucide-react";
 import { DataTableCard, Column } from "@/app/components/cards/DataTableCard";
+import { orderExportColumns } from "@/lib/excel/recordColumns";
 import {
   Table,
   TableBody,
@@ -452,6 +453,11 @@ export default function ReviewOrder({ orders, units }: ReviewOrderProps) {
       {/* Data Table */}
       <DataTableCard<Order>
         data={orderList}
+        exportOptions={{
+          fileName: "Orders",
+          sheetName: "Orders",
+          columns: orderExportColumns,
+        }}
         columns={columns}
         keyExtractor={(row) => row.id}
         title="All Service & Purchase Orders"

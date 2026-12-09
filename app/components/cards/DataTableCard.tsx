@@ -25,6 +25,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { toast } from "sonner";
+import { ExcelExportOptions, exportToExcel } from "@/lib/excel/exportToExcel";
 import {
   Search,
   Filter,
@@ -34,6 +36,8 @@ import {
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
+  Download,
+  Loader2,
 } from "lucide-react";
 
 // Types (unchanged)
@@ -73,6 +77,8 @@ export interface DataTableCardProps<T> {
   tableClassName?: string;
   headerClassName?: string;
   rowClassName?: (row: T) => string;
+  /** When set, shows an Export button that saves every record in `data` to .xlsx. */
+  exportOptions?: ExcelExportOptions<T>;
 }
 
 export function DataTableCard<T>({
@@ -97,7 +103,9 @@ export function DataTableCard<T>({
   tableClassName = "",
   headerClassName = "",
   rowClassName,
+  exportOptions,
 }: DataTableCardProps<T>) {
+  const [isExporting, setIsExporting] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterValue, setFilterValue] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
@@ -175,6 +183,24 @@ export function DataTableCard<T>({
       pages.push(totalPages);
     }
     return pages;
+  };
+
+  const handleExport = async () => {
+    if (!exportOptions) return;
+    if (data.length === 0) {
+      toast.error("No records to export");
+      return;
+    }
+    setIsExporting(true);
+    try {
+      await exportToExcel(data, exportOptions);
+      toast.success(`Exported ${data.length} records`);
+    } catch (error) {
+      console.error("Excel export failed:", error);
+      toast.error("Failed to export records");
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   const handleSort = (key: keyof T | string) => {
@@ -255,6 +281,23 @@ export function DataTableCard<T>({
                   ))}
                 </DropdownMenuContent>
               </DropdownMenu>
+            )}
+
+            {exportOptions && (
+              <Button
+                variant="outline"
+                onClick={handleExport}
+                disabled={isExporting}
+                title={`Export all ${data.length} records to Excel`}
+                className="border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300"
+              >
+                {isExporting ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Download className="mr-2 h-4 w-4" />
+                )}
+                Export All
+              </Button>
             )}
 
             {headerActions}

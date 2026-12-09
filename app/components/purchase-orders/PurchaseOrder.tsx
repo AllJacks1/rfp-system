@@ -39,6 +39,7 @@ import {
   Printer,
 } from "lucide-react";
 import { DataTableCard, Column } from "@/app/components/cards/DataTableCard";
+import { orderExportColumns } from "@/lib/excel/recordColumns";
 import { Item, Order, PurchaseOrderProps, Request } from "@/lib/interfaces";
 import { cn } from "@/lib/utils";
 import { useReactToPrint } from "react-to-print";
@@ -349,6 +350,11 @@ export default function PurchaseOrder({
       {/* Data Table */}
       <DataTableCard
         data={orders}
+        exportOptions={{
+          fileName: "Purchase_Orders",
+          sheetName: "Purchase Orders",
+          columns: orderExportColumns,
+        }}
         columns={columns}
         keyExtractor={(row) => row.id}
         title="All Purchase Orders"

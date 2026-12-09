@@ -30,6 +30,7 @@ import {
   ClipboardList,
 } from "lucide-react";
 import { DataTableCard, Column } from "@/app/components/cards/DataTableCard";
+import { requestExportColumns } from "@/lib/excel/recordColumns";
 import {
   priorityConfig,
   Request,
@@ -264,6 +265,11 @@ export default function ServiceRequest({
       {/* Data Table */}
       <DataTableCard
         data={requests}
+        exportOptions={{
+          fileName: "Service_Requests",
+          sheetName: "Service Requests",
+          columns: requestExportColumns,
+        }}
         columns={columns}
         keyExtractor={(row) => row.id}
         title="All Service Requests"
